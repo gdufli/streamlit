@@ -1,11 +1,13 @@
-matplotlib
 streamlit
-baostock
-openpyxl
+matplotlib
 numpy
 pandas
+baostock
+scikit-learn
 joblib
 sqlalchemy
 sqlite3
 plotly
+openpyxl
+
 
