@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第6章 布局与容器</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="active">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>6、布局与容器：st.sidebar、st.columns、st.expander、st.container、st.empty</h2>
+
+<p>做数据应用，最怕什么？</p>
+<p>最怕所有东西堆在一起，用户一打开页面就懵了。我早期做Streamlit项目时，就犯过这个错——把所有图表、表格、输入框全塞在一个页面上，结果用户反馈说「找不到北」。</p>
+<p>后来我学乖了。布局和容器，就是用来解决这个问题的。它们能让你的应用变得清晰、有条理，用户用起来也舒服。</p>
+
+<div class="highlight">
+  <p><strong>核心要点：</strong>Streamlit 提供了 5 种布局容器，分别是侧边栏、列、折叠面板、通用容器和占位容器。掌握它们，你的应用就能从「毛坯房」变成「精装修」。</p>
+</div>
+
+<h3>6.1 st.sidebar：侧边栏，导航与配置的黄金位置</h3>
+
+<p>我个人习惯，把所有的用户输入控件都放在侧边栏。为什么？因为主区域要留给数据展示，干净、清爽。</p>
+
+<pre><code>import streamlit as st
+
+# 侧边栏配置
+st.sidebar.title("参数设置")
+dataset = st.sidebar.selectbox("选择数据集", ["iris", "wine", "digits"])
+threshold = st.sidebar.slider("阈值", 0.0, 1.0, 0.5)
+
+# 主区域展示
+st.title("数据分析仪表盘")
+st.write(f"当前数据集：{dataset}，阈值：{threshold}")</code></pre>
+
+<p>你看，侧边栏里放选择框和滑块，主区域展示结果。用户操作起来很直观，不会觉得乱。</p>
+
+<div class="tip">
+  <p><strong>我的经验：</strong>侧边栏里不要放太多东西。超过 5 个控件，建议用 st.expander 折叠起来。我曾经在一个项目里放了 12 个参数，用户滑了半天才到底，体验很差。</p>
+</div>
+
+<h3>6.2 st.columns：列布局，并排展示的好帮手</h3>
+
+<p>有时候，你想把两个图表放在同一行，左右对比着看。这时候就用 <code>st.columns</code>。</p>
+
+<pre><code>col1, col2, col3 = st.columns([1, 2, 1])
+
+with col1:
+    st.metric("温度", "28°C", "+2°C")
+
+with col2:
+    st.line_chart(data)
+
+with col3:
+    st.metric("湿度", "65%", "-5%")</code></pre>
+
+<p>这里有个小细节：<code>st.columns([1, 2, 1])</code> 里的数字是宽度比例。中间那列是 2，两边是 1，所以中间更宽。你可以自由调整。</p>
+
+<div class="warning">
+  <p><strong>注意：</strong>列数不要太多。我试过 6 列，结果每个格子都窄得可怜，图表都挤变形了。一般 2-4 列比较合适。</p>
+</div>
+
+<h3>6.3 st.expander：折叠面板，藏起不常用的内容</h3>
+
+<p>有些内容，用户不一定每次都要看。比如高级设置、数据说明、调试信息。这时候用 <code>st.expander</code> 把它们藏起来，用户想看了再点开。</p>
+
+<pre><code>with st.expander("高级设置（点击展开）"):
+    alpha = st.slider("学习率", 0.001, 0.1, 0.01)
+    epochs = st.number_input("迭代次数", 10, 1000, 100)
+    st.write("这些参数一般不需要修改，除非你了解它们的含义。")</code></pre>
+
+<p>嗯，这里要注意：<code>st.expander</code> 默认是折叠状态。如果你想让某些内容默认展开，可以设置 <code>expanded=True</code>。</p>
+
+<div class="tip">
+  <p><strong>避坑指南：</strong>我曾经把整个数据分析逻辑都塞进 expander 里，结果用户点开之后要等很久才能看到内容。记住，expander 只适合藏「轻量级」的内容，别把大计算量的东西放进去。</p>
+</div>
+
+<h3>6.4 st.container：通用容器，自由组合内容</h3>
+
+<p><code>st.container</code> 就像一个空盒子。你可以把任意内容放进去，然后整体控制它的显示或隐藏。</p>
+
+<pre><code>container = st.container()
+container.write("这是容器里的内容")
+
+# 条件显示
+if show_details:
+    with container:
+        st.dataframe(df)
+        st.bar_chart(df)</code></pre>
+
+<p>说白了，container 就是给你一个「分组」的能力。你可以把相关的图表、文字、表格放在一起，然后统一操作。</p>
+
+<h3>6.5 st.empty：占位容器，动态更新的利器</h3>
+
+<p>这个最实用。想象一下：你有一个实时更新的进度条，或者一个不断刷新的数据面板。用 <code>st.empty</code> 可以占个位置，然后随时替换里面的内容。</p>
+
+<pre><code>placeholder = st.empty()
+
+for i in range(100):
+    placeholder.progress(i + 1)
+    time.sleep(0.1)
+
+placeholder.success("处理完成！")</code></pre>
+
+<p>你看，同一个位置，先是进度条，然后变成成功提示。这就是 <code>st.empty</code> 的妙用。</p>
+
+<div class="highlight">
+  <p><strong>核心区别：</strong>container 是「累积」的，往里面加内容会越来越多；empty 是「替换」的，每次赋值都会覆盖之前的内容。</p>
+</div>
+
+<h3>知识体系总览</h3>
+
+<p>下面这张图，帮你理清这 5 种容器的关系和使用场景：</p>
+
+<svg width="800" height="500" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="800" height="500" fill="#f0f8ff" rx="10"/>
+  
+  <!-- 标题 -->
+  <text x="400" y="40" text-anchor="middle" font-size="22" font-weight="bold" fill="#2c3e50">Streamlit 布局与容器体系</text>
+  
+  <!-- 根节点 -->
+  <rect x="300" y="60" width="200" height="50" rx="25" fill="#3498db" stroke="#2980b9" stroke-width="2"/>
+  <text x="400" y="90" text-anchor="middle" font-size="16" fill="white" font-weight="bold">布局与容器</text>
+  
+  <!-- 连线到5个分支 -->
+  <line x1="350" y1="110" x2="100" y2="170" stroke="#3498db" stroke-width="2"/>
+  <line x1="380" y1="110" x2="250" y2="170" stroke="#3498db" stroke-width="2"/>
+  <line x1="400" y1="110" x2="400" y2="170" stroke="#3498db" stroke-width="2"/>
+  <line x1="420" y1="110" x2="550" y2="170" stroke="#3498db" stroke-width="2"/>
+  <line x1="450" y1="110" x2="700" y2="170" stroke="#3498db" stroke-width="2"/>
+  
+  <!-- 5个容器节点 -->
+  <rect x="30" y="170" width="140" height="50" rx="10" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+  <text x="100" y="200" text-anchor="middle" font-size="14" fill="white" font-weight="bold">st.sidebar</text>
+  
+  <rect x="180" y="170" width="140" height="50" rx="10" fill="#e67e22" stroke="#d35400" stroke-width="2"/>
+  <text x="250" y="200" text-anchor="middle" font-size="14" fill="white" font-weight="bold">st.columns</text>
+  
+  <rect x="330" y="170" width="140" height="50" rx="10" fill="#27ae60" stroke="#1e8449" stroke-width="2"/>
+  <text x="400" y="200" text-anchor="middle" font-size="14" fill="white" font-weight="bold">st.expander</text>
+  
+  <rect x="480" y="170" width="140" height="50" rx="10" fill="#8e44ad" stroke="#6c3483" stroke-width="2"/>
+  <text x="550" y="200" text-anchor="middle" font-size="14" fill="white" font-weight="bold">st.container</text>
+  
+  <rect x="630" y="170" width="140" height="50" rx="10" fill="#16a085" stroke="#0e6655" stroke-width="2"/>
+  <text x="700" y="200" text-anchor="middle" font-size="14" fill="white" font-weight="bold">st.empty</text>
+  
+  <!-- 用途说明 -->
+  <text x="100" y="260" text-anchor="middle" font-size="12" fill="#555">导航与参数配置</text>
+  <text x="250" y="260" text-anchor="middle" font-size="12" fill="#555">并排展示内容</text>
+  <text x="400" y="260" text-anchor="middle" font-size="12" fill="#555">折叠隐藏内容</text>
+  <text x="550" y="260" text-anchor="middle" font-size="12" fill="#555">分组管理元素</text>
+  <text x="700" y="260" text-anchor="middle" font-size="12" fill="#555">动态占位更新</text>
+  
+  <!-- 特性对比表格 -->
+  <rect x="50" y="290" width="700" height="180" rx="10" fill="white" stroke="#bdc3c7" stroke-width="1"/>
+  <text x="400" y="320" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">特性对比</text>
+  
+  <line x1="50" y1="335" x2="750" y2="335" stroke="#bdc3c7" stroke-width="1"/>
+  
+  <text x="100" y="360" font-size="13" font-weight="bold" fill="#e74c3c">侧边栏</text>
+  <text x="250" y="360" font-size="13" fill="#555">独立区域，固定位置</text>
+  
+  <text x="100" y="390" font-size="13" font-weight="bold" fill="#e67e22">列布局</text>
+  <text x="250" y="390" font-size="13" fill="#555">水平分割，比例可调</text>
+  
+  <text x="100" y="420" font-size="13" font-weight="bold" fill="#27ae60">折叠面板</text>
+  <text x="250" y="420" font-size="13" fill="#555">可展开/收起，节省空间</text>
+  
+  <text x="100" y="450" font-size="13" font-weight="bold" fill="#8e44ad">通用容器</text>
+  <text x="250" y="450" font-size="13" fill="#555">内容累积，可条件显示</text>
+  
+  <text x="100" y="480" font-size="13" font-weight="bold" fill="#16a085">占位容器</text>
+  <text x="250" y="480" font-size="13" fill="#555">内容替换，适合动态更新</text>
+</svg>
+
+<h3>实战建议</h3>
+
+<p>说了这么多，到底怎么用？我给你一个组合拳：</p>
+
+<ol>
+  <li><strong>侧边栏</strong>放全局参数，比如数据集选择、阈值设置</li>
+  <li><strong>列布局</strong>放对比图表，比如训练集和测试集的分布</li>
+  <li><strong>折叠面板</strong>放高级设置，比如模型超参数</li>
+  <li><strong>通用容器</strong>把相关的图表和说明打包在一起</li>
+  <li><strong>占位容器</strong>放实时更新的进度或状态</li>
+</ol>
+
+<div class="tip">
+  <p><strong>我的习惯：</strong>每次写新应用，我都会先画一个布局草图。哪里放侧边栏，哪里放主内容，哪些内容要折叠。画好了再写代码，效率高很多。</p>
+</div>
+
+<p>你想想看，用户打开你的应用，左边是参数设置，中间是核心图表，高级选项折叠起来。是不是比所有东西堆在一起舒服多了？</p>
+
+<p>布局这件事，说白了就是「把对的内容放在对的位置」。Streamlit 给了你这些工具，剩下的就看你怎么组合了。</p>
+
+<hr>
+<p style="text-align:center; color:#888; font-size:12px;">公众号:蓝海资料掘金营，微信deep3321</p>
+        <div class="footer-nav">
+            <a href="05.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="07.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+配置访问静态html 网页的方法
+
+1. 启用可访问静态网页：
+(1) 创建 static 及  .streamlit 子目录。注意，.streamlit 前面有一个. 点
+(2) 新建 .streamlit/config.toml 文件，config.toml文件内容如下
+
+[server]
+enableStaticServing = true
+
+2. 将网页index.html放在 static 子目录中
+
+3. 以  http://localhost:8501/app/static/index.html  网址访问

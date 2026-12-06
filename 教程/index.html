@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Python + Streamlit · 数据科学Web应用课程目录</title>
+    <!-- 引入 Google Font 提升现代感，同时保留圆润童趣 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9f3e8 0%, #ffe9d6 100%);
+            font-family: 'Quicksand', sans-serif;
+            padding: 2rem 1.5rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 248, 240, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 48px 48px 32px 32px;
+            padding: 2rem 2rem 1.8rem;
+            box-shadow: 0 20px 40px rgba(255, 140, 50, 0.15), 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #fff6e5;
+        }
+
+        /* 标题区 — 中小学生风格：活泼圆润 + 彩色渐变 */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.2rem;
+            border-bottom: 3px dashed #ffb882;
+            padding-bottom: 1.2rem;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .main-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f97316, #e85d04, #f4a261);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            text-shadow: 0 2px 10px rgba(255, 120, 0, 0.2);
+        }
+
+        .sub-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #c26b2b;
+            background: #ffedd5;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+            border: 1px solid #ffb27a;
+            backdrop-filter: blur(2px);
+        }
+
+        .badge {
+            background: #ffdbb5;
+            border-radius: 60px;
+            padding: 0.3rem 1.2rem;
+            font-weight: 600;
+            color: #9b4b1d;
+            font-size: 0.9rem;
+            border: 1px solid #ffb882;
+            box-shadow: 0 2px 6px rgba(255, 150, 50, 0.2);
+        }
+
+        .badge i {
+            font-style: normal;
+            background: #ff8c42;
+            color: white;
+            border-radius: 30px;
+            padding: 0 10px;
+            margin-left: 6px;
+        }
+
+        /* 卡片网格 — 紧凑且色彩明快 */
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1.2rem 0 1.8rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 0.9rem 1.2rem 0.9rem 1.2rem;
+            box-shadow: 0 6px 14px rgba(255, 140, 0, 0.12);
+            transition: all 0.2s ease;
+            border: 1px solid #ffe1c6;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            backdrop-filter: blur(4px);
+            background: rgba(255, 250, 245, 0.9);
+        }
+
+        .card:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 14px 24px rgba(255, 120, 0, 0.2);
+            border-color: #ff9f5b;
+            background: #fffaf2;
+        }
+
+        .card-number {
+            font-weight: 700;
+            font-size: 1.5rem;
+            min-width: 2.6rem;
+            text-align: center;
+            color: #ff7b2b;
+            background: #ffedd5;
+            padding: 0.2rem 0;
+            border-radius: 40px;
+            line-height: 1.4;
+            border: 1px solid #ffb27a;
+        }
+
+        .card-content {
+            flex: 1;
+            line-height: 1.3;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #3f2c1a;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.3rem 0.6rem;
+        }
+
+        .card-title a {
+            text-decoration: none;
+            color: #2f1d0c;
+            transition: color 0.1s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .card-title a:hover {
+            color: #d45d00;
+            border-bottom: 2px solid #ff8c42;
+        }
+
+        .card-topics {
+            font-size: 0.75rem;
+            color: #7a5a3a;
+            margin-top: 0.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.2rem 0.6rem;
+            opacity: 0.85;
+        }
+
+        .topic-chip {
+            background: #fdebd0;
+            padding: 0.1rem 0.6rem;
+            border-radius: 30px;
+            white-space: nowrap;
+            border: 1px solid #fad2a8;
+            font-weight: 500;
+            color: #6b3f1c;
+        }
+
+        /* 页脚 */
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-weight: 600;
+            color: #7b4d2b;
+            background: #ffedd5;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            display: inline-block;
+            border: 1px solid #ffb882;
+            backdrop-filter: blur(2px);
+            font-size: 1rem;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 8px rgba(255, 150, 50, 0.1);
+        }
+
+        .footer span {
+            background: #ff8c42;
+            color: white;
+            padding: 0.1rem 0.8rem;
+            border-radius: 40px;
+            margin: 0 0.2rem;
+        }
+
+        /* 响应式微调 */
+        @media (max-width: 640px) {
+            body { padding: 1rem 0.8rem; }
+            .container { padding: 1.2rem; }
+            .main-title { font-size: 1.8rem; }
+            .course-grid { grid-template-columns: 1fr; }
+            .card { padding: 0.8rem; }
+        }
+
+        /* 小手风格点缀 */
+        .card::before {
+            content: "✨";
+            font-size: 1.2rem;
+            opacity: 0.3;
+            margin-right: 0.2rem;
+        }
+        .card:hover::before {
+            opacity: 0.8;
+            content: "🌟";
+        }
+
+        /* 30章完整展示，无省略 */
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title-group">
+            <span class="main-title">📊 Streamlit 魔法课堂</span>
+            <span class="sub-title">30章 · 从入门到实战</span>
+        </div>
+        <div class="badge">
+            🎯 数据科学WebApp
+        </div>
+    </div>
+
+    <!-- 卡片目录 · 30章完整 -->
+    <div class="course-grid">
+        <!-- 1 -->
+        <div class="card">
+            <div class="card-number">01</div>
+            <div class="card-content">
+                <div class="card-title"><a href="01.html">Streamlit初体验</a></div>
+                <div class="card-topics"><span class="topic-chip">什么是Streamlit</span><span class="topic-chip">为什么选择</span><span class="topic-chip">对比</span><span class="topic-chip">安装与第一个应用</span></div>
+            </div>
+        </div>
+        <!-- 2 -->
+        <div class="card">
+            <div class="card-number">02</div>
+            <div class="card-content">
+                <div class="card-title"><a href="02.html">核心概念与运行机制</a></div>
+                <div class="card-topics"><span class="topic-chip">数据流模型</span><span class="topic-chip">缓存机制</span><span class="topic-chip">会话状态</span><span class="topic-chip">组件树与渲染</span></div>
+            </div>
+        </div>
+        <!-- 3 -->
+        <div class="card">
+            <div class="card-number">03</div>
+            <div class="card-content">
+                <div class="card-title"><a href="03.html">文本与数据展示</a></div>
+                <div class="card-topics"><span class="topic-chip">st.write</span><span class="topic-chip">st.markdown</span><span class="topic-chip">st.dataframe</span><span class="topic-chip">st.table/json/metric</span></div>
+            </div>
+        </div>
+        <!-- 4 -->
+        <div class="card">
+            <div class="card-number">04</div>
+            <div class="card-content">
+                <div class="card-title"><a href="04.html">交互控件（上）</a></div>
+                <div class="card-topics"><span class="topic-chip">st.button</span><span class="topic-chip">st.checkbox</span><span class="topic-chip">st.radio</span><span class="topic-chip">st.selectbox</span><span class="topic-chip">st.multiselect</span></div>
+            </div>
+        </div>
+        <!-- 5 -->
+        <div class="card">
+            <div class="card-number">05</div>
+            <div class="card-content">
+                <div class="card-title"><a href="05.html">交互控件（下）</a></div>
+                <div class="card-topics"><span class="topic-chip">st.slider</span><span class="topic-chip">st.text_input</span><span class="topic-chip">st.text_area</span><span class="topic-chip">st.number_input</span><span class="topic-chip">st.date_input/file_uploader</span></div>
+            </div>
+        </div>
+        <!-- 6 -->
+        <div class="card">
+            <div class="card-number">06</div>
+            <div class="card-content">
+                <div class="card-title"><a href="06.html">布局与容器</a></div>
+                <div class="card-topics"><span class="topic-chip">st.sidebar</span><span class="topic-chip">st.columns</span><span class="topic-chip">st.expander</span><span class="topic-chip">st.container/empty</span></div>
+            </div>
+        </div>
+        <!-- 7 -->
+        <div class="card">
+            <div class="card-number">07</div>
+            <div class="card-content">
+                <div class="card-title"><a href="07.html">状态管理</a></div>
+                <div class="card-topics"><span class="topic-chip">st.session_state</span><span class="topic-chip">回调函数</span><span class="topic-chip">表单与提交</span><span class="topic-chip">状态持久化</span></div>
+            </div>
+        </div>
+        <!-- 8 -->
+        <div class="card">
+            <div class="card-number">08</div>
+            <div class="card-content">
+                <div class="card-title"><a href="08.html">图表与可视化</a></div>
+                <div class="card-topics"><span class="topic-chip">st.line_chart</span><span class="topic-chip">st.bar_chart</span><span class="topic-chip">st.area_chart</span><span class="topic-chip">st.pyplot/altair_chart</span></div>
+            </div>
+        </div>
+        <!-- 9 -->
+        <div class="card">
+            <div class="card-number">09</div>
+            <div class="card-content">
+                <div class="card-title"><a href="09.html">地图与地理数据</a></div>
+                <div class="card-topics"><span class="topic-chip">st.map</span><span class="topic-chip">st.pydeck_chart</span><span class="topic-chip">地理数据加载</span></div>
+            </div>
+        </div>
+        <!-- 10 -->
+        <div class="card">
+            <div class="card-number">10</div>
+            <div class="card-content">
+                <div class="card-title"><a href="10.html">多媒体与文件</a></div>
+                <div class="card-topics"><span class="topic-chip">st.image/audio/video</span><span class="topic-chip">st.download_button</span><span class="topic-chip">文件上传处理</span></div>
+            </div>
+        </div>
+        <!-- 11 -->
+        <div class="card">
+            <div class="card-number">11</div>
+            <div class="card-content">
+                <div class="card-title"><a href="11.html">进度与状态指示</a></div>
+                <div class="card-topics"><span class="topic-chip">st.progress</span><span class="topic-chip">st.spinner</span><span class="topic-chip">st.success/info/warning/error/exception</span></div>
+            </div>
+        </div>
+        <!-- 12 -->
+        <div class="card">
+            <div class="card-number">12</div>
+            <div class="card-content">
+                <div class="card-title"><a href="12.html">高级缓存</a></div>
+                <div class="card-topics"><span class="topic-chip">@st.cache_data</span><span class="topic-chip">@st.cache_resource</span><span class="topic-chip">失效策略</span><span class="topic-chip">性能优化</span></div>
+            </div>
+        </div>
+        <!-- 13 -->
+        <div class="card">
+            <div class="card-number">13</div>
+            <div class="card-content">
+                <div class="card-title"><a href="13.html">会话状态进阶</a></div>
+                <div class="card-topics"><span class="topic-chip">复杂状态管理</span><span class="topic-chip">多页面状态共享</span><span class="topic-chip">重置与初始化</span></div>
+            </div>
+        </div>
+        <!-- 14 -->
+        <div class="card">
+            <div class="card-number">14</div>
+            <div class="card-content">
+                <div class="card-title"><a href="14.html">自定义组件</a></div>
+                <div class="card-topics"><span class="topic-chip">HTML嵌入</span><span class="topic-chip">st.components.v1.html</span><span class="topic-chip">iframe</span><span class="topic-chip">React组件入门</span></div>
+            </div>
+        </div>
+        <!-- 15 -->
+        <div class="card">
+            <div class="card-number">15</div>
+            <div class="card-content">
+                <div class="card-title"><a href="15.html">主题与样式</a></div>
+                <div class="card-topics"><span class="topic-chip">内置主题</span><span class="topic-chip">自定义CSS</span><span class="topic-chip">st.markdown样式</span><span class="topic-chip">暗色模式</span></div>
+            </div>
+        </div>
+        <!-- 16 -->
+        <div class="card">
+            <div class="card-number">16</div>
+            <div class="card-content">
+                <div class="card-title"><a href="16.html">多页面应用</a></div>
+                <div class="card-topics"><span class="topic-chip">st.navigation</span><span class="topic-chip">页面路由</span><span class="topic-chip">参数传递</span><span class="topic-chip">动态页面生成</span></div>
+            </div>
+        </div>
+        <!-- 17 -->
+        <div class="card">
+            <div class="card-number">17</div>
+            <div class="card-content">
+                <div class="card-title"><a href="17.html">数据库集成</a></div>
+                <div class="card-topics"><span class="topic-chip">SQLite</span><span class="topic-chip">PostgreSQL</span><span class="topic-chip">MongoDB</span><span class="topic-chip">CRUD操作界面</span></div>
+            </div>
+        </div>
+        <!-- 18 -->
+        <div class="card">
+            <div class="card-number">18</div>
+            <div class="card-content">
+                <div class="card-title"><a href="18.html">API与网络请求</a></div>
+                <div class="card-topics"><span class="topic-chip">st.requests集成</span><span class="topic-chip">异步请求</span><span class="topic-chip">API密钥管理</span><span class="topic-chip">实时数据获取</span></div>
+            </div>
+        </div>
+        <!-- 19 -->
+        <div class="card">
+            <div class="card-number">19</div>
+            <div class="card-content">
+                <div class="card-title"><a href="19.html">文件处理与导出</a></div>
+                <div class="card-topics"><span class="topic-chip">CSV导入导出</span><span class="topic-chip">Excel处理</span><span class="topic-chip">PDF生成</span><span class="topic-chip">批量文件处理</span></div>
+            </div>
+        </div>
+        <!-- 20 -->
+        <div class="card">
+            <div class="card-number">20</div>
+            <div class="card-content">
+                <div class="card-title"><a href="20.html">机器学习模型部署</a></div>
+                <div class="card-topics"><span class="topic-chip">模型加载</span><span class="topic-chip">预测界面</span><span class="topic-chip">特征输入</span><span class="topic-chip">结果可视化</span></div>
+            </div>
+        </div>
+        <!-- 21 -->
+        <div class="card">
+            <div class="card-number">21</div>
+            <div class="card-content">
+                <div class="card-title"><a href="21.html">自然语言处理应用</a></div>
+                <div class="card-topics"><span class="topic-chip">文本分析界面</span><span class="topic-chip">情感分析Demo</span><span class="topic-chip">关键词提取</span><span class="topic-chip">聊天机器人</span></div>
+            </div>
+        </div>
+        <!-- 22 -->
+        <div class="card">
+            <div class="card-number">22</div>
+            <div class="card-content">
+                <div class="card-title"><a href="22.html">图像处理应用</a></div>
+                <div class="card-topics"><span class="topic-chip">图像上传预览</span><span class="topic-chip">滤镜效果</span><span class="topic-chip">OpenCV集成</span><span class="topic-chip">图像识别</span></div>
+            </div>
+        </div>
+        <!-- 23 -->
+        <div class="card">
+            <div class="card-number">23</div>
+            <div class="card-content">
+                <div class="card-title"><a href="23.html">时间序列分析</a></div>
+                <div class="card-topics"><span class="topic-chip">日期范围选择</span><span class="topic-chip">时序图表</span><span class="topic-chip">滚动统计</span><span class="topic-chip">预测可视化</span></div>
+            </div>
+        </div>
+        <!-- 24 -->
+        <div class="card">
+            <div class="card-number">24</div>
+            <div class="card-content">
+                <div class="card-title"><a href="24.html">仪表盘构建</a></div>
+                <div class="card-topics"><span class="topic-chip">KPI指标卡</span><span class="topic-chip">实时刷新</span><span class="topic-chip">多图表组合</span><span class="topic-chip">交互式筛选器</span></div>
+            </div>
+        </div>
+        <!-- 25 -->
+        <div class="card">
+            <div class="card-number">25</div>
+            <div class="card-content">
+                <div class="card-title"><a href="25.html">用户认证与权限</a></div>
+                <div class="card-topics"><span class="topic-chip">简单密码认证</span><span class="topic-chip">OAuth集成</span><span class="topic-chip">角色权限控制</span><span class="topic-chip">用户会话管理</span></div>
+            </div>
+        </div>
+        <!-- 26 -->
+        <div class="card">
+            <div class="card-number">26</div>
+            <div class="card-content">
+                <div class="card-title"><a href="26.html">性能优化</a></div>
+                <div class="card-topics"><span class="topic-chip">页面加载优化</span><span class="topic-chip">数据加载优化</span><span class="topic-chip">缓存策略</span><span class="topic-chip">懒加载技术</span></div>
+            </div>
+        </div>
+        <!-- 27 -->
+        <div class="card">
+            <div class="card-number">27</div>
+            <div class="card-content">
+                <div class="card-title"><a href="27.html">测试与调试</a></div>
+                <div class="card-topics"><span class="topic-chip">单元测试</span><span class="topic-chip">集成测试</span><span class="topic-chip">st.set_page_config调试</span><span class="topic-chip">日志记录</span></div>
+            </div>
+        </div>
+        <!-- 28 -->
+        <div class="card">
+            <div class="card-number">28</div>
+            <div class="card-content">
+                <div class="card-title"><a href="28.html">部署与运维</a></div>
+                <div class="card-topics"><span class="topic-chip">Streamlit Cloud</span><span class="topic-chip">Docker部署</span><span class="topic-chip">Nginx反向代理</span><span class="topic-chip">环境变量管理</span></div>
+            </div>
+        </div>
+        <!-- 29 -->
+        <div class="card">
+            <div class="card-number">29</div>
+            <div class="card-content">
+                <div class="card-title"><a href="29.html">实战项目一：EDA Tool</a></div>
+                <div class="card-topics"><span class="topic-chip">数据探索分析平台</span><span class="topic-chip">完整构建</span></div>
+            </div>
+        </div>
+        <!-- 30 -->
+        <div class="card">
+            <div class="card-number">30</div>
+            <div class="card-content">
+                <div class="card-title"><a href="30.html">实战项目二：Model Hub</a></div>
+                <div class="card-topics"><span class="topic-chip">机器学习模型管理平台</span><span class="topic-chip">完整构建</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- footer 完全符合要求 -->
+    <div class="footer">
+        📘 公众号:蓝海资料掘金营，微信 deep3321
+    </div>
+</div>
+</body>
+</html>

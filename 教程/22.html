@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第22章 图像处理应用</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="active">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>图像处理应用：图像上传与预览、滤镜效果、OpenCV集成、图像识别展示</h2>
+
+<p>图像处理，说白了就是让计算机学会「看」图片，还能动手改一改。我做了这么多年数据科学项目，发现图像处理是用户反馈最直观、最有成就感的功能之一。你上传一张照片，点个按钮，效果立马出来——这种即时反馈，用户特别喜欢。</p>
+
+<p>今天我们就用Streamlit + OpenCV，搭建一个完整的图像处理应用。从上传预览，到滤镜效果，再到图像识别展示，一条龙搞定。</p>
+
+<h3>一、整体架构：先画张图理清思路</h3>
+
+<p>动手写代码前，我习惯先画个流程图。这样能避免写到一半发现漏了功能。下面这张SVG图，就是本章的核心逻辑：</p>
+
+<svg width="720" height="420" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4A90D9"/>
+    </marker>
+    <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8F4FD;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#D1E8F5;stop-opacity:1"/>
+    </linearGradient>
+    <linearGradient id="boxGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFF3E0;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#FFE0B2;stop-opacity:1"/>
+    </linearGradient>
+    <linearGradient id="boxGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8F5E9;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#C8E6C9;stop-opacity:1"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- 背景 -->
+  <rect width="720" height="420" fill="#F5F9FC" rx="12" ry="12"/>
+  
+  <!-- 标题 -->
+  <text x="360" y="35" text-anchor="middle" font-size="18" font-weight="bold" fill="#2C3E50">图像处理应用核心流程</text>
+  
+  <!-- 第一步：上传 -->
+  <rect x="260" y="55" width="200" height="50" rx="10" ry="10" fill="url(#boxGrad)" stroke="#4A90D9" stroke-width="2"/>
+  <text x="360" y="85" text-anchor="middle" font-size="14" font-weight="bold" fill="#2C3E50">1. 图像上传</text>
+  
+  <!-- 箭头1 -->
+  <line x1="360" y1="105" x2="360" y2="135" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  
+  <!-- 第二步：预览 -->
+  <rect x="260" y="140" width="200" height="50" rx="10" ry="10" fill="url(#boxGrad)" stroke="#4A90D9" stroke-width="2"/>
+  <text x="360" y="170" text-anchor="middle" font-size="14" font-weight="bold" fill="#2C3E50">2. 图像预览</text>
+  
+  <!-- 箭头2 -->
+  <line x1="360" y1="190" x2="360" y2="220" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  
+  <!-- 第三步：分支 -->
+  <rect x="260" y="225" width="200" height="50" rx="10" ry="10" fill="url(#boxGrad2)" stroke="#F57C00" stroke-width="2"/>
+  <text x="360" y="255" text-anchor="middle" font-size="14" font-weight="bold" fill="#2C3E50">3. 选择处理方式</text>
+  
+  <!-- 分支箭头 -->
+  <line x1="260" y1="250" x2="160" y2="310" stroke="#F57C00" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="360" y1="275" x2="360" y2="310" stroke="#F57C00" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="460" y1="250" x2="560" y2="310" stroke="#F57C00" stroke-width="2" marker-end="url(#arrowhead)"/>
+  
+  <!-- 分支A：滤镜 -->
+  <rect x="60" y="315" width="200" height="50" rx="10" ry="10" fill="url(#boxGrad3)" stroke="#43A047" stroke-width="2"/>
+  <text x="160" y="345" text-anchor="middle" font-size="13" font-weight="bold" fill="#2C3E50">A. 滤镜效果</text>
+  
+  <!-- 分支B：识别 -->
+  <rect x="260" y="315" width="200" height="50" rx="10" ry="10" fill="url(#boxGrad3)" stroke="#43A047" stroke-width="2"/>
+  <text x="360" y="345" text-anchor="middle" font-size="13" font-weight="bold" fill="#2C3E50">B. 图像识别</text>
+  
+  <!-- 分支C：其他 -->
+  <rect x="460" y="315" width="200" height="50" rx="10" ry="10" fill="url(#boxGrad3)" stroke="#43A047" stroke-width="2"/>
+  <text x="560" y="345" text-anchor="middle" font-size="13" font-weight="bold" fill="#2C3E50">C. 其他处理</text>
+  
+  <!-- 汇聚箭头 -->
+  <line x1="160" y1="365" x2="160" y2="390" stroke="#43A047" stroke-width="2"/>
+  <line x1="360" y1="365" x2="360" y2="390" stroke="#43A047" stroke-width="2"/>
+  <line x1="560" y1="365" x2="560" y2="390" stroke="#43A047" stroke-width="2"/>
+  <line x1="160" y1="390" x2="560" y2="390" stroke="#43A047" stroke-width="2"/>
+  <line x1="360" y1="390" x2="360" y2="400" stroke="#43A047" stroke-width="2" marker-end="url(#arrowhead)"/>
+  
+  <!-- 输出 -->
+  <rect x="260" y="365" width="200" height="40" rx="10" ry="10" fill="#FFCDD2" stroke="#E53935" stroke-width="2"/>
+  <text x="360" y="390" text-anchor="middle" font-size="13" font-weight="bold" fill="#2C3E50">结果展示</text>
+</svg>
+
+<p>你看，整个流程其实就三步：上传 → 预览 → 处理。但处理这一步可以玩出很多花样。我个人建议，先把基础的上传和预览做扎实，再慢慢加功能。</p>
+
+<h3>二、图像上传与预览：基础中的基础</h3>
+
+<p>Streamlit 的 <code>st.file_uploader</code> 组件，用起来特别顺手。它支持图片、视频、PDF等多种格式。我一般会限制一下文件类型，避免用户传个Word文档进来。</p>
+
+<pre><code>import streamlit as st
+from PIL import Image
+import cv2
+import numpy as np
+
+st.title("📸 图像处理小工具")
+
+# 上传图片
+uploaded_file = st.file_uploader(
+    "选择一张图片",
+    type=["jpg", "jpeg", "png", "bmp", "tiff"]
+)
+
+if uploaded_file is not None:
+    # 读取图片
+    image = Image.open(uploaded_file)
+    st.image(image, caption="原图预览", use_column_width=True)
+    
+    # 转成OpenCV格式（BGR）
+    img_array = np.array(image)
+    img_cv = cv2.cvtColor(img_array, cv2.COLOR_RGB2BGR)
+    
+    st.success("✅ 图片上传成功！")
+</code></pre>
+
+<div class="tip">
+  <strong>💡 小技巧：</strong> 用 <code>st.image</code> 预览时，加上 <code>use_column_width=True</code> 能让图片自适应列宽。但如果你要对比原图和效果图，建议用 <code>st.columns</code> 并排显示，效果更好。
+</div>
+
+<p>嗯，这里有个坑。PIL 和 OpenCV 的颜色通道顺序不一样。PIL 是 RGB，OpenCV 是 BGR。我第一次做这个转换时，直接拿 PIL 的数组去 OpenCV 处理，结果颜色全偏了。后来才意识到要转一下。</p>
+
+<h3>三、滤镜效果：OpenCV 集成实战</h3>
+
+<p>OpenCV 的滤镜功能非常丰富。我挑几个常用的给大家演示：灰度、模糊、边缘检测、还有风格化滤镜。</p>
+
+<p>先做个侧边栏，让用户选择滤镜类型：</p>
+
+<pre><code># 侧边栏 - 滤镜选择
+st.sidebar.header("🎨 滤镜效果")
+filter_option = st.sidebar.selectbox(
+    "选择滤镜",
+    ["原图", "灰度", "高斯模糊", "Canny边缘检测", "卡通化", "浮雕效果"]
+)
+
+# 根据选择应用滤镜
+if filter_option == "原图":
+    result_img = img_cv
+elif filter_option == "灰度":
+    result_img = cv2.cvtColor(img_cv, cv2.COLOR_BGR2GRAY)
+    result_img = cv2.cvtColor(result_img, cv2.COLOR_GRAY2BGR)
+elif filter_option == "高斯模糊":
+    kernel_size = st.sidebar.slider("模糊强度", 1, 21, 5, step=2)
+    result_img = cv2.GaussianBlur(img_cv, (kernel_size, kernel_size), 0)
+elif filter_option == "Canny边缘检测":
+    low = st.sidebar.slider("低阈值", 0, 255, 50)
+    high = st.sidebar.slider("高阈值", 0, 255, 150)
+    edges = cv2.Canny(img_cv, low, high)
+    result_img = cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)
+elif filter_option == "卡通化":
+    # 双边滤波 + 边缘保留
+    result_img = cv2.bilateralFilter(img_cv, 9, 75, 75)
+    # 再加一层边缘增强
+    gray = cv2.cvtColor(img_cv, cv2.COLOR_BGR2GRAY)
+    edges = cv2.adaptiveThreshold(gray, 255, 
+                                  cv2.ADAPTIVE_THRESH_MEAN_C, 
+                                  cv2.THRESH_BINARY, 9, 2)
+    edges = cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)
+    result_img = cv2.bitwise_and(result_img, edges)
+elif filter_option == "浮雕效果":
+    kernel = np.array([[0, -1, -1],
+                       [1, 0, -1],
+                       [1, 1, 0]])
+    result_img = cv2.filter2D(img_cv, -1, kernel)
+    result_img = cv2.add(result_img, 128)  # 增加亮度
+
+# 显示结果
+st.image(result_img, caption=f"效果：{filter_option}", 
+         channels="BGR", use_column_width=True)
+</code></pre>
+
+<div class="highlight">
+  <strong>⚠️ 注意：</strong> OpenCV 的 <code>imshow</code> 在 Streamlit 里不能用。必须用 <code>st.image</code> 显示，并且要指定 <code>channels="BGR"</code>，否则颜色会乱。
+</div>
+
+<p>说到卡通化滤镜，我记得有一次给客户做演示，他们想给产品图加个「手绘风」效果。我试了好几种方法，最后发现双边滤波 + 自适应阈值组合效果最自然。你想想看，一张普通的商品图，加上卡通滤镜后，瞬间变得有艺术感了。</p>
+
+<h3>四、图像识别展示：让应用更智能</h3>
+
+<p>光有滤镜还不够，加点 AI 识别功能，应用立马高大上。这里我用 OpenCV 的 Haar Cascade 做人脸检测，轻量级，不需要 GPU。</p>
+
+<pre><code># 加载预训练的人脸检测模型
+face_cascade = cv2.CascadeClassifier(
+    cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+)
+
+# 在侧边栏添加识别选项
+st.sidebar.header("🤖 图像识别")
+if st.sidebar.checkbox("启用人脸检测"):
+    gray = cv2.cvtColor(img_cv, cv2.COLOR_BGR2GRAY)
+    faces = face_cascade.detectMultiScale(
+        gray, 
+        scaleFactor=1.1,
+        minNeighbors=5,
+        minSize=(30, 30)
+    )
+    
+    # 在原图上画框
+    img_with_faces = img_cv.copy()
+    for (x, y, w, h) in faces:
+        cv2.rectangle(img_with_faces, (x, y), (x+w, y+h), 
+                      (0, 255, 0), 3)
+        cv2.putText(img_with_faces, "Face", (x, y-10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+    
+    st.image(img_with_faces, caption=f"检测到 {len(faces)} 张人脸", 
+             channels="BGR", use_column_width=True)
+    
+    if len(faces) > 0:
+        st.success(f"🎉 共检测到 {len(faces)} 张人脸")
+    else:
+        st.info("😐 未检测到人脸，换个角度试试？")
+</code></pre>
+
+<div class="warning">
+  <strong>⚠️ 避坑指南：</strong> 我曾经在低分辨率图片上跑人脸检测，结果一个都检测不到。后来发现 <code>minSize</code> 参数设得太大了。建议根据图片尺寸动态调整，或者设小一点（比如 20x20）。
+</div>
+
+<p>除了人脸检测，你还可以集成更强大的模型。比如用 TensorFlow Hub 加载 MobileNet 做物体识别，或者用 EasyOCR 做文字识别。不过那些模型比较大，加载需要时间。我一般会在 <code>@st.cache_resource</code> 里缓存模型，避免每次刷新都重新加载。</p>
+
+<h3>五、完整代码整合与优化</h3>
+
+<p>把上面几块拼起来，就是一个完整的图像处理应用了。我习惯再加几个小功能：</p>
+
+<ul>
+  <li><strong>下载处理后的图片</strong>：用 <code>cv2.imencode</code> 转成字节流，再用 <code>st.download_button</code> 提供下载</li>
+  <li><strong>显示图片信息</strong>：尺寸、通道数、文件大小等</li>
+  <li><strong>对比模式</strong>：原图和效果图左右对比，用户能直观看到变化</li>
+</ul>
+
+<pre><code># 下载功能
+if st.button("💾 下载处理后的图片"):
+    _, buffer = cv2.imencode('.png', result_img)
+    st.download_button(
+        label="点击下载",
+        data=buffer.tobytes(),
+        file_name="processed_image.png",
+        mime="image/png"
+    )
+
+# 图片信息
+with st.expander("📋 图片详情"):
+    col1, col2, col3 = st.columns(3)
+    col1.metric("宽度", img_cv.shape[1])
+    col2.metric("高度", img_cv.shape[0])
+    col3.metric("通道数", img_cv.shape[2])
+</code></pre>
+
+<div class="tip">
+  <strong>💡 优化建议：</strong> 如果图片很大（比如 4K 分辨率），处理起来会很慢。我一般会在处理前先缩放到 800px 宽，处理完再还原。用 <code>cv2.resize</code> 加 <code>INTER_AREA</code> 插值，效果不错。
+</div>
+
+<p>说实话，图像处理这个领域，入门容易精通难。但用 Streamlit + OpenCV，你可以在 30 分钟内搭出一个能用的原型。我见过很多非 AI 背景的工程师，用这套组合做出了很酷的产品——比如自动修图工具、证件照生成器、甚至农产品分级系统。</p>
+
+<p>你想想看，只要会 Python 基础，加上 Streamlit 的 UI 组件和 OpenCV 的图像算法，就能把想法变成可交互的应用。这就是我为什么一直推荐这个组合的原因。</p>
+
+<p>最后提醒一句：OpenCV 的文档有时候不太友好，遇到问题多查 Stack Overflow。我自己也经常翻车，但每次解决一个问题，对图像处理的理解就深一层。</p>
+
+<hr />
+<footer style="text-align: center; color: #888; font-size: 14px; margin-top: 30px;">
+  公众号：蓝海资料掘金营，微信 deep3321
+</footer>
+        <div class="footer-nav">
+            <a href="21.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="23.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

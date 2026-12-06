@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第20章 机器学习模型部署</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="active">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>第二十章：机器学习模型部署</h2>
+
+<p>模型训练完了，准确率也挺漂亮。然后呢？</p>
+<p>说实话，很多初学者把模型训练当成终点。但在我眼里，那只是起点。模型真正的价值，在于被别人用起来。部署，就是让模型从你的 Jupyter Notebook 里走出来，变成一个真正的 Web 服务。</p>
+<p>这一章，我们就用 Streamlit 把模型部署这件事讲透。</p>
+
+<h3>20.1 模型加载：把训练好的模型请回来</h3>
+
+<p>部署的第一步，是把训练好的模型加载到内存里。我习惯用 <code>joblib</code> 或 <code>pickle</code> 来保存和加载模型。</p>
+
+<div class="highlight">
+<p><strong>核心要点：</strong>模型文件通常以 .pkl 或 .joblib 结尾。加载时要注意版本兼容性，尤其是 scikit-learn 的版本。</p>
+</div>
+
+<pre><code>import joblib
+import pandas as pd
+
+# 加载模型和预处理工具
+model = joblib.load('models/iris_model.pkl')
+scaler = joblib.load('models/scaler.pkl')
+label_encoder = joblib.load('models/label_encoder.pkl')
+
+print("模型加载成功！")
+print(f"模型类型: {type(model).__name__}")</code></pre>
+
+<p>我在项目中遇到过一个问题：模型在训练环境里跑得好好的，部署到服务器上就报错。排查了半天，发现是 scikit-learn 版本不一致。嗯，这里要注意——<strong>训练环境和部署环境的依赖库版本必须保持一致</strong>。</p>
+
+<div class="warning">
+<p><strong>避坑指南：</strong>我曾经因为升级了 scikit-learn 导致旧模型无法加载。建议在项目根目录放一个 requirements.txt，把版本号固定下来。</p>
+</div>
+
+<h3>20.2 预测界面构建：让用户能操作</h3>
+
+<p>模型加载好了，接下来要搭一个界面。说白了，就是让用户输入数据，然后点个按钮就能看到预测结果。</p>
+
+<p>Streamlit 做这个特别顺手。我一般会这样设计界面：</p>
+
+<pre><code>import streamlit as st
+
+st.title("🌸 鸢尾花品种预测系统")
+st.markdown("输入花萼和花瓣的尺寸，系统会自动预测品种。")
+
+# 侧边栏放输入组件
+with st.sidebar:
+    st.header("特征输入")
+    sepal_length = st.slider("花萼长度 (cm)", 4.0, 8.0, 5.8)
+    sepal_width = st.slider("花萼宽度 (cm)", 2.0, 4.5, 3.0)
+    petal_length = st.slider("花瓣长度 (cm)", 1.0, 7.0, 4.0)
+    petal_width = st.slider("花瓣宽度 (cm)", 0.1, 2.5, 1.2)
+    
+    predict_btn = st.button("开始预测", type="primary")</code></pre>
+
+<p>你想想看，用户只需要拖动滑块，就能完成特征输入。比起让用户手动输入数字，这种方式友好太多了。</p>
+
+<h3>20.3 特征输入组件：选对工具事半功倍</h3>
+
+<p>Streamlit 提供了多种输入组件。我根据自己的经验，整理了一个对照表：</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>组件</th>
+            <th>适用场景</th>
+            <th>我的建议</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>st.slider</code></td>
+            <td>连续数值型特征</td>
+            <td>有范围限制时首选，用户体验好</td>
+        </tr>
+        <tr>
+            <td><code>st.number_input</code></td>
+            <td>精确数值输入</td>
+            <td>适合需要精确到小数的场景</td>
+        </tr>
+        <tr>
+            <td><code>st.selectbox</code></td>
+            <td>分类特征</td>
+            <td>选项不多时用这个，比下拉框直观</td>
+        </tr>
+        <tr>
+            <td><code>st.text_input</code></td>
+            <td>文本特征</td>
+            <td>记得加校验，防止空输入</td>
+        </tr>
+        <tr>
+            <td><code>st.file_uploader</code></td>
+            <td>批量预测</td>
+            <td>支持 CSV 上传，适合生产环境</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="tip">
+<p><strong>小技巧：</strong>我个人习惯把特征输入组件放在侧边栏。这样主区域可以留给结果展示，界面更清爽。</p>
+</div>
+
+<h3>20.4 结果可视化展示：让数据说话</h3>
+
+<p>预测结果出来了，怎么展示？直接扔一个数字？太粗糙了。</p>
+
+<p>我一般会做三件事：</p>
+
+<ol>
+    <li><strong>显示预测标签</strong>——告诉用户模型判断的结果</li>
+    <li><strong>显示置信度</strong>——让用户知道模型有多确定</li>
+    <li><strong>可视化概率分布</strong>——用图表展示各个类别的概率</li>
+</ol>
+
+<pre><code>if predict_btn:
+    # 构造输入数据
+    input_data = pd.DataFrame([[sepal_length, sepal_width, 
+                                 petal_length, petal_width]],
+                              columns=['sepal_length', 'sepal_width',
+                                       'petal_length', 'petal_width'])
+    
+    # 数据标准化
+    input_scaled = scaler.transform(input_data)
+    
+    # 预测
+    prediction = model.predict(input_scaled)[0]
+    probabilities = model.predict_proba(input_scaled)[0]
+    
+    # 解码预测结果
+    predicted_species = label_encoder.inverse_transform([prediction])[0]
+    
+    # 展示结果
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        st.metric("预测品种", predicted_species)
+        st.metric("置信度", f"{max(probabilities):.2%}")
+    
+    with col2:
+        # 概率分布图
+        species_names = label_encoder.classes_
+        prob_df = pd.DataFrame({
+            '品种': species_names,
+            '概率': probabilities
+        })
+        st.bar_chart(prob_df.set_index('品种'))</code></pre>
+
+<p>为什么会用柱状图？因为人眼对柱状图的高度差异最敏感。用户一眼就能看出哪个品种的概率最高。</p>
+
+<h3>20.5 知识体系总览</h3>
+
+<p>我把这一章的核心逻辑画成了流程图，方便你理解整个部署流程：</p>
+
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:800px;margin:20px auto;display:block;">
+    <!-- 背景 -->
+    <rect width="800" height="500" fill="#f0f8ff" rx="10"/>
+    
+    <!-- 标题 -->
+    <text x="400" y="40" text-anchor="middle" font-size="20" font-weight="bold" fill="#2c3e50">机器学习模型部署流程</text>
+    
+    <!-- 步骤1：模型加载 -->
+    <rect x="300" y="70" width="200" height="60" rx="10" fill="#3498db" opacity="0.9"/>
+    <text x="400" y="105" text-anchor="middle" font-size="16" fill="white" font-weight="bold">① 模型加载</text>
+    <text x="400" y="120" text-anchor="middle" font-size="12" fill="#ecf0f1">joblib / pickle</text>
+    
+    <!-- 箭头1 -->
+    <line x1="400" y1="130" x2="400" y2="170" stroke="#3498db" stroke-width="3" marker-end="url(#arrowBlue)"/>
+    
+    <!-- 步骤2：特征输入 -->
+    <rect x="250" y="170" width="300" height="60" rx="10" fill="#2ecc71" opacity="0.9"/>
+    <text x="400" y="205" text-anchor="middle" font-size="16" fill="white" font-weight="bold">② 特征输入组件</text>
+    <text x="400" y="220" text-anchor="middle" font-size="12" fill="#ecf0f1">滑块 | 数字输入 | 下拉框 | 文件上传</text>
+    
+    <!-- 箭头2 -->
+    <line x1="400" y1="230" x2="400" y2="270" stroke="#2ecc71" stroke-width="3" marker-end="url(#arrowGreen)"/>
+    
+    <!-- 步骤3：预测 -->
+    <rect x="300" y="270" width="200" height="60" rx="10" fill="#e67e22" opacity="0.9"/>
+    <text x="400" y="305" text-anchor="middle" font-size="16" fill="white" font-weight="bold">③ 模型预测</text>
+    <text x="400" y="320" text-anchor="middle" font-size="12" fill="#ecf0f1">predict / predict_proba</text>
+    
+    <!-- 箭头3 -->
+    <line x1="400" y1="330" x2="400" y2="370" stroke="#e67e22" stroke-width="3" marker-end="url(#arrowOrange)"/>
+    
+    <!-- 步骤4：结果展示 -->
+    <rect x="200" y="370" width="400" height="60" rx="10" fill="#9b59b6" opacity="0.9"/>
+    <text x="400" y="405" text-anchor="middle" font-size="16" fill="white" font-weight="bold">④ 结果可视化展示</text>
+    <text x="400" y="420" text-anchor="middle" font-size="12" fill="#ecf0f1">预测标签 | 置信度 | 概率分布图</text>
+    
+    <!-- 箭头定义 -->
+    <defs>
+        <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3498db"/>
+        </marker>
+        <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#2ecc71"/>
+        </marker>
+        <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#e67e22"/>
+        </marker>
+    </defs>
+    
+    <!-- 底部说明 -->
+    <text x="400" y="470" text-anchor="middle" font-size="13" fill="#7f8c8d">四个步骤环环相扣，每一步都有坑，但踩过了就是经验</text>
+</svg>
+
+<h3>20.6 完整代码整合</h3>
+
+<p>把上面几块拼起来，就是一个完整的部署应用。我习惯把代码组织成三个函数：</p>
+
+<ul>
+    <li><code>load_models()</code>——负责加载所有模型和预处理工具</li>
+    <li><code>build_input_ui()</code>——负责构建输入界面</li>
+    <li><code>predict_and_show()</code>——负责执行预测并展示结果</li>
+</ul>
+
+<p>这样结构清晰，后期维护也方便。你想想看，如果所有代码都堆在 <code>main()</code> 里，三个月后你自己都不想看。</p>
+
+<div class="highlight">
+<p><strong>我的经验：</strong>部署应用时，一定要加异常处理。用户可能输入非法数据，模型可能加载失败。我曾经在生产环境里因为没加 try-except，导致用户输入一个空值，整个应用直接崩溃。从那以后，我每个预测接口都加了 try-except。</p>
+</div>
+
+<pre><code>def predict_and_show(input_data):
+    """执行预测并展示结果"""
+    try:
+        # 数据预处理
+        input_scaled = scaler.transform(input_data)
+        
+        # 预测
+        pred = model.predict(input_scaled)[0]
+        prob = model.predict_proba(input_scaled)[0]
+        
+        # 展示
+        st.success("预测完成！")
+        # ... 展示逻辑
+        
+    except Exception as e:
+        st.error(f"预测失败：{str(e)}")
+        st.info("请检查输入数据格式是否正确")</code></pre>
+
+<p>嗯，这一章的内容就到这里。模型部署这件事，说白了就是让模型从「实验室」走向「生产线」。你按照这个流程走一遍，基本就能搞定大部分部署场景了。</p>
+
+<hr style="margin:30px 0;border:1px dashed #ddd;">
+
+<p style="text-align:center;color:#7f8c8d;font-size:14px;">公众号:蓝海资料掘金营，微信deep3321</p>
+        <div class="footer-nav">
+            <a href="19.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="21.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

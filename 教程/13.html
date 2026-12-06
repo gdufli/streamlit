@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第13章 会话状态进阶</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="active">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>13、会话状态进阶：复杂状态管理、多页面状态共享、状态重置与初始化</h2>
+
+<p>好，咱们继续聊 Streamlit 的会话状态。上一章我们讲了基础用法，说白了就是怎么存数据、怎么读数据。但实际项目中，你很快会发现——嗯，事情没那么简单。</p>
+
+<p>比如，你的应用有 5 个页面，每个页面都要共享用户登录信息。或者，你有一个超长的表单，用户填到一半刷新了页面，所有数据全丢了。再或者，你需要在某个时刻一键重置所有状态。</p>
+
+<p>这些场景，光靠 <code>st.session_state.key = value</code> 是不够的。你需要一套更系统的方案。今天我就把我在几个真实项目中踩过的坑、总结的经验，一次性讲清楚。</p>
+
+<h3>13.1 复杂状态管理：当状态不再是简单的键值对</h3>
+
+<p>先问一个问题：你的状态数据长什么样？</p>
+
+<p>如果只是存一个用户名、一个计数器，那确实简单。但真实项目里，状态往往是嵌套的、结构化的。比如一个电商后台，你需要存：</p>
+
+<ul>
+  <li>当前用户信息（字典）</li>
+  <li>购物车商品列表（列表套字典）</li>
+  <li>筛选条件（嵌套字典）</li>
+  <li>操作历史（列表）</li>
+</ul>
+
+<p>这时候，我建议你用 <strong>dataclass</strong> 或 <strong>字典</strong> 来组织状态。别把所有东西都摊平在 session_state 里，那会乱成一锅粥。</p>
+
+<div class="highlight">
+  <p><strong>核心原则：</strong>用结构化的数据对象管理复杂状态，而不是散落的键值对。</p>
+</div>
+
+<h4>13.1.1 使用 dataclass 管理复杂状态</h4>
+
+<p>我个人习惯用 Python 的 dataclass。它比字典更规范，比自定义类更简洁。看个例子：</p>
+
+<pre><code>from dataclasses import dataclass, field
+from typing import List, Dict, Optional
+import streamlit as st
+from datetime import datetime
+
+@dataclass
+class UserSession:
+    user_id: str = ""
+    username: str = ""
+    role: str = "viewer"
+    login_time: Optional[datetime] = None
+
+@dataclass
+class FilterState:
+    category: str = "all"
+    price_range: tuple = (0, 10000)
+    in_stock_only: bool = False
+    sort_by: str = "name"
+
+@dataclass
+class AppState:
+    user: UserSession = field(default_factory=UserSession)
+    filters: FilterState = field(default_factory=FilterState)
+    cart: List[Dict] = field(default_factory=list)
+    page_history: List[str] = field(default_factory=list)
+
+# 初始化
+if "app_state" not in st.session_state:
+    st.session_state.app_state = AppState()
+
+# 使用
+state = st.session_state.app_state
+state.user.username = "张三"
+state.filters.category = "电子产品"
+state.cart.append({"item": "手机", "price": 2999})
+</code></pre>
+
+<p>我在项目中遇到过这种情况：一开始用散落的键值对，结果代码里到处都是 <code>st.session_state.user_name</code>、<code>st.session_state.user_role</code>、<code>st.session_state.filter_category</code>……维护起来简直要命。后来改成 dataclass，一个 <code>state.user</code> 就搞定了所有用户相关数据。</p>
+
+<div class="tip">
+  <p><strong>小技巧：</strong>dataclass 配合 <code>field(default_factory=...)</code> 可以自动初始化嵌套对象，省去很多重复代码。</p>
+</div>
+
+<h4>13.1.2 状态变更的监听与响应</h4>
+
+<p>有时候，状态变了，你需要触发一些操作。比如用户切换了筛选条件，你需要重新加载数据。</p>
+
+<p>Streamlit 没有内置的「状态监听器」，但我们可以用 <strong>版本号</strong> 或 <strong>回调函数</strong> 来模拟。</p>
+
+<pre><code># 用版本号触发重新加载
+if "filter_version" not in st.session_state:
+    st.session_state.filter_version = 0
+
+def on_filter_change():
+    st.session_state.filter_version += 1
+
+category = st.selectbox("分类", ["all", "电子产品", "图书"], 
+                        on_change=on_filter_change)
+
+# 在需要的地方检查版本号
+if st.session_state.filter_version != last_processed_version:
+    # 重新加载数据
+    data = load_data(st.session_state.app_state.filters)
+    st.session_state.last_processed_version = st.session_state.filter_version
+</code></pre>
+
+<p>说白了，这就是个「手动版」的响应式编程。虽然不如 Vue 或 React 那么优雅，但在 Streamlit 里够用了。</p>
+
+<h3>13.2 多页面状态共享：别让数据困在单页里</h3>
+
+<p>Streamlit 的多页面应用，默认情况下每个页面都有自己的 session_state。你想想看，用户在页面 A 登录了，跳到页面 B 却不知道是谁——这显然不行。</p>
+
+<p>解决方案其实很简单：<strong>用同一个 session_state 对象</strong>。因为 Streamlit 的 session_state 是全局的，所有页面共享同一个实例。</p>
+
+<h4>13.2.1 跨页面共享用户状态</h4>
+
+<p>假设你有两个页面：<code>login.py</code> 和 <code>dashboard.py</code>。</p>
+
+<p>在 <code>login.py</code> 中：</p>
+
+<pre><code>import streamlit as st
+from datetime import datetime
+
+if "user" not in st.session_state:
+    st.session_state.user = None
+
+username = st.text_input("用户名")
+password = st.text_input("密码", type="password")
+
+if st.button("登录"):
+    # 模拟登录验证
+    if username == "admin" and password == "123456":
+        st.session_state.user = {
+            "username": username,
+            "role": "admin",
+            "login_time": datetime.now()
+        }
+        st.success("登录成功！")
+        st.switch_page("pages/dashboard.py")
+    else:
+        st.error("用户名或密码错误")
+</code></pre>
+
+<p>在 <code>dashboard.py</code> 中：</p>
+
+<pre><code>import streamlit as st
+
+# 直接读取 session_state 中的 user 数据
+if st.session_state.get("user") is None:
+    st.warning("请先登录")
+    st.stop()
+
+user = st.session_state.user
+st.write(f"欢迎回来，{user['username']}！")
+st.write(f"角色：{user['role']}")
+st.write(f"登录时间：{user['login_time']}")
+</code></pre>
+
+<p>你看，就是这么简单。因为 session_state 是全局的，你在一个页面存进去，另一个页面就能读出来。</p>
+
+<div class="warning">
+  <p><strong>注意：</strong>如果用户直接访问 dashboard.py 而没有登录，<code>st.session_state.user</code> 会是 None。所以一定要做空值检查，否则会报 KeyError。</p>
+</div>
+
+<h4>13.2.2 多页面状态管理的常见模式</h4>
+
+<p>我在项目中总结了几种常用的模式：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>模式</th>
+      <th>适用场景</th>
+      <th>实现方式</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>全局单例</td>
+      <td>用户信息、配置项</td>
+      <td>直接存在 session_state 顶层</td>
+    </tr>
+    <tr>
+      <td>页面隔离</td>
+      <td>每个页面的临时数据</td>
+      <td>用页面名作为前缀，如 <code>page1_form_data</code></td>
+    </tr>
+    <tr>
+      <td>共享缓存</td>
+      <td>大数据集、计算结果</td>
+      <td>结合 <code>st.cache_data</code> 和 session_state</td>
+    </tr>
+    <tr>
+      <td>事件总线</td>
+      <td>跨页面通信</td>
+      <td>用 session_state 存一个事件队列</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>举个例子，页面隔离模式：</p>
+
+<pre><code># 在 page1.py 中
+if "page1_form_data" not in st.session_state:
+    st.session_state.page1_form_data = {}
+
+# 在 page2.py 中
+if "page2_form_data" not in st.session_state:
+    st.session_state.page2_form_data = {}
+</code></pre>
+
+<p>这样每个页面的数据互不干扰，又都能在全局访问到。</p>
+
+<h3>13.3 状态重置与初始化：该清的时候就得清</h3>
+
+<p>状态管理里，最难的不是「存」，而是「清」。什么时候清？怎么清？清了之后怎么恢复？</p>
+
+<p>我曾经在一个数据录入应用里犯过错误：用户提交表单后，我忘了清空状态。结果用户第二次打开表单，看到的是上一次填的数据……嗯，用户体验直接归零。</p>
+
+<h4>13.3.1 完全重置：一键回到初始状态</h4>
+
+<p>最直接的方式，就是删除整个 session_state 或某个 key。</p>
+
+<pre><code># 重置所有状态
+if st.button("重置所有"):
+    for key in list(st.session_state.keys()):
+        del st.session_state[key]
+    st.rerun()
+
+# 重置特定状态
+if st.button("重置筛选条件"):
+    if "app_state" in st.session_state:
+        st.session_state.app_state.filters = FilterState()
+    st.rerun()
+</code></pre>
+
+<p>注意，我用了 <code>list(st.session_state.keys())</code> 而不是直接遍历。为什么？因为遍历时删除字典元素会报错。这是我踩过的坑，分享给你。</p>
+
+<h4>13.3.2 部分重置：只清特定模块</h4>
+
+<p>有时候你不想全清，只想重置某个模块。比如用户切换了项目，你需要重置筛选条件，但保留用户信息。</p>
+
+<pre><code>def reset_filters():
+    """只重置筛选条件，保留用户信息"""
+    if "app_state" in st.session_state:
+        st.session_state.app_state.filters = FilterState()
+    st.rerun()
+
+def reset_cart():
+    """只清空购物车"""
+    if "app_state" in st.session_state:
+        st.session_state.app_state.cart = []
+    st.rerun()
+</code></pre>
+
+<p>这种「精准打击」的方式，比全盘重置要优雅得多。</p>
+
+<h4>13.3.3 初始化策略：什么时候该初始化？</h4>
+
+<p>初始化是个技术活。太早了浪费资源，太晚了可能报错。我一般遵循这几个原则：</p>
+
+<ul>
+  <li><strong>懒初始化：</strong>只在第一次访问时初始化，用 <code>if "key" not in st.session_state</code> 判断</li>
+  <li><strong>按需初始化：</strong>每个页面只初始化自己需要的数据</li>
+  <li><strong>版本化初始化：</strong>给状态加个版本号，应用升级时自动重置</li>
+</ul>
+
+<p>看个版本化初始化的例子：</p>
+
+<pre><code>APP_VERSION = "2.0.0"
+
+if "app_version" not in st.session_state:
+    st.session_state.app_version = APP_VERSION
+    # 全新安装，初始化所有状态
+    st.session_state.app_state = AppState()
+elif st.session_state.app_version != APP_VERSION:
+    # 版本升级，重置部分状态
+    st.session_state.app_version = APP_VERSION
+    # 保留用户信息，重置其他
+    if "app_state" in st.session_state:
+        old_user = st.session_state.app_state.user
+        st.session_state.app_state = AppState()
+        st.session_state.app_state.user = old_user
+</code></pre>
+
+<p>这样，当你发布新版本时，用户的状态会自动适配，不会因为数据结构变化而崩溃。</p>
+
+<h3>13.4 知识体系总览</h3>
+
+<p>说了这么多，我画了一张图帮你理清思路。这张图展示了会话状态进阶管理的核心逻辑：</p>
+
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:800px;height:auto;margin:20px 0;">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4A90D9"/>
+    </marker>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f093fb;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f5576c;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4facfe;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00f2fe;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- 背景 -->
+  <rect x="0" y="0" width="800" height="500" rx="15" fill="#f8f9ff" stroke="#667eea" stroke-width="2"/>
+  
+  <!-- 标题 -->
+  <text x="400" y="40" text-anchor="middle" font-size="22" font-weight="bold" fill="#333">会话状态进阶管理知识体系</text>
+  
+  <!-- 核心节点 -->
+  <rect x="300" y="65" width="200" height="50" rx="25" fill="url(#grad1)" opacity="0.9"/>
+  <text x="400" y="95" text-anchor="middle" font-size="16" font-weight="bold" fill="white">会话状态 (session_state)</text>
+  
+  <!-- 三大分支 -->
+  <!-- 分支1：复杂状态管理 -->
+  <line x1="350" y1="115" x2="150" y2="180" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="50" y="180" width="200" height="45" rx="10" fill="url(#grad2)" opacity="0.85"/>
+  <text x="150" y="207" text-anchor="middle" font-size="15" font-weight="bold" fill="white">复杂状态管理</text>
+  
+  <!-- 分支1的子项 -->
+  <line x1="100" y1="225" x2="100" y2="270" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="30" y="275" width="140" height="35" rx="8" fill="#e8f4fd" stroke="#4A90D9" stroke-width="1"/>
+  <text x="100" y="297" text-anchor="middle" font-size="12" fill="#333">dataclass 结构化</text>
+  
+  <line x1="200" y1="225" x2="200" y2="270" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="130" y="275" width="140" height="35" rx="8" fill="#e8f4fd" stroke="#4A90D9" stroke-width="1"/>
+  <text x="200" y="297" text-anchor="middle" font-size="12" fill="#333">版本号监听</text>
+  
+  <!-- 分支2：多页面共享 -->
+  <line x1="400" y1="115" x2="400" y2="180" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="300" y="180" width="200" height="45" rx="10" fill="url(#grad3)" opacity="0.85"/>
+  <text x="400" y="207" text-anchor="middle" font-size="15" font-weight="bold" fill="white">多页面状态共享</text>
+  
+  <!-- 分支2的子项 -->
+  <line x1="350" y1="225" x2="300" y2="270" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="230" y="275" width="140" height="35" rx="8" fill="#e8f4fd" stroke="#4A90D9" stroke-width="1"/>
+  <text x="300" y="297" text-anchor="middle" font-size="12" fill="#333">全局单例模式</text>
+  
+  <line x1="450" y1="225" x2="500" y2="270" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="430" y="275" width="140" height="35" rx="8" fill="#e8f4fd" stroke="#4A90D9" stroke-width="1"/>
+  <text x="500" y="297" text-anchor="middle" font-size="12" fill="#333">页面隔离模式</text>
+  
+  <!-- 分支3：重置与初始化 -->
+  <line x1="450" y1="115" x2="650" y2="180" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="550" y="180" width="200" height="45" rx="10" fill="url(#grad1)" opacity="0.85"/>
+  <text x="650" y="207" text-anchor="middle" font-size="15" font-weight="bold" fill="white">状态重置与初始化</text>
+  
+  <!-- 分支3的子项 -->
+  <line x1="600" y1="225" x2="600" y2="270" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="530" y="275" width="140" height="35" rx="8" fill="#e8f4fd" stroke="#4A90D9" stroke-width="1"/>
+  <text x="600" y="297" text-anchor="middle" font-size="12" fill="#333">完全重置</text>
+  
+  <line x1="700" y1="225" x2="700" y2="270" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="630" y="275" width="140" height="35" rx="8" fill="#e8f4fd" stroke="#4A90D9" stroke-width="1"/>
+  <text x="700" y="297" text-anchor="middle" font-size="12" fill="#333">部分重置</text>
+  
+  <!-- 底部总结 -->
+  <rect x="200" y="350" width="400" height="50" rx="10" fill="#fff3cd" stroke="#ffc107" stroke-width="1.5"/>
+  <text x="400" y="375" text-anchor="middle" font-size="14" font-weight="bold" fill="#856404">核心原则：结构化存储 + 全局共享 + 按需重置</text>
+  
+  <!-- 底部提示 -->
+  <text x="400" y="420" text-anchor="middle" font-size="12" fill="#666">避免散落键值对 | 跨页面直接访问 | 版本化初始化防崩溃</text>
+  
+  <!-- 装饰 -->
+  <circle cx="30" cy="30" r="5" fill="#667eea" opacity="0.3"/>
+  <circle cx="770" cy="30" r="5" fill="#764ba2" opacity="0.3"/>
+  <circle cx="30" cy="470" r="5" fill="#f093fb" opacity="0.3"/>
+  <circle cx="770" cy="470" r="5" fill="#4facfe" opacity="0.3"/>
+</svg>
+
+<h3>13.5 实战建议与避坑指南</h3>
+
+<p>最后，分享几个我在实战中总结的经验：</p>
+
+<div class="highlight">
+  <p><strong>避坑指南：</strong></p>
+  <ul>
+    <li><strong>不要直接修改嵌套对象：</strong>比如 <code>st.session_state.app_state.user.name = "新名字"</code> 可能不会触发重渲染。建议先复制再赋值，或者用 <code>st.session_state.app_state = new_state</code> 整体替换。</li>
+    <li><strong>小心回调函数中的状态修改：</strong>回调函数里修改 session_state 不会立即生效，需要配合 <code>st.rerun()</code>。</li>
+    <li><strong>避免状态膨胀：</strong>不要把大数据集（比如整个 DataFrame）存在 session_state 里，用 <code>st.cache_data</code> 代替。</li>
+  </ul>
+</div>
+
+<div class="tip">
+  <p><strong>我的个人习惯：</strong>每次写新功能前，先画一张状态图，标清楚哪些数据需要共享、哪些需要隔离、什么时候需要重置。画完再写代码，效率翻倍。</p>
+</div>
+
+<p>好了，关于会话状态进阶的内容就讲到这里。记住，状态管理没有银弹，关键是找到适合你项目的模式。多试试，多踩坑，慢慢就有感觉了。</p>
+
+<hr>
+<p style="text-align:center;color:#888;font-size:12px;">公众号:蓝海资料掘金营，微信deep3321</p>
+        <div class="footer-nav">
+            <a href="12.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="14.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

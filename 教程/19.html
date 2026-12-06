@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第19章 文件处理与导出</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="active">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>文件处理与导出：CSV导入导出、Excel处理、PDF生成、批量文件处理</h2>
+
+<p>做数据应用，说白了就是跟文件打交道。用户上传数据，你处理完再还回去。这个流程看起来简单，但坑不少。我这些年做过的项目里，文件处理这块踩过的雷，够写一本小册子了。</p>
+
+<p>今天咱们就把Streamlit里文件处理的几个核心场景捋一遍。CSV、Excel、PDF，还有批量处理，一个一个来。</p>
+
+<h3>CSV导入导出：最基础也最常用</h3>
+
+<p>CSV是数据科学界的"普通话"。几乎每个系统都支持，兼容性最好。我个人习惯，只要不是必须用Excel的场景，一律用CSV。</p>
+
+<h4>导入CSV</h4>
+
+<p>Streamlit提供了<code>st.file_uploader</code>，用起来很简单。但要注意，它返回的是一个<code>UploadedFile</code>对象，不是直接的文件路径。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+
+uploaded_file = st.file_uploader("上传CSV文件", type="csv")
+if uploaded_file is not None:
+    df = pd.read_csv(uploaded_file)
+    st.dataframe(df)
+</code></pre>
+
+<p>嗯，这里有个细节。我在项目中遇到过，用户上传的文件编码可能是<code>gbk</code>或者<code>utf-8-sig</code>。直接<code>pd.read_csv</code>会报错。我的做法是加个异常处理：</p>
+
+<pre><code>try:
+    df = pd.read_csv(uploaded_file, encoding='utf-8')
+except UnicodeDecodeError:
+    uploaded_file.seek(0)
+    df = pd.read_csv(uploaded_file, encoding='gbk')
+</code></pre>
+
+<div class="tip">
+  <strong>小技巧：</strong>上传文件后记得<code>seek(0)</code>重置指针。否则第二次读取会返回空内容。这个坑我踩过好几次。
+</div>
+
+<h4>导出CSV</h4>
+
+<p>导出就简单多了。把DataFrame转成CSV字符串，然后用<code>st.download_button</code>提供下载。</p>
+
+<pre><code>csv_data = df.to_csv(index=False).encode('utf-8')
+st.download_button(
+    label="下载CSV文件",
+    data=csv_data,
+    file_name="export.csv",
+    mime="text/csv"
+)
+</code></pre>
+
+<p>你想想看，用户点一下按钮就能拿到处理好的数据，体验是不是很好？</p>
+
+<h3>Excel处理：更复杂的格式需求</h3>
+
+<p>Excel比CSV麻烦多了。多Sheet、格式、公式、合并单元格……每个都是坑。我建议用<code>openpyxl</code>或者<code>pandas</code>自带的ExcelWriter来处理。</p>
+
+<h4>读取Excel</h4>
+
+<pre><code>uploaded_excel = st.file_uploader("上传Excel文件", type=["xlsx", "xls"])
+if uploaded_excel is not None:
+    # 读取所有sheet
+    xls = pd.ExcelFile(uploaded_excel)
+    sheet_names = xls.sheet_names
+    selected_sheet = st.selectbox("选择Sheet", sheet_names)
+    df = pd.read_excel(uploaded_excel, sheet_name=selected_sheet)
+    st.dataframe(df)
+</code></pre>
+
+<div class="warning">
+  <strong>注意：</strong>Excel文件可能包含多个Sheet。用户往往只关心其中一个。给个下拉框让用户选择，比一股脑全显示要友好得多。
+</div>
+
+<h4>写入多Sheet Excel</h4>
+
+<p>有时候需要把多个DataFrame导出到同一个Excel文件的不同Sheet里。比如，一份报表包含"销售数据"和"客户信息"两个Sheet。</p>
+
+<pre><code>from io import BytesIO
+
+output = BytesIO()
+with pd.ExcelWriter(output, engine='openpyxl') as writer:
+    df_sales.to_excel(writer, sheet_name='销售数据', index=False)
+    df_customers.to_excel(writer, sheet_name='客户信息', index=False)
+
+st.download_button(
+    label="下载Excel报表",
+    data=output.getvalue(),
+    file_name="report.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+)
+</code></pre>
+
+<p>我曾经做过一个财务系统，用户要求导出的Excel里要有合计行、单元格颜色、字体加粗。这时候就得用<code>openpyxl</code>直接操作单元格样式了。pandas的ExcelWriter只负责写数据，样式得自己加。</p>
+
+<h3>PDF生成：从数据到文档</h3>
+
+<p>PDF生成在数据科学应用里很常见。报表、发票、分析报告……用户希望拿到一个"看起来正式"的文档。</p>
+
+<p>Python里生成PDF的库不少。我个人推荐<code>reportlab</code>，功能强大但学习曲线陡。如果只是简单地把DataFrame转成PDF表格，用<code>fpdf2</code>或者<code>weasyprint</code>更省事。</p>
+
+<h4>用FPDF生成简单PDF</h4>
+
+<pre><code>from fpdf import FPDF
+
+pdf = FPDF()
+pdf.add_page()
+pdf.set_font("Arial", size=12)
+pdf.cell(200, 10, txt="数据分析报告", ln=True, align='C')
+
+# 添加表格
+for index, row in df.iterrows():
+    for col in df.columns:
+        pdf.cell(40, 10, str(row[col]), border=1)
+    pdf.ln()
+
+pdf_output = pdf.output(dest='S').encode('latin-1')
+st.download_button("下载PDF报告", data=pdf_output, file_name="report.pdf")
+</code></pre>
+
+<div class="highlight">
+  <strong>核心思路：</strong>PDF生成的核心是把数据"画"到页面上。每个cell、每个line都是手动定位的。想做得漂亮，得花时间调样式。
+</div>
+
+<p>说实话，用FPDF做复杂报表挺痛苦的。我后来改用<code>weasyprint</code>，直接把HTML转成PDF。写HTML比写PDF布局舒服多了。</p>
+
+<pre><code>import weasyprint
+
+html_content = f"""
+&lt;html&gt;
+&lt;body&gt;
+&lt;h1&gt;数据分析报告&lt;/h1&gt;
+&lt;table border="1"&gt;
+    &lt;tr&gt;
+        {''.join(f'&lt;th&gt;{col}&lt;/th&gt;' for col in df.columns)}
+    &lt;/tr&gt;
+    {''.join(
+        f'&lt;tr&gt;{''.join(f'&lt;td&gt;{row[col]}&lt;/td&gt;' for col in df.columns)}&lt;/tr&gt;'
+        for _, row in df.iterrows()
+    )}
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"""
+
+pdf_bytes = weasyprint.HTML(string=html_content).write_pdf()
+st.download_button("下载PDF报告", data=pdf_bytes, file_name="report.pdf")
+</code></pre>
+
+<p>你看，用HTML模板生成PDF，样式控制更灵活，而且容易维护。</p>
+
+<h3>批量文件处理：效率的关键</h3>
+
+<p>单个文件处理很简单。但用户往往有一堆文件要处理。比如，上传10个CSV，合并成一个，再导出。</p>
+
+<p>Streamlit的<code>st.file_uploader</code>支持多文件上传：</p>
+
+<pre><code>uploaded_files = st.file_uploader("选择多个CSV文件", type="csv", accept_multiple_files=True)
+
+if uploaded_files:
+    dfs = []
+    for file in uploaded_files:
+        df = pd.read_csv(file)
+        dfs.append(df)
+    
+    combined_df = pd.concat(dfs, ignore_index=True)
+    st.dataframe(combined_df)
+</code></pre>
+
+<div class="tip">
+  <strong>经验之谈：</strong>批量处理时，一定要给用户反馈进度。比如用<code>st.progress</code>显示处理到第几个文件了。用户等得不耐烦，就会关掉页面。
+</div>
+
+<p>我曾经做过一个批量处理工具，用户上传100个Excel文件，每个文件有多个Sheet。处理逻辑是：读取每个文件的所有Sheet，按Sheet名称合并。代码大概长这样：</p>
+
+<pre><code>progress_bar = st.progress(0)
+total_files = len(uploaded_files)
+all_data = {}
+
+for i, file in enumerate(uploaded_files):
+    xls = pd.ExcelFile(file)
+    for sheet in xls.sheet_names:
+        df = pd.read_excel(file, sheet_name=sheet)
+        if sheet not in all_data:
+            all_data[sheet] = []
+        all_data[sheet].append(df)
+    progress_bar.progress((i + 1) / total_files)
+
+# 合并每个Sheet的数据
+for sheet, dfs in all_data.items():
+    all_data[sheet] = pd.concat(dfs, ignore_index=True)
+</code></pre>
+
+<p>嗯，这里要注意内存。如果文件特别大，一次性读进来可能会撑爆内存。我的建议是：分块读取，或者用<code>dask</code>处理超大数据集。</p>
+
+<h3>知识体系总览</h3>
+
+<p>下面这张图，把本章的核心逻辑串起来了。从文件输入到处理再到输出，每一步都有对应的Streamlit组件和Python库。</p>
+
+<svg width="800" height="400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4A90D9"/>
+    </marker>
+  </defs>
+  
+  <!-- 背景 -->
+  <rect width="800" height="400" fill="#F0F8FF" rx="10"/>
+  
+  <!-- 标题 -->
+  <text x="400" y="40" text-anchor="middle" font-size="20" font-weight="bold" fill="#2C3E50">文件处理与导出核心流程</text>
+  
+  <!-- 输入模块 -->
+  <rect x="50" y="80" width="180" height="60" rx="8" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+  <text x="140" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#2E7D32">文件输入</text>
+  <text x="140" y="125" text-anchor="middle" font-size="11" fill="#555">st.file_uploader</text>
+  
+  <!-- 处理模块 -->
+  <rect x="310" y="80" width="180" height="60" rx="8" fill="#FFF3E0" stroke="#FF9800" stroke-width="2"/>
+  <text x="400" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#E65100">数据处理</text>
+  <text x="400" y="125" text-anchor="middle" font-size="11" fill="#555">pandas / openpyxl</text>
+  
+  <!-- 输出模块 -->
+  <rect x="570" y="80" width="180" height="60" rx="8" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+  <text x="660" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#1565C0">文件导出</text>
+  <text x="660" y="125" text-anchor="middle" font-size="11" fill="#555">st.download_button</text>
+  
+  <!-- 箭头 -->
+  <line x1="230" y1="110" x2="310" y2="110" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="490" y1="110" x2="570" y2="110" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  
+  <!-- 格式分支 -->
+  <rect x="50" y="200" width="130" height="45" rx="6" fill="#C8E6C9" stroke="#388E3C" stroke-width="1.5"/>
+  <text x="115" y="227" text-anchor="middle" font-size="12" fill="#1B5E20">CSV</text>
+  
+  <rect x="210" y="200" width="130" height="45" rx="6" fill="#C8E6C9" stroke="#388E3C" stroke-width="1.5"/>
+  <text x="275" y="227" text-anchor="middle" font-size="12" fill="#1B5E20">Excel</text>
+  
+  <rect x="370" y="200" width="130" height="45" rx="6" fill="#C8E6C9" stroke="#388E3C" stroke-width="1.5"/>
+  <text x="435" y="227" text-anchor="middle" font-size="12" fill="#1B5E20">PDF</text>
+  
+  <rect x="530" y="200" width="130" height="45" rx="6" fill="#C8E6C9" stroke="#388E3C" stroke-width="1.5"/>
+  <text x="595" y="227" text-anchor="middle" font-size="12" fill="#1B5E20">批量处理</text>
+  
+  <!-- 连接线 -->
+  <line x1="140" y1="140" x2="115" y2="200" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="400" y1="140" x2="275" y2="200" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="400" y1="140" x2="435" y2="200" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="660" y1="140" x2="595" y2="200" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="5,3"/>
+  
+  <!-- 底部说明 -->
+  <text x="400" y="290" text-anchor="middle" font-size="12" fill="#666">常用库：pandas, openpyxl, fpdf2, weasyprint</text>
+  
+  <!-- 避坑提示 -->
+  <rect x="150" y="310" width="500" height="60" rx="8" fill="#FFEBEE" stroke="#E53935" stroke-width="1.5"/>
+  <text x="400" y="335" text-anchor="middle" font-size="12" font-weight="bold" fill="#C62828">常见坑点</text>
+  <text x="400" y="355" text-anchor="middle" font-size="11" fill="#B71C1C">编码问题 → 文件指针重置 → 内存溢出 → 多Sheet处理</text>
+</svg>
+
+<h3>避坑指南</h3>
+
+<p>做文件处理，有几个坑我几乎每次都会遇到：</p>
+
+<ul>
+  <li><strong>编码问题：</strong>用户上传的文件可能是UTF-8、GBK、甚至ISO-8859-1。我的做法是先用<code>chardet</code>检测编码，再读取。</li>
+  <li><strong>文件指针：</strong>UploadedFile对象读取一次后，指针就到末尾了。想再读一遍？记得<code>seek(0)</code>。</li>
+  <li><strong>内存管理：</strong>大文件不要一次性读进内存。用<code>chunksize</code>分块读取，或者用<code>dask</code>。</li>
+  <li><strong>临时文件：</strong>有些库（比如<code>openpyxl</code>）需要文件路径，不接受字节流。这时候可以用<code>tempfile</code>创建临时文件。</li>
+</ul>
+
+<div class="warning">
+  <strong>我曾经踩过的坑：</strong>有一次用户上传了一个1.2GB的CSV文件，我直接用<code>pd.read_csv</code>读取，结果内存爆了，应用直接崩溃。后来改成<code>pd.read_csv(chunksize=10000)</code>，边读边处理，问题解决。
+</div>
+
+<p>文件处理这块，说白了就是"输入-处理-输出"三个环节。每个环节都有对应的Streamlit组件和Python库。掌握了这些，你就能做出很实用的数据工具了。</p>
+
+<p>记住一点：用户不关心你用了什么库，只关心"上传文件→点一下→拿到结果"这个流程是否顺畅。把体验做好，比炫技重要得多。</p>
+
+<hr/>
+
+<footer>
+  <p style="text-align:center; color:#888; font-size:12px;">公众号:蓝海资料掘金营，微信deep3321</p>
+</footer>
+        <div class="footer-nav">
+            <a href="18.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="20.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

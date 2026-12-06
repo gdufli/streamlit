@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第1章 Streamlit初体验</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="active">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>1、Streamlit初体验：什么是Streamlit、为什么选择Streamlit、Streamlit与其他框架对比、安装与第一个应用</h2>
+
+<h3>1.1 什么是Streamlit？</h3>
+
+<p>Streamlit，说白了就是一个Python库。它让你只用Python脚本，就能快速生成一个数据科学Web应用。</p>
+
+<p>我刚开始接触它的时候，心里也犯嘀咕：<em>「这不就是个花架子吗？」</em> 但用了一次之后，我承认——真香。</p>
+
+<p>你不需要懂HTML、CSS、JavaScript。你只需要写Python代码。Streamlit会自动把代码变成交互式网页。</p>
+
+<p>举个例子：</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+
+st.title("我的第一个数据看板")
+df = pd.read_csv("data.csv")
+st.line_chart(df)
+</code></pre>
+
+<p>就这么几行代码，一个带折线图的网页就出来了。你想想看，以前做这种事，至少得搭个Flask框架，写模板，调样式……现在全省了。</p>
+
+<div class="highlight">
+  <p><strong>核心思想：</strong>Streamlit 把「写Web应用」这件事，变成了「写Python脚本」。你只需要关注数据逻辑，剩下的交给它。</p>
+</div>
+
+<h3>1.2 为什么选择Streamlit？</h3>
+
+<p>市面上做数据可视化的工具不少，为什么我偏偏推荐Streamlit？</p>
+
+<p>原因有三：</p>
+
+<ul>
+  <li><strong>极快的原型速度</strong>——我从写代码到部署上线，最快的一次只用了40分钟。这在以前根本不敢想。</li>
+  <li><strong>纯Python生态</strong>——你熟悉的pandas、matplotlib、plotly、scikit-learn，全部无缝对接。不需要学新语言。</li>
+  <li><strong>交互式组件开箱即用</strong>——滑块、下拉框、文件上传、数据表格……这些组件都是现成的，直接调用就行。</li>
+</ul>
+
+<p>我记得有一次，客户临时要看一个数据报表。我打开Jupyter Notebook，把分析逻辑写了一遍，然后直接复制到Streamlit脚本里，加了个文件上传功能。前后不到一小时，客户就能在浏览器里自己上传数据、看图表了。</p>
+
+<p>嗯，这种体验，用Flask或Django是做不到的。</p>
+
+<div class="tip">
+  <p><strong>我的建议：</strong>如果你主要做数据分析、机器学习模型展示、内部工具开发，Streamlit 是首选。它不是为了做大流量网站而生的，而是为了让你「快速把想法变成可交互的工具」。</p>
+</div>
+
+<h3>1.3 Streamlit与其他框架对比</h3>
+
+<p>很多人会问：<em>「那Streamlit和Flask、Dash、Gradio有什么区别？」</em></p>
+
+<p>我直接给你一张表，一目了然：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>框架</th>
+      <th>定位</th>
+      <th>上手难度</th>
+      <th>前端知识要求</th>
+      <th>适合场景</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Streamlit</td>
+      <td>数据科学Web应用</td>
+      <td>★☆☆☆☆</td>
+      <td>不需要</td>
+      <td>快速原型、内部工具、数据看板</td>
+    </tr>
+    <tr>
+      <td>Flask</td>
+      <td>轻量级Web框架</td>
+      <td>★★★☆☆</td>
+      <td>需要HTML/CSS/JS</td>
+      <td>REST API、定制化Web应用</td>
+    </tr>
+    <tr>
+      <td>Dash</td>
+      <td>数据可视化Web应用</td>
+      <td>★★☆☆☆</td>
+      <td>少量React知识</td>
+      <td>复杂交互式仪表盘</td>
+    </tr>
+    <tr>
+      <td>Gradio</td>
+      <td>机器学习模型演示</td>
+      <td>★☆☆☆☆</td>
+      <td>不需要</td>
+      <td>模型Demo、快速分享</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>我个人的经验是：</p>
+<ul>
+  <li>如果你需要<strong>高度定制化</strong>的前端界面，选Flask或Dash。</li>
+  <li>如果你只是<strong>展示模型结果</strong>，Gradio也不错。</li>
+  <li>但如果你要做<strong>数据探索、分析报告、内部工具</strong>，Streamlit是最省心的选择。</li>
+</ul>
+
+<div class="warning">
+  <p><strong>避坑指南：</strong>我曾经犯过一个错误——用Streamlit做了一个面向外部用户的高并发产品页面。结果用户一多，页面加载就卡住了。后来我才明白，Streamlit的设计初衷是「单用户交互」或「小团队内部使用」。如果你要做高并发产品，还是老老实实用Flask或Django吧。</p>
+</div>
+
+<h3>1.4 安装与第一个应用</h3>
+
+<p>安装Streamlit非常简单。你只需要一个Python环境，然后执行：</p>
+
+<pre><code>pip install streamlit
+</code></pre>
+
+<p>嗯，就这么一行。我建议你在虚拟环境里安装，避免和系统Python冲突。</p>
+
+<p>安装完成后，验证一下：</p>
+
+<pre><code>streamlit --version
+</code></pre>
+
+<p>如果能看到版本号，说明安装成功了。</p>
+
+<p>接下来，我们来写第一个应用。新建一个文件，叫 <code>hello.py</code>：</p>
+
+<pre><code>import streamlit as st
+
+st.title("你好，Streamlit！")
+st.write("这是我的第一个数据科学Web应用。")
+
+name = st.text_input("请输入你的名字")
+if name:
+    st.write(f"你好，{name}！欢迎来到Streamlit的世界。")
+</code></pre>
+
+<p>然后在终端运行：</p>
+
+<pre><code>streamlit run hello.py
+</code></pre>
+
+<p>浏览器会自动打开一个页面。你会看到一个标题、一段文字，还有一个输入框。输入你的名字，页面会实时响应。</p>
+
+<p>这就是Streamlit的魅力——你写的是Python脚本，但出来的却是交互式Web应用。</p>
+
+<div class="tip">
+  <p><strong>小技巧：</strong>Streamlit支持热重载。你修改了代码后，保存文件，浏览器页面会自动刷新。不需要手动重启服务。这个特性在开发时特别爽。</p>
+</div>
+
+<h3>1.5 知识体系总览</h3>
+
+<p>为了让你对本章内容有个整体认识，我画了一张图：</p>
+
+<svg width="700" height="400" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="700" height="400" fill="#f0f8ff" rx="10"/>
+  
+  <!-- 中心节点 -->
+  <rect x="250" y="20" width="200" height="50" rx="25" fill="#4a90d9" stroke="#2c5f8a" stroke-width="2"/>
+  <text x="350" y="52" text-anchor="middle" fill="white" font-size="18" font-weight="bold">Streamlit 初体验</text>
+  
+  <!-- 分支1：什么是Streamlit -->
+  <rect x="30" y="120" width="180" height="40" rx="8" fill="#e6f3ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="120" y="146" text-anchor="middle" fill="#2c5f8a" font-size="14" font-weight="bold">什么是Streamlit</text>
+  <line x1="350" y1="70" x2="120" y2="120" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="120" y="180" text-anchor="middle" fill="#555" font-size="12">纯Python Web框架</text>
+  <text x="120" y="198" text-anchor="middle" fill="#555" font-size="12">无需前端知识</text>
+  <text x="120" y="216" text-anchor="middle" fill="#555" font-size="12">数据科学专用</text>
+  
+  <!-- 分支2：为什么选择 -->
+  <rect x="260" y="120" width="180" height="40" rx="8" fill="#e6f3ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="350" y="146" text-anchor="middle" fill="#2c5f8a" font-size="14" font-weight="bold">为什么选择Streamlit</text>
+  <line x1="350" y1="70" x2="350" y2="120" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="350" y="180" text-anchor="middle" fill="#555" font-size="12">极快原型速度</text>
+  <text x="350" y="198" text-anchor="middle" fill="#555" font-size="12">纯Python生态</text>
+  <text x="350" y="216" text-anchor="middle" fill="#555" font-size="12">交互组件开箱即用</text>
+  
+  <!-- 分支3：框架对比 -->
+  <rect x="490" y="120" width="180" height="40" rx="8" fill="#e6f3ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="580" y="146" text-anchor="middle" fill="#2c5f8a" font-size="14" font-weight="bold">与其他框架对比</text>
+  <line x1="350" y1="70" x2="580" y2="120" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="580" y="180" text-anchor="middle" fill="#555" font-size="12">Flask / Dash / Gradio</text>
+  <text x="580" y="198" text-anchor="middle" fill="#555" font-size="12">各有适用场景</text>
+  <text x="580" y="216" text-anchor="middle" fill="#555" font-size="12">Streamlit最省心</text>
+  
+  <!-- 分支4：安装与第一个应用 -->
+  <rect x="200" y="270" width="300" height="40" rx="8" fill="#e6f3ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="350" y="296" text-anchor="middle" fill="#2c5f8a" font-size="14" font-weight="bold">安装与第一个应用</text>
+  <line x1="350" y1="230" x2="350" y2="270" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="350" y="330" text-anchor="middle" fill="#555" font-size="12">pip install streamlit</text>
+  <text x="350" y="348" text-anchor="middle" fill="#555" font-size="12">streamlit run hello.py</text>
+  <text x="350" y="366" text-anchor="middle" fill="#555" font-size="12">热重载 + 实时交互</text>
+  
+  <!-- 连接线装饰 -->
+  <circle cx="350" cy="95" r="5" fill="#4a90d9"/>
+  <circle cx="120" cy="145" r="3" fill="#4a90d9"/>
+  <circle cx="350" cy="145" r="3" fill="#4a90d9"/>
+  <circle cx="580" cy="145" r="3" fill="#4a90d9"/>
+  <circle cx="350" cy="255" r="3" fill="#4a90d9"/>
+</svg>
+
+<p>这张图把本章的核心内容串起来了。你可以看到，我们从「是什么」开始，到「为什么选它」，再到「和其他框架比一比」，最后「动手安装并跑起来」。这是一个完整的认知闭环。</p>
+
+<p>好了，第一章的内容就到这里。你已经在本地跑起了第一个Streamlit应用，接下来就可以开始深入探索它的各种功能了。</p>
+
+<hr />
+
+<footer>
+  <p>公众号:蓝海资料掘金营，微信deep3321</p>
+</footer>
+        <div class="footer-nav">
+            <a href="javascript:void(0)">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="02.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

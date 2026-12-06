@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第24章 仪表盘构建</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="active">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>仪表盘构建：KPI指标卡、实时刷新、多图表组合、交互式筛选器</h2>
+
+<p>说实话，仪表盘这东西，我做了不下几十个了。从最早用Excel硬画，到后来用Tableau、Power BI，再到现在的Streamlit，每个工具都有自己的脾气。但Streamlit给我的感觉最特别——它让我用纯Python就能搞定一个能用的数据看板，而且部署起来特别省心。</p>
+
+<p>今天咱们聊聊怎么用Streamlit搭一个正经的仪表盘。不是那种花里胡哨的，而是真正能用在生产环境里的那种。</p>
+
+<h3>KPI指标卡：让数据会说话</h3>
+
+<p>KPI指标卡，说白了就是几个关键数字。但怎么展示，这里头有讲究。</p>
+
+<p>我习惯用<code>st.metric()</code>这个组件。它自带上下箭头和颜色变化，涨了绿跌了红，一眼就能看出趋势。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import numpy as np
+
+# 模拟数据
+revenue_current = 1285000
+revenue_previous = 1150000
+growth_rate = (revenue_current - revenue_previous) / revenue_previous * 100
+
+# 三列布局展示KPI
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric(
+        label="总营收",
+        value=f"¥{revenue_current:,.0f}",
+        delta=f"{growth_rate:.1f}%"
+    )
+
+with col2:
+    st.metric(
+        label="活跃用户",
+        value="12,847",
+        delta="5.2%"
+    )
+
+with col3:
+    st.metric(
+        label="转化率",
+        value="3.42%",
+        delta="-0.18%",
+        delta_color="inverse"  # 下降用红色
+    )
+</code></pre>
+
+<div class="tip">
+  <strong>我的小技巧：</strong> 如果数据是负面的（比如错误率），记得用 <code>delta_color="inverse"</code>，这样下降反而显示绿色，更符合直觉。
+</div>
+
+<p>嗯，这里要注意一点——<code>st.metric()</code>的delta参数支持字符串和数字。传字符串可以自定义显示，比如"+5.2%"，传数字会自动计算正负。</p>
+
+<h3>实时刷新：让仪表盘活起来</h3>
+
+<p>实时刷新，这个需求我遇到过很多次。监控大屏、交易看板，数据不刷新等于废了。</p>
+
+<p>Streamlit提供了两种方式：</p>
+
+<ul>
+  <li><strong>自动刷新：</strong> 用 <code>st.empty()</code> 配合 <code>time.sleep()</code></li>
+  <li><strong>手动刷新：</strong> 用 <code>st.button()</code> 或 <code>st.rerun()</code></li>
+</ul>
+
+<p>我个人更推荐自动刷新，因为用户不用动手，数据自己跑。</p>
+
+<pre><code>import time
+from datetime import datetime
+
+# 创建一个占位容器
+placeholder = st.empty()
+
+# 模拟实时数据流
+for i in range(100):
+    with placeholder.container():
+        # 生成随机数据
+        current_time = datetime.now().strftime("%H:%M:%S")
+        random_value = np.random.randint(80, 120)
+        
+        st.metric(
+            label="实时指标",
+            value=random_value,
+            delta=f"更新于 {current_time}"
+        )
+        
+        # 简单折线图
+        chart_data = pd.DataFrame(
+            np.random.randn(20, 1),
+            columns=["数值"]
+        )
+        st.line_chart(chart_data)
+    
+    time.sleep(2)  # 每2秒刷新一次
+</code></pre>
+
+<div class="warning">
+  <strong>避坑指南：</strong> 我曾经在生产环境里用死循环做实时刷新，结果服务器CPU直接飙到100%。后来改用 <code>st.rerun()</code> 配合 <code>st.empty()</code>，才解决了性能问题。记住，Streamlit每次刷新都会重新运行整个脚本，所以数据量大的时候要加缓存。
+</div>
+
+<h3>多图表组合：布局的艺术</h3>
+
+<p>仪表盘不是把图表堆上去就完事了。布局合理，信息层级清晰，用户才看得舒服。</p>
+
+<p>我常用的布局策略是：</p>
+
+<ul>
+  <li><strong>顶部：</strong> KPI指标卡，一眼看全局</li>
+  <li><strong>中部：</strong> 主图表（趋势图、柱状图），展示核心变化</li>
+  <li><strong>底部：</strong> 辅助图表（饼图、热力图），补充细节</li>
+</ul>
+
+<p>Streamlit的<code>st.columns()</code>和<code>st.expander()</code>是布局利器。</p>
+
+<pre><code># 创建两列布局
+left_col, right_col = st.columns([2, 1])
+
+with left_col:
+    st.subheader("月度趋势")
+    # 模拟趋势数据
+    dates = pd.date_range("2024-01-01", periods=12, freq="M")
+    values = np.random.randint(100, 500, 12)
+    trend_df = pd.DataFrame({"日期": dates, "销售额": values})
+    st.line_chart(trend_df.set_index("日期"))
+
+with right_col:
+    st.subheader("品类占比")
+    # 模拟饼图数据
+    categories = ["电子产品", "服装", "食品", "其他"]
+    shares = [45, 25, 20, 10]
+    pie_df = pd.DataFrame({"品类": categories, "占比": shares})
+    st.bar_chart(pie_df.set_index("品类"))
+</code></pre>
+
+<div class="highlight">
+  <p><strong>核心思路：</strong> 用 <code>st.columns()</code> 的宽度比例参数（比如 <code>[2, 1]</code>）来控制主次关系。主图表占2/3，辅助图表占1/3，视觉上主次分明。</p>
+</div>
+
+<h3>交互式筛选器：让用户自己玩</h3>
+
+<p>交互式筛选器，这是仪表盘的点睛之笔。用户能自己选数据范围、切换维度，体验感直接拉满。</p>
+
+<p>Streamlit的筛选器组件很丰富：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>组件</th>
+      <th>用途</th>
+      <th>常用参数</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>st.selectbox()</code></td>
+      <td>单选下拉框</td>
+      <td>options, index</td>
+    </tr>
+    <tr>
+      <td><code>st.multiselect()</code></td>
+      <td>多选下拉框</td>
+      <td>options, default</td>
+    </tr>
+    <tr>
+      <td><code>st.slider()</code></td>
+      <td>范围滑块</td>
+      <td>min_value, max_value, value</td>
+    </tr>
+    <tr>
+      <td><code>st.date_input()</code></td>
+      <td>日期选择器</td>
+      <td>min_value, max_value</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>我一般把筛选器放在侧边栏，不占主区域空间。</p>
+
+<pre><code># 侧边栏筛选器
+with st.sidebar:
+    st.header("筛选条件")
+    
+    # 日期范围
+    start_date = st.date_input("开始日期", pd.to_datetime("2024-01-01"))
+    end_date = st.date_input("结束日期", pd.to_datetime("2024-12-31"))
+    
+    # 品类多选
+    selected_categories = st.multiselect(
+        "选择品类",
+        options=["电子产品", "服装", "食品", "其他"],
+        default=["电子产品", "服装"]
+    )
+    
+    # 销售额范围
+    revenue_range = st.slider(
+        "销售额范围（万）",
+        min_value=0,
+        max_value=500,
+        value=(50, 300)
+    )
+
+# 根据筛选条件过滤数据
+filtered_data = df[
+    (df["日期"] >= start_date) & 
+    (df["日期"] <= end_date) &
+    (df["品类"].isin(selected_categories)) &
+    (df["销售额"] >= revenue_range[0] * 10000) &
+    (df["销售额"] <= revenue_range[1] * 10000)
+]
+
+# 展示过滤后的数据
+st.dataframe(filtered_data)
+</code></pre>
+
+<div class="tip">
+  <strong>我的经验：</strong> 筛选器多了容易乱。我一般控制在3-5个，超过5个就用 <code>st.expander()</code> 折叠起来。另外，筛选条件变化后，图表要立刻响应，别让用户等。
+</div>
+
+<h3>知识体系总览</h3>
+
+<p>下面这张图，是我自己梳理的仪表盘构建核心逻辑。你看一眼，心里就有谱了。</p>
+
+<svg width="800" height="400" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="800" height="400" fill="#f0f8ff" rx="10"/>
+  
+  <!-- 标题 -->
+  <text x="400" y="40" text-anchor="middle" font-size="20" font-weight="bold" fill="#2c3e50">Streamlit 仪表盘构建核心逻辑</text>
+  
+  <!-- 数据层 -->
+  <rect x="50" y="70" width="200" height="60" rx="8" fill="#3498db" opacity="0.9"/>
+  <text x="150" y="105" text-anchor="middle" font-size="16" fill="white" font-weight="bold">数据源</text>
+  <text x="150" y="122" text-anchor="middle" font-size="12" fill="white">CSV / 数据库 / API</text>
+  
+  <!-- 箭头 -->
+  <line x1="250" y1="100" x2="320" y2="100" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  
+  <!-- 处理层 -->
+  <rect x="320" y="70" width="200" height="60" rx="8" fill="#2ecc71" opacity="0.9"/>
+  <text x="420" y="105" text-anchor="middle" font-size="16" fill="white" font-weight="bold">数据处理</text>
+  <text x="420" y="122" text-anchor="middle" font-size="12" fill="white">Pandas / 缓存 / 过滤</text>
+  
+  <!-- 箭头 -->
+  <line x1="520" y1="100" x2="590" y2="100" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  
+  <!-- 展示层 -->
+  <rect x="590" y="70" width="160" height="60" rx="8" fill="#e74c3c" opacity="0.9"/>
+  <text x="670" y="105" text-anchor="middle" font-size="16" fill="white" font-weight="bold">可视化</text>
+  <text x="670" y="122" text-anchor="middle" font-size="12" fill="white">图表 / 指标卡</text>
+  
+  <!-- 交互层 -->
+  <rect x="250" y="200" width="300" height="60" rx="8" fill="#9b59b6" opacity="0.9"/>
+  <text x="400" y="235" text-anchor="middle" font-size="16" fill="white" font-weight="bold">交互式筛选器</text>
+  <text x="400" y="252" text-anchor="middle" font-size="12" fill="white">下拉框 / 滑块 / 日期选择</text>
+  
+  <!-- 从交互层到数据处理的箭头 -->
+  <line x1="400" y1="200" x2="420" y2="130" stroke="#2c3e50" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+  
+  <!-- 实时刷新 -->
+  <rect x="250" y="310" width="300" height="60" rx="8" fill="#f39c12" opacity="0.9"/>
+  <text x="400" y="345" text-anchor="middle" font-size="16" fill="white" font-weight="bold">实时刷新机制</text>
+  <text x="400" y="362" text-anchor="middle" font-size="12" fill="white">st.empty() / st.rerun() / time.sleep()</text>
+  
+  <!-- 从实时刷新到数据处理的箭头 -->
+  <line x1="400" y1="310" x2="420" y2="130" stroke="#2c3e50" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+  
+  <!-- 箭头定义 -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2c3e50"/>
+    </marker>
+  </defs>
+  
+  <!-- 说明文字 -->
+  <text x="400" y="390" text-anchor="middle" font-size="12" fill="#7f8c8d">数据流方向：数据源 → 处理 → 展示，筛选器和刷新反向驱动数据处理</text>
+</svg>
+
+<p>你看这个流程，数据从源头进来，经过Pandas处理，变成图表和指标卡。用户通过筛选器调整参数，数据重新过滤，图表实时更新。整个闭环就转起来了。</p>
+
+<p>最后说一句，仪表盘这东西，做出来容易，做好看难。多花点心思在布局和交互上，用户用着顺手，你的工作才有价值。</p>
+
+<footer>
+  <p>公众号:蓝海资料掘金营，微信deep3321</p>
+</footer>
+        <div class="footer-nav">
+            <a href="23.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="25.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

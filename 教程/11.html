@@ -1,0 +1,499 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第11章 进度与状态指示</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="active">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>11、进度与状态指示：st.progress、st.spinner、st.success、st.info、st.warning、st.error、st.exception</h2>
+
+<p>做数据应用，最怕什么？</p>
+<p>用户点了个按钮，页面卡住了。没有反馈，没有提示。用户心里犯嘀咕：「这程序是不是死了？」</p>
+<p>嗯，这种体验我经历过太多次了。早期我写的一个数据处理工具，跑一个 CSV 清洗要十几秒，页面完全没反应。用户反馈说「你这软件是不是崩溃了？」——其实它只是在默默干活。</p>
+<p>所以，<strong>给用户反馈</strong>，是 UI 设计里最基本也最重要的事。Streamlit 提供了一整套「状态指示」工具，今天我们就挨个捋一遍。</p>
+
+<h3>11.1 进度条：st.progress</h3>
+
+<p>进度条是最直观的反馈方式。用户看到进度条在动，就知道程序还在跑，心里踏实。</p>
+
+<pre><code>import streamlit as st
+import time
+
+# 创建一个进度条
+progress_bar = st.progress(0)
+
+for i in range(100):
+    time.sleep(0.05)
+    progress_bar.progress(i + 1)
+
+st.success('任务完成！')</code></pre>
+
+<p>这里有个细节：<code>st.progress(0)</code> 创建进度条，然后每次调用 <code>.progress()</code> 更新数值。数值范围是 0 到 100。</p>
+
+<div class="tip">
+  <strong>💡 我的习惯：</strong> 在循环里更新进度条时，记得用 <code>i + 1</code> 而不是 <code>i</code>。因为 range(100) 是从 0 到 99，最后停在 99 而不是 100，进度条永远不会满。我曾经因为这个被测试同事追着问：「为什么进度条永远差一格？」
+</div>
+
+<p>实际项目中，我经常配合 <code>tqdm</code> 的进度信息一起用。比如处理大量文件时，既显示进度条，又显示当前处理到第几个文件：</p>
+
+<pre><code>files = ['data1.csv', 'data2.csv', 'data3.csv']
+progress_bar = st.progress(0)
+status_text = st.empty()
+
+for i, file in enumerate(files):
+    status_text.text(f'正在处理：{file}')
+    progress_bar.progress(int((i + 1) / len(files) * 100))
+    time.sleep(1)  # 模拟处理时间
+
+status_text.text('')
+st.success('全部处理完成')</code></pre>
+
+<p>注意那个 <code>st.empty()</code>，它创建了一个「占位符」。后面我们可以随时往里面写内容，最后清空它。这个小技巧很实用。</p>
+
+<h3>11.2 加载动画：st.spinner</h3>
+
+<p>有时候你不想显示精确的进度，因为任务耗时不确定。这时候用 <code>st.spinner</code> 就对了。它显示一个旋转的加载动画，告诉用户「正在处理中」。</p>
+
+<pre><code>with st.spinner('正在加载数据，请稍候...'):
+    time.sleep(3)
+    # 这里放你的耗时操作
+    data = load_large_dataset()
+
+st.success('数据加载完成！')</code></pre>
+
+<p>用 <code>with</code> 语句包裹，进入时显示 spinner，退出时自动消失。简洁优雅。</p>
+
+<div class="warning">
+  <strong>⚠️ 注意：</strong> st.spinner 只能包裹一个代码块。如果你有多个独立的耗时操作，需要分别用多个 spinner 包裹，或者改用进度条。
+</div>
+
+<p>我个人习惯在以下场景用 spinner：</p>
+<ul>
+  <li>API 请求（网络延迟不确定）</li>
+  <li>数据库查询（查询时间波动大）</li>
+  <li>模型推理（不同样本耗时不同）</li>
+</ul>
+
+<h3>11.3 状态消息：success、info、warning、error</h3>
+
+<p>这四个函数长得像亲兄弟，用法也一模一样。它们用来显示不同级别的提示信息。</p>
+
+<table>
+  <tr>
+    <th>函数</th>
+    <th>颜色</th>
+    <th>使用场景</th>
+  </tr>
+  <tr>
+    <td>st.success()</td>
+    <td>绿色</td>
+    <td>操作成功完成</td>
+  </tr>
+  <tr>
+    <td>st.info()</td>
+    <td>蓝色</td>
+    <td>提示信息、说明</td>
+  </tr>
+  <tr>
+    <td>st.warning()</td>
+    <td>黄色</td>
+    <td>警告、潜在问题</td>
+  </tr>
+  <tr>
+    <td>st.error()</td>
+    <td>红色</td>
+    <td>错误、失败</td>
+  </tr>
+</table>
+
+<pre><code># 成功
+st.success('数据导入成功！共导入 1,234 条记录')
+
+# 信息提示
+st.info('当前使用的是缓存数据，如需刷新请点击「重新加载」')
+
+# 警告
+st.warning('数据量较大（超过 10 万行），渲染可能需要几秒钟')
+
+# 错误
+st.error('文件格式不正确，请上传 CSV 或 Excel 文件')</code></pre>
+
+<p>这些消息框默认会一直显示在页面上。如果你想让它们自动消失，可以结合 <code>st.empty()</code> 使用：</p>
+
+<pre><code>msg = st.empty()
+msg.success('操作成功！')
+time.sleep(2)
+msg.empty()  # 2秒后自动消失</code></pre>
+
+<div class="tip">
+  <strong>💡 避坑指南：</strong> 我曾经在一个表单提交后同时用了 st.success() 和 st.warning()，结果两个框都显示出来了，用户很困惑：「到底是成功了还是有问题？」——后来我改成：成功时只显示 success，如果有部分问题，用 warning 说明具体情况，但不要同时显示矛盾的状态。
+</div>
+
+<h3>11.4 异常处理：st.exception</h3>
+
+<p>程序出错了怎么办？默认情况下，Streamlit 会显示一个红色的错误堆栈。但堆栈信息对普通用户来说就是天书。</p>
+
+<p><code>st.exception()</code> 可以优雅地显示异常信息：</p>
+
+<pre><code>try:
+    result = 1 / 0
+except Exception as e:
+    st.exception(e)</code></pre>
+
+<p>它会显示一个格式化的错误框，包含异常类型和堆栈信息。比默认的崩溃页面友好多了。</p>
+
+<p>实际项目中，我通常这样用：</p>
+
+<pre><code>try:
+    data = pd.read_csv(uploaded_file)
+    st.success('文件读取成功')
+except Exception as e:
+    st.error('文件读取失败，请检查文件格式')
+    st.exception(e)  # 把详细错误信息展示给开发者</code></pre>
+
+<p>这样普通用户看到的是友好的中文提示，而开发者（或者懂技术的用户）可以展开异常信息查看具体原因。</p>
+
+<div class="warning">
+  <strong>⚠️ 注意：</strong> 生产环境中，建议只在调试模式或管理员界面显示 st.exception()。对普通用户，用 st.error() 给出友好提示就够了。堆栈信息可能会暴露敏感路径或内部逻辑。
+</div>
+
+<h3>11.5 组合使用：一个完整的例子</h3>
+
+<p>来，我们把这些工具组合起来，写一个真实的数据处理流程：</p>
+
+<pre><code>import streamlit as st
+import time
+import pandas as pd
+
+st.title('数据清洗工具')
+
+uploaded_file = st.file_uploader('上传 CSV 文件', type=['csv'])
+
+if uploaded_file is not None:
+    with st.spinner('正在读取文件...'):
+        time.sleep(1)
+        df = pd.read_csv(uploaded_file)
+    
+    st.info(f'文件读取成功，共 {len(df)} 行数据')
+    
+    if st.button('开始清洗'):
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        
+        try:
+            # 第一步：删除空值
+            status_text.text('正在删除空值...')
+            time.sleep(1)
+            df = df.dropna()
+            progress_bar.progress(33)
+            
+            # 第二步：去重
+            status_text.text('正在去重...')
+            time.sleep(1)
+            df = df.drop_duplicates()
+            progress_bar.progress(66)
+            
+            # 第三步：格式转换
+            status_text.text('正在转换格式...')
+            time.sleep(1)
+            # 模拟格式转换
+            progress_bar.progress(100)
+            
+            status_text.text('')
+            st.success('数据清洗完成！')
+            st.write(f'清洗后剩余 {len(df)} 行数据')
+            
+        except Exception as e:
+            st.error('清洗过程中出现错误')
+            st.exception(e)</code></pre>
+
+<p>你看，这个流程里：</p>
+<ul>
+  <li>用 <code>st.spinner</code> 处理文件读取</li>
+  <li>用 <code>st.info</code> 提示读取结果</li>
+  <li>用 <code>st.progress</code> 展示清洗进度</li>
+  <li>用 <code>st.success</code> 报告完成</li>
+  <li>用 <code>st.error</code> + <code>st.exception</code> 处理异常</li>
+</ul>
+
+<p>用户全程都知道程序在干什么，心里有数。这就是好的用户体验。</p>
+
+<h3>11.6 知识体系总览</h3>
+
+<p>下面这张图帮你理清今天学到的所有状态指示工具：</p>
+
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:800px;margin:20px auto;display:block;">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f0f8ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e6f3ff;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#4CAF50" />
+      <stop offset="100%" style="stop-color:#81C784" />
+    </linearGradient>
+    <linearGradient id="spinnerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2196F3" />
+      <stop offset="100%" style="stop-color:#64B5F6" />
+    </linearGradient>
+    <linearGradient id="successGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#4CAF50" />
+      <stop offset="100%" style="stop-color:#A5D6A7" />
+    </linearGradient>
+    <linearGradient id="infoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#2196F3" />
+      <stop offset="100%" style="stop-color:#90CAF9" />
+    </linearGradient>
+    <linearGradient id="warningGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#FF9800" />
+      <stop offset="100%" style="stop-color:#FFCC80" />
+    </linearGradient>
+    <linearGradient id="errorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#F44336" />
+      <stop offset="100%" style="stop-color:#EF9A9A" />
+    </linearGradient>
+    <linearGradient id="exceptionGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#9C27B0" />
+      <stop offset="100%" style="stop-color:#CE93D8" />
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- 背景 -->
+  <rect x="0" y="0" width="800" height="500" rx="15" fill="url(#bgGrad)" stroke="#b3d9ff" stroke-width="2"/>
+
+  <!-- 标题 -->
+  <text x="400" y="45" text-anchor="middle" font-size="22" font-weight="bold" fill="#1565C0" font-family="Arial, sans-serif">Streamlit 状态指示工具</text>
+  <line x1="200" y1="55" x2="600" y2="55" stroke="#90CAF9" stroke-width="2"/>
+
+  <!-- 进度条节点 -->
+  <rect x="50" y="80" width="200" height="60" rx="10" fill="url(#progressGrad)" filter="url(#shadow)"/>
+  <text x="150" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="white" font-family="Arial, sans-serif">st.progress</text>
+  <text x="150" y="125" text-anchor="middle" font-size="12" fill="white" font-family="Arial, sans-serif">精确进度展示</text>
+
+  <!-- 箭头 -->
+  <line x1="250" y1="110" x2="310" y2="110" stroke="#1565C0" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <!-- spinner 节点 -->
+  <rect x="320" y="80" width="200" height="60" rx="10" fill="url(#spinnerGrad)" filter="url(#shadow)"/>
+  <text x="420" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="white" font-family="Arial, sans-serif">st.spinner</text>
+  <text x="420" y="125" text-anchor="middle" font-size="12" fill="white" font-family="Arial, sans-serif">加载动画</text>
+
+  <!-- 箭头 -->
+  <line x1="520" y1="110" x2="580" y2="110" stroke="#1565C0" stroke-width="2"/>
+
+  <!-- 状态消息组 -->
+  <rect x="590" y="80" width="180" height="60" rx="10" fill="url(#successGrad)" filter="url(#shadow)"/>
+  <text x="680" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="white" font-family="Arial, sans-serif">st.success</text>
+  <text x="680" y="125" text-anchor="middle" font-size="12" fill="white" font-family="Arial, sans-serif">绿色 · 成功</text>
+
+  <!-- 下方四个状态消息 -->
+  <rect x="50" y="180" width="160" height="55" rx="10" fill="url(#infoGrad)" filter="url(#shadow)"/>
+  <text x="130" y="205" text-anchor="middle" font-size="15" font-weight="bold" fill="white" font-family="Arial, sans-serif">st.info</text>
+  <text x="130" y="222" text-anchor="middle" font-size="11" fill="white" font-family="Arial, sans-serif">蓝色 · 提示</text>
+
+  <rect x="230" y="180" width="160" height="55" rx="10" fill="url(#warningGrad)" filter="url(#shadow)"/>
+  <text x="310" y="205" text-anchor="middle" font-size="15" font-weight="bold" fill="white" font-family="Arial, sans-serif">st.warning</text>
+  <text x="310" y="222" text-anchor="middle" font-size="11" fill="white" font-family="Arial, sans-serif">黄色 · 警告</text>
+
+  <rect x="410" y="180" width="160" height="55" rx="10" fill="url(#errorGrad)" filter="url(#shadow)"/>
+  <text x="490" y="205" text-anchor="middle" font-size="15" font-weight="bold" fill="white" font-family="Arial, sans-serif">st.error</text>
+  <text x="490" y="222" text-anchor="middle" font-size="11" fill="white" font-family="Arial, sans-serif">红色 · 错误</text>
+
+  <rect x="590" y="180" width="160" height="55" rx="10" fill="url(#exceptionGrad)" filter="url(#shadow)"/>
+  <text x="670" y="205" text-anchor="middle" font-size="15" font-weight="bold" fill="white" font-family="Arial, sans-serif">st.exception</text>
+  <text x="670" y="222" text-anchor="middle" font-size="11" fill="white" font-family="Arial, sans-serif">紫色 · 异常</text>
+
+  <!-- 连接线 -->
+  <line x1="130" y1="140" x2="130" y2="180" stroke="#1565C0" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="310" y1="140" x2="310" y2="180" stroke="#1565C0" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="490" y1="140" x2="490" y2="180" stroke="#1565C0" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="680" y1="140" x2="680" y2="180" stroke="#1565C0" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+  <!-- 底部说明 -->
+  <rect x="50" y="270" width="700" height="200" rx="12" fill="white" stroke="#90CAF9" stroke-width="1.5" opacity="0.9"/>
+  <text x="400" y="300" text-anchor="middle" font-size="16" font-weight="bold" fill="#1565C0" font-family="Arial, sans-serif">使用建议</text>
+  
+  <text x="80" y="330" font-size="13" fill="#333" font-family="Arial, sans-serif">• 耗时操作 → st.progress（精确）或 st.spinner（模糊）</text>
+  <text x="80" y="355" font-size="13" fill="#333" font-family="Arial, sans-serif">• 操作结果 → st.success / st.info / st.warning / st.error</text>
+  <text x="80" y="380" font-size="13" fill="#333" font-family="Arial, sans-serif">• 异常捕获 → st.error（用户友好）+ st.exception（调试用）</text>
+  <text x="80" y="405" font-size="13" fill="#333" font-family="Arial, sans-serif">• 组合使用 → 进度条 + 状态文本 + 最终结果提示</text>
+  <text x="80" y="430" font-size="13" fill="#333" font-family="Arial, sans-serif">• 自动消失 → st.empty() + time.sleep() 控制显示时长</text>
+
+  <!-- 箭头标记定义 -->
+  <defs>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#1565C0"/>
+    </marker>
+  </defs>
+</svg>
+
+<p>说白了，这些工具的核心目的就一个：<strong>让用户知道程序在干什么</strong>。别让用户对着空白页面发呆，也别让用户看到一堆看不懂的报错信息。</p>
+
+<p>我个人建议，每个耗时超过 1 秒的操作，都应该配上至少一个状态指示。这是专业 UI 和业余 UI 的分水岭。</p>
+
+<hr>
+
+<p style="text-align:center;color:#666;font-size:13px;">公众号:蓝海资料掘金营，微信deep3321</p>
+        <div class="footer-nav">
+            <a href="10.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="12.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

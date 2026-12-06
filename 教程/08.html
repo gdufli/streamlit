@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第8章 图表与可视化</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="active">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>8、图表与可视化：st.line_chart、st.bar_chart、st.area_chart、st.pyplot、st.altair_chart</h2>
+
+<p>做数据科学应用，说白了就是跟数据打交道。但数据这东西，光看表格太枯燥了。你想想看，几千行数字摆在那，谁能一眼看出趋势？</p>
+<p>所以可视化就特别重要。Streamlit 在这方面做得挺贴心，内置了几种常用图表，也支持 Matplotlib 和 Altair 这些专业库。我个人习惯是：快速预览用内置图表，正式汇报用 Altair 或 Matplotlib。</p>
+
+<div class="highlight">
+  <p><strong>核心要点：</strong>Streamlit 的图表组件分为两类——内置快捷图表（st.line_chart、st.bar_chart、st.area_chart）和通用图表容器（st.pyplot、st.altair_chart）。前者适合快速出图，后者适合深度定制。</p>
+</div>
+
+<!-- SVG 知识体系图 -->
+<svg width="700" height="320" xmlns="http://www.w3.org/2000/svg" style="display:block; margin:20px auto; background:#f9fafb; border-radius:12px;">
+  <rect x="10" y="10" width="680" height="300" rx="15" fill="#e8f5e9" stroke="#66bb6a" stroke-width="2"/>
+  <text x="350" y="45" text-anchor="middle" font-size="18" font-weight="bold" fill="#2e7d32">Streamlit 图表可视化体系</text>
+  
+  <!-- 中心节点 -->
+  <rect x="260" y="70" width="180" height="40" rx="20" fill="#43a047" stroke="#2e7d32" stroke-width="2"/>
+  <text x="350" y="96" text-anchor="middle" font-size="15" fill="white" font-weight="bold">图表组件</text>
+  
+  <!-- 左侧：内置图表 -->
+  <rect x="40" y="140" width="160" height="35" rx="8" fill="#81c784" stroke="#388e3c" stroke-width="1.5"/>
+  <text x="120" y="163" text-anchor="middle" font-size="13" fill="#1b5e20" font-weight="bold">内置快捷图表</text>
+  
+  <rect x="30" y="190" width="180" height="28" rx="6" fill="#c8e6c9" stroke="#66bb6a" stroke-width="1"/>
+  <text x="120" y="209" text-anchor="middle" font-size="12" fill="#2e7d32">st.line_chart</text>
+  
+  <rect x="30" y="225" width="180" height="28" rx="6" fill="#c8e6c9" stroke="#66bb6a" stroke-width="1"/>
+  <text x="120" y="244" text-anchor="middle" font-size="12" fill="#2e7d32">st.bar_chart</text>
+  
+  <rect x="30" y="260" width="180" height="28" rx="6" fill="#c8e6c9" stroke="#66bb6a" stroke-width="1"/>
+  <text x="120" y="279" text-anchor="middle" font-size="12" fill="#2e7d32">st.area_chart</text>
+  
+  <!-- 右侧：通用图表 -->
+  <rect x="500" y="140" width="160" height="35" rx="8" fill="#81c784" stroke="#388e3c" stroke-width="1.5"/>
+  <text x="580" y="163" text-anchor="middle" font-size="13" fill="#1b5e20" font-weight="bold">通用图表容器</text>
+  
+  <rect x="490" y="190" width="180" height="28" rx="6" fill="#c8e6c9" stroke="#66bb6a" stroke-width="1"/>
+  <text x="580" y="209" text-anchor="middle" font-size="12" fill="#2e7d32">st.pyplot (Matplotlib)</text>
+  
+  <rect x="490" y="225" width="180" height="28" rx="6" fill="#c8e6c9" stroke="#66bb6a" stroke-width="1"/>
+  <text x="580" y="244" text-anchor="middle" font-size="12" fill="#2e7d32">st.altair_chart (Altair)</text>
+  
+  <!-- 连接线 -->
+  <line x1="350" y1="110" x2="120" y2="140" stroke="#388e3c" stroke-width="2"/>
+  <line x1="350" y1="110" x2="580" y2="140" stroke="#388e3c" stroke-width="2"/>
+  
+  <!-- 底部说明 -->
+  <text x="350" y="305" text-anchor="middle" font-size="11" fill="#558b2f">快速出图 vs 深度定制</text>
+</svg>
+
+<h3>8.1 内置快捷图表：三分钟出图</h3>
+
+<p>Streamlit 内置了三个最常用的图表类型：折线图、柱状图和面积图。它们的使用方式几乎一模一样——传一个 DataFrame 进去就行。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import numpy as np
+
+# 生成示例数据
+data = pd.DataFrame(
+    np.random.randn(20, 3),
+    columns=['A', 'B', 'C']
+)
+
+# 三个图表，一行代码
+st.line_chart(data)
+st.bar_chart(data)
+st.area_chart(data)</code></pre>
+
+<p>嗯，这里要注意：这三个函数默认使用 DataFrame 的索引作为 X 轴，每一列作为一条线/柱/区域。我刚开始用的时候，以为要手动指定 X 轴和 Y 轴，结果发现根本不用——Streamlit 帮你处理好了。</p>
+
+<div class="tip">
+  <p><strong>小技巧：</strong>如果你想让 X 轴显示某个特定列，可以先把那列设为索引。比如 <code>data.set_index('日期')</code>，再传给图表函数。</p>
+</div>
+
+<h3>8.2 st.line_chart：看趋势的首选</h3>
+
+<p>折线图最适合展示时间序列数据。我在做电商数据分析时，经常用它看日销售额的变化趋势。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import numpy as np
+
+# 模拟一周的销售数据
+dates = pd.date_range('2024-01-01', periods=7)
+sales = pd.DataFrame({
+    '日期': dates,
+    '销售额': [120, 135, 110, 150, 165, 140, 180],
+    '订单量': [45, 52, 40, 58, 63, 55, 70]
+}).set_index('日期')
+
+st.line_chart(sales)</code></pre>
+
+<p>你看，两行数据就画出了两条折线。Streamlit 会自动给每条线分配不同颜色，还会显示图例。我曾经遇到过一个坑：如果数据里有缺失值（NaN），折线图会断开。解决办法是提前用 <code>fillna()</code> 填充。</p>
+
+<div class="warning">
+  <p><strong>避坑指南：</strong>st.line_chart 不支持自定义颜色和线型。如果你需要精细控制，请用 st.altair_chart 或 st.pyplot。</p>
+</div>
+
+<h3>8.3 st.bar_chart：对比数据的好帮手</h3>
+
+<p>柱状图适合做分类对比。比如对比不同产品的销量、不同部门的业绩等等。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+
+# 产品销量对比
+products = pd.DataFrame({
+    '产品': ['手机', '电脑', '平板', '耳机', '手表'],
+    '销量': [320, 280, 190, 450, 210]
+}).set_index('产品')
+
+st.bar_chart(products)</code></pre>
+
+<p>我个人习惯用柱状图做「排名」展示。把数据按数值降序排列，再画柱状图，一眼就能看出谁是冠军谁是垫底。不过要注意：如果分类太多（超过20个），柱状图会变得很拥挤，这时候可以考虑用水平柱状图——但 Streamlit 内置的 bar_chart 不支持水平方向，需要借助 Altair。</p>
+
+<h3>8.4 st.area_chart：展示累积量</h3>
+
+<p>面积图可以理解为「填充了颜色的折线图」。它特别适合展示累积变化，比如各渠道的流量贡献。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import numpy as np
+
+# 各渠道流量数据
+traffic = pd.DataFrame(
+    np.random.randn(30, 3).cumsum(axis=0),
+    columns=['搜索引擎', '社交媒体', '直接访问']
+)
+
+st.area_chart(traffic)</code></pre>
+
+<p>面积图有个特点：多条面积会堆叠在一起，展示各部分占总体的比例变化。我记得有次给客户看流量数据，用面积图展示后，对方立刻明白了「搜索引擎的占比在下降，社交媒体的占比在上升」——这就是可视化的力量。</p>
+
+<h3>8.5 st.pyplot：Matplotlib 的完整能力</h3>
+
+<p>内置图表虽然方便，但功能有限。当你需要复杂图表时，就该 Matplotlib 上场了。Streamlit 通过 <code>st.pyplot</code> 来显示 Matplotlib 图表。</p>
+
+<pre><code>import streamlit as st
+import matplotlib.pyplot as plt
+import numpy as np
+
+# 创建 Matplotlib 图表
+fig, ax = plt.subplots(figsize=(10, 6))
+
+x = np.linspace(0, 10, 100)
+y1 = np.sin(x)
+y2 = np.cos(x)
+
+ax.plot(x, y1, label='sin(x)', color='#FF6B6B', linewidth=2)
+ax.plot(x, y2, label='cos(x)', color='#4ECDC4', linewidth=2)
+ax.set_title('正弦与余弦曲线', fontsize=14)
+ax.set_xlabel('X 轴')
+ax.set_ylabel('Y 轴')
+ax.legend()
+ax.grid(True, alpha=0.3)
+
+# 显示图表
+st.pyplot(fig)</code></pre>
+
+<div class="highlight">
+  <p><strong>关键点：</strong>一定要先创建 <code>fig, ax</code> 对象，在 ax 上绘图，最后把 fig 传给 st.pyplot。不要用 <code>plt.show()</code>，那在 Streamlit 里没用。</p>
+</div>
+
+<p>我曾经犯过一个错误：在 Jupyter Notebook 里写好了 Matplotlib 代码，直接复制到 Streamlit 里，结果图表显示不出来。后来才发现，Notebook 里用 <code>%matplotlib inline</code> 自动显示，但 Streamlit 需要显式传递 figure 对象。</p>
+
+<h3>8.6 st.altair_chart：交互式图表的利器</h3>
+
+<p>Altair 是 Python 里一个声明式可视化库，基于 Vega-Lite。它的语法很优雅，而且支持交互——比如悬停提示、缩放、筛选等。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import altair as alt
+
+# 准备数据
+data = pd.DataFrame({
+    '月份': ['1月', '2月', '3月', '4月', '5月', '6月'],
+    '销售额': [120, 135, 110, 150, 165, 140],
+    '利润': [30, 35, 28, 40, 45, 38]
+})
+
+# 创建 Altair 图表
+chart = alt.Chart(data).mark_line(point=True).encode(
+    x='月份',
+    y='销售额',
+    color=alt.value('#FF6B6B'),
+    tooltip=['月份', '销售额']
+).properties(
+    title='月度销售额趋势',
+    width=600,
+    height=400
+)
+
+st.altair_chart(chart, use_container_width=True)</code></pre>
+
+<p>Altair 的语法是「链式调用」：先指定数据源，再选图表类型，然后编码 X 轴、Y 轴、颜色等。我个人觉得它比 Matplotlib 更直观，尤其是做多图组合时。</p>
+
+<div class="tip">
+  <p><strong>实用技巧：</strong>加上 <code>use_container_width=True</code> 可以让图表自适应容器宽度。另外，Altair 的 <code>tooltip</code> 参数能实现悬停显示数据，用户体验很好。</p>
+</div>
+
+<h3>8.7 图表组件的选择指南</h3>
+
+<p>说了这么多，到底该用哪个？我整理了一个对照表，方便你快速决策：</p>
+
+<table>
+  <tr>
+    <th>场景</th>
+    <th>推荐组件</th>
+    <th>理由</th>
+  </tr>
+  <tr>
+    <td>快速看数据趋势</td>
+    <td>st.line_chart</td>
+    <td>一行代码，无需配置</td>
+  </tr>
+  <tr>
+    <td>分类对比</td>
+    <td>st.bar_chart</td>
+    <td>直观展示大小关系</td>
+  </tr>
+  <tr>
+    <td>展示累积量</td>
+    <td>st.area_chart</td>
+    <td>堆叠效果一目了然</td>
+  </tr>
+  <tr>
+    <td>需要自定义样式</td>
+    <td>st.pyplot</td>
+    <td>Matplotlib 功能全面</td>
+  </tr>
+  <tr>
+    <td>需要交互功能</td>
+    <td>st.altair_chart</td>
+    <td>悬停、筛选、缩放</td>
+  </tr>
+  <tr>
+    <td>复杂多图组合</td>
+    <td>st.pyplot 或 st.altair_chart</td>
+    <td>两者都支持子图布局</td>
+  </tr>
+</table>
+
+<p>说白了，内置图表是「快餐」，方便快捷但选择有限。Matplotlib 是「家常菜」，什么都能做但需要花时间。Altair 是「精致料理」，好看又好吃，但需要学点新语法。</p>
+
+<p>我建议你从内置图表开始，等遇到「内置图表搞不定」的需求时，再切换到 Matplotlib 或 Altair。这样学习曲线最平缓，也能快速出成果。</p>
+
+<div class="highlight">
+  <p><strong>最后提醒：</strong>不管用哪种图表，数据预处理都是关键。脏数据画出来的图，再漂亮的样式也救不了。先清洗数据，再考虑可视化——这是我踩过无数坑后得出的教训。</p>
+</div>
+
+<hr>
+<p style="text-align:center; color:#666; font-size:13px;">公众号:蓝海资料掘金营，微信deep3321</p>
+        <div class="footer-nav">
+            <a href="07.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="09.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

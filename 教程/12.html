@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第12章 高级缓存</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="active">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>12、高级缓存：@st.cache_data、@st.cache_resource、缓存失效策略、性能优化实战</h2>
+
+<p>聊到Streamlit的性能优化，缓存绝对是绕不开的核心话题。我个人习惯把缓存比作「程序的记忆」——没有记忆的程序，每次用户操作都要从头算一遍，这在数据科学应用里简直是灾难。你想想看，一个需要跑5分钟的数据处理流程，用户只是切换了一下筛选条件，结果又要等5分钟，这体验能好吗？</p>
+
+<p>Streamlit提供了两套缓存机制：<code>@st.cache_data</code>和<code>@st.cache_resource</code>。很多初学者搞不清它们的区别，其实说白了很简单——一个管数据，一个管资源。</p>
+
+<h3>12.1 @st.cache_data：数据缓存的主力军</h3>
+
+<p><code>@st.cache_data</code>是Streamlit在1.18版本后推出的新缓存装饰器，用来替代老旧的<code>@st.cache</code>。它的设计目标很明确：缓存那些「可序列化」的数据对象。</p>
+
+<p>什么叫可序列化？就是能把Python对象转换成字节流，存到磁盘上。比如DataFrame、列表、字典、字符串、数字这些，都是可序列化的。</p>
+
+<div class="highlight">
+  <p><strong>核心特点：</strong></p>
+  <ul>
+    <li>数据存储在磁盘上（pickle序列化）</li>
+    <li>支持跨会话共享缓存</li>
+    <li>自动处理哈希冲突</li>
+    <li>默认缓存大小为1GB</li>
+  </ul>
+</div>
+
+<p>来看一个实际例子。我在项目中遇到过这样一个场景：每天要加载一个几百MB的CSV文件做分析，文件每天更新一次。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+from datetime import date
+
+@st.cache_data
+def load_data(file_path):
+    """加载数据文件，结果会被缓存"""
+    df = pd.read_csv(file_path)
+    # 模拟一些耗时处理
+    df['processed_date'] = date.today()
+    return df
+
+# 第一次运行会执行函数，之后直接从缓存读取
+df = load_data('sales_data.csv')
+st.dataframe(df.head())</code></pre>
+
+<p>嗯，这里要注意：<code>@st.cache_data</code>默认会缓存所有参数组合。如果你传入了不同的<code>file_path</code>，它会分别缓存。但如果你传入了不可哈希的参数（比如DataFrame本身），就会报错。</p>
+
+<div class="tip">
+  <p><strong>小技巧：</strong>可以用<code>hash_funcs</code>参数自定义哈希函数，处理那些不可哈希的对象。</p>
+</div>
+
+<h3>12.2 @st.cache_resource：资源缓存的专业户</h3>
+
+<p>那<code>@st.cache_resource</code>是干嘛用的？它缓存的是「不可序列化」的资源对象。比如数据库连接、机器学习模型、TensorFlow会话、OpenAI客户端等。</p>
+
+<p>这些对象没法存到磁盘上，但可以在内存中复用。说白了，<code>@st.cache_resource</code>就是帮你维护一个全局的单例池。</p>
+
+<pre><code>import streamlit as st
+import pickle
+from sklearn.ensemble import RandomForestClassifier
+
+@st.cache_resource
+def load_model(model_path):
+    """加载机器学习模型，结果在内存中缓存"""
+    with open(model_path, 'rb') as f:
+        model = pickle.load(f)
+    return model
+
+# 模型只会加载一次，后续请求直接复用
+model = load_model('model.pkl')
+
+# 用模型做预测
+input_data = [[5.1, 3.5, 1.4, 0.2]]
+prediction = model.predict(input_data)
+st.write(f'预测结果：{prediction[0]}')</code></pre>
+
+<p>我曾经踩过一个坑：用<code>@st.cache_data</code>去缓存一个数据库连接对象，结果每次运行都报序列化错误。后来才意识到，数据库连接是资源，不是数据，应该用<code>@st.cache_resource</code>。</p>
+
+<table>
+  <tr>
+    <th>特性</th>
+    <th>@st.cache_data</th>
+    <th>@st.cache_resource</th>
+  </tr>
+  <tr>
+    <td>存储位置</td>
+    <td>磁盘（pickle）</td>
+    <td>内存</td>
+  </tr>
+  <tr>
+    <td>适用对象</td>
+    <td>DataFrame、列表、字符串等</td>
+    <td>模型、连接、客户端等</td>
+  </tr>
+  <tr>
+    <td>跨会话共享</td>
+    <td>是</td>
+    <td>否（每个会话独立）</td>
+  </tr>
+  <tr>
+    <td>序列化要求</td>
+    <td>需要可序列化</td>
+    <td>不需要</td>
+  </tr>
+  <tr>
+    <td>典型场景</td>
+    <td>数据加载、数据清洗</td>
+    <td>模型加载、连接池</td>
+  </tr>
+</table>
+
+<h3>12.3 缓存失效策略：什么时候该刷新？</h3>
+
+<p>缓存虽好，但用不好就是灾难。你想想看，如果数据源已经更新了，但用户看到的还是旧数据，那这个应用还有什么意义？</p>
+
+<p>Streamlit提供了几种缓存失效策略：</p>
+
+<h4>12.3.1 基于时间的失效</h4>
+
+<p>用<code>ttl</code>参数设置缓存的生命周期。比如数据每小时更新一次，那就设置<code>ttl=3600</code>。</p>
+
+<pre><code>@st.cache_data(ttl=3600)  # 缓存1小时后自动失效
+def get_latest_data():
+    return pd.read_sql('SELECT * FROM sales', conn)</code></pre>
+
+<h4>12.3.2 手动清除缓存</h4>
+
+<p>有时候需要用户主动刷新。比如点击一个「刷新数据」按钮。</p>
+
+<pre><code>if st.button('刷新数据'):
+    st.cache_data.clear()  # 清除所有数据缓存
+    st.rerun()</code></pre>
+
+<h4>12.3.3 基于参数的失效</h4>
+
+<p>这是最常用的方式。改变函数的参数，缓存自动失效。</p>
+
+<pre><code>@st.cache_data
+def get_filtered_data(start_date, end_date, category):
+    # 参数变了，缓存自动失效
+    return query_database(start_date, end_date, category)</code></pre>
+
+<div class="warning">
+  <p><strong>注意：</strong>不要用<code>st.session_state</code>中的可变对象作为缓存参数，这会导致哈希计算异常。我曾经因为这个bug排查了整整一个下午。</p>
+</div>
+
+<h3>12.4 性能优化实战：一个完整的案例</h3>
+
+<p>好了，理论说完了，咱们来点实战。假设我们要构建一个销售数据分析仪表板，需要处理以下任务：</p>
+
+<ol>
+  <li>加载历史销售数据（耗时操作）</li>
+  <li>加载机器学习模型（资源密集型）</li>
+  <li>根据用户选择的日期范围过滤数据</li>
+  <li>生成统计报表和图表</li>
+</ol>
+
+<p>来看优化后的代码：</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import plotly.express as px
+from datetime import datetime, timedelta
+
+# 1. 缓存数据加载 - 数据缓存
+@st.cache_data(ttl=3600)  # 每小时刷新一次
+def load_sales_data():
+    """加载销售数据，模拟耗时操作"""
+    # 实际项目中这里可能是数据库查询或API调用
+    df = pd.read_csv('sales_data.csv')
+    df['date'] = pd.to_datetime(df['date'])
+    return df
+
+# 2. 缓存模型加载 - 资源缓存
+@st.cache_resource
+def load_forecast_model():
+    """加载预测模型，只加载一次"""
+    import joblib
+    model = joblib.load('forecast_model.pkl')
+    return model
+
+# 3. 过滤数据 - 基于参数缓存
+@st.cache_data
+def filter_data(df, start_date, end_date):
+    """根据日期范围过滤数据"""
+    mask = (df['date'] >= start_date) & (df['date'] <= end_date)
+    return df[mask]
+
+# 4. 生成报表 - 基于参数缓存
+@st.cache_data
+def generate_report(filtered_df):
+    """生成统计报表"""
+    report = {
+        'total_sales': filtered_df['amount'].sum(),
+        'avg_order': filtered_df['amount'].mean(),
+        'order_count': len(filtered_df),
+        'top_category': filtered_df.groupby('category')['amount'].sum().idxmax()
+    }
+    return report
+
+# 主界面
+st.title('销售数据分析仪表板')
+
+# 加载数据（只执行一次）
+df = load_sales_data()
+
+# 日期选择器
+col1, col2 = st.columns(2)
+with col1:
+    start_date = st.date_input('开始日期', df['date'].min())
+with col2:
+    end_date = st.date_input('结束日期', df['date'].max())
+
+# 过滤数据（参数变化时重新计算）
+filtered_df = filter_data(df, pd.Timestamp(start_date), pd.Timestamp(end_date))
+
+# 生成报表
+report = generate_report(filtered_df)
+
+# 显示结果
+st.metric('总销售额', f'¥{report["total_sales"]:,.2f}')
+st.metric('平均订单金额', f'¥{report["avg_order"]:,.2f}')
+st.metric('订单数量', report['order_count'])
+
+# 图表
+fig = px.line(filtered_df, x='date', y='amount', title='销售趋势')
+st.plotly_chart(fig)
+
+# 模型预测（使用缓存的模型）
+model = load_forecast_model()
+if st.button('生成预测'):
+    forecast = model.predict(filtered_df[['amount']].tail(30))
+    st.line_chart(forecast)</code></pre>
+
+<div class="highlight">
+  <p><strong>优化效果对比：</strong></p>
+  <ul>
+    <li>未优化：每次操作都重新加载数据（约30秒）</li>
+    <li>优化后：首次加载30秒，后续操作毫秒级响应</li>
+    <li>模型加载：从每次5秒变为仅首次加载</li>
+    <li>数据过滤：参数不变时零延迟</li>
+  </ul>
+</div>
+
+<h3>12.5 缓存的最佳实践与避坑指南</h3>
+
+<p>最后，分享一些我在实际项目中积累的经验：</p>
+
+<ul>
+  <li><strong>不要缓存用户特定的数据</strong>：如果数据跟登录用户相关，缓存会导致数据泄露。用<code>st.session_state</code>代替。</li>
+  <li><strong>注意缓存大小</strong>：默认1GB，但如果你缓存了多个大DataFrame，很容易撑爆。用<code>max_entries</code>限制缓存条目数。</li>
+  <li><strong>调试时禁用缓存</strong>：开发阶段可以设置环境变量<code>STREAMLIT_CACHE_DISABLE=true</code>，避免缓存干扰调试。</li>
+  <li><strong>缓存键的设计</strong>：函数参数越少越好，参数越多，缓存命中率越低。</li>
+</ul>
+
+<div class="warning">
+  <p><strong>我曾经踩过的坑：</strong>在<code>@st.cache_data</code>函数内部使用了随机数生成器，结果每次返回相同的「随机」结果。因为函数被缓存了，随机数只生成了一次。解决方案是把随机种子作为参数传入。</p>
+</div>
+
+<p>嗯，缓存这东西，用好了是神器，用不好就是坑。记住一个原则：<strong>缓存那些计算成本高、变化频率低的数据</strong>。对于实时性要求高的数据，别缓存，或者设置很短的TTL。</p>
+
+<p>我个人习惯在项目初期就规划好缓存策略，而不是等性能出问题了再补救。你想想看，一个数据科学应用，如果每次交互都要等几秒钟，用户早就失去耐心了。合理的缓存设计，能让你的应用从「能用」变成「好用」。</p>
+
+<hr>
+
+<p>公众号:蓝海数据掘金营，微信deep3321</p>
+        <div class="footer-nav">
+            <a href="11.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="13.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

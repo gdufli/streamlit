@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第10章 多媒体与文件</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="active">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>10、多媒体与文件：st.image、st.audio、st.video、st.download_button、文件上传处理</h2>
+
+<p>说实话，做数据应用最怕什么？最怕用户说「你这图能不能导出来？」、「能不能上传个Excel看看？」。嗯，今天这一章，咱们就把这些痛点一次性解决掉。</p>
+
+<p>Streamlit 对多媒体和文件的支持，我个人觉得是它最接地气的功能之一。你不用写一行前端代码，就能让用户上传文件、预览图片、播放视频，甚至一键下载结果。说白了，这就是把「数据看板」变成「数据产品」的关键一步。</p>
+
+<h3>10.1 图片展示：st.image</h3>
+
+<p>先聊聊最常用的 <code>st.image</code>。我在项目中遇到过不少新手，以为只能展示本地图片，其实它支持的东西挺多的。</p>
+
+<pre><code>import streamlit as st
+from PIL import Image
+import numpy as np
+
+# 方式一：从本地文件加载
+st.image("logo.png", caption="公司Logo", width=200)
+
+# 方式二：从PIL Image对象加载
+img = Image.open("chart.jpg")
+st.image(img, caption="PIL图片", use_column_width=True)
+
+# 方式三：从numpy数组加载（适合展示算法结果）
+array_img = np.random.randint(0, 255, (100, 100, 3), dtype=np.uint8)
+st.image(array_img, caption="随机生成的图片", clamp=True)
+</code></pre>
+
+<div class="tip">
+  <strong>💡 我的小技巧：</strong> 参数 <code>use_column_width=True</code> 会让图片自适应列宽，但如果你有多张图片并排展示，建议手动设置 <code>width</code>，否则图片会被拉伸得很难看。
+</div>
+
+<h3>10.2 音频与视频：st.audio 和 st.video</h3>
+
+<p>音频和视频的处理逻辑很相似。我记得有一次给客户做语音识别演示，用 <code>st.audio</code> 直接播放录音文件，客户当场就惊了——「这玩意儿还能在线听？」</p>
+
+<pre><code># 音频播放
+audio_file = open("demo.mp3", "rb")
+audio_bytes = audio_file.read()
+st.audio(audio_bytes, format="audio/mp3", start_time=10)
+
+# 视频播放
+video_file = open("demo.mp4", "rb")
+video_bytes = video_file.read()
+st.video(video_bytes, format="video/mp4", start_time=5)
+</code></pre>
+
+<div class="warning">
+  <strong>⚠️ 避坑指南：</strong> 我曾经因为没注意 <code>start_time</code> 参数的单位，把秒数写成了毫秒，结果视频一直从第5毫秒开始播，用户以为视频坏了。记住，<code>start_time</code> 的单位是<strong>秒</strong>。
+</div>
+
+<p>另外，<code>st.video</code> 还支持直接传入 YouTube 或 Bilibili 的链接，这个在分享演示时特别方便：</p>
+
+<pre><code>st.video("https://www.youtube.com/watch?v=xxxxxx")
+</code></pre>
+
+<h3>10.3 文件下载：st.download_button</h3>
+
+<p>这个功能我愿称之为「用户满意度提升器」。你想想看，用户在你的应用里分析完数据，最自然的想法就是「把结果拿走」。没有下载按钮的应用，就像没有门的房间——进去了出不来。</p>
+
+<pre><code>import pandas as pd
+
+# 生成示例数据
+df = pd.DataFrame({
+    "姓名": ["张三", "李四", "王五"],
+    "分数": [85, 92, 78]
+})
+
+# 将DataFrame转为CSV字符串
+csv = df.to_csv(index=False).encode("utf-8")
+
+st.download_button(
+    label="📥 下载CSV文件",
+    data=csv,
+    file_name="成绩表.csv",
+    mime="text/csv"
+)
+</code></pre>
+
+<div class="highlight">
+  <strong>🎯 核心要点：</strong> <code>st.download_button</code> 的 <code>data</code> 参数可以是字符串、字节流或文件对象。<code>mime</code> 参数要写对，否则浏览器可能无法正确识别文件类型。常见 MIME 类型：CSV 用 <code>text/csv</code>，Excel 用 <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>，图片用 <code>image/png</code>。
+</div>
+
+<h3>10.4 文件上传：st.file_uploader</h3>
+
+<p>上传功能是交互式应用的灵魂。我个人习惯把上传和下载放在一起，形成一个完整的「输入→处理→输出」闭环。</p>
+
+<pre><code>uploaded_file = st.file_uploader("请上传CSV文件", type=["csv", "xlsx"])
+
+if uploaded_file is not None:
+    # 读取上传的文件
+    df = pd.read_csv(uploaded_file)
+    st.dataframe(df)
+    
+    # 展示文件信息
+    st.write(f"文件名: {uploaded_file.name}")
+    st.write(f"文件大小: {uploaded_file.size / 1024:.2f} KB")
+</code></pre>
+
+<div class="tip">
+  <strong>💡 经验之谈：</strong> <code>type</code> 参数限制文件类型时，一定要写小写扩展名。我曾经写了个 <code>.CSV</code>，结果用户上传 .csv 文件死活不认，排查了半天才发现是大小写问题。
+</div>
+
+<h3>10.5 综合案例：图片上传+滤镜+下载</h3>
+
+<p>咱们把今天学的串起来，做一个完整的小工具。用户上传图片，选择滤镜效果，然后下载处理后的结果。</p>
+
+<pre><code>from PIL import Image, ImageFilter
+import io
+
+st.title("🖼️ 图片滤镜工具")
+
+uploaded_img = st.file_uploader("上传图片", type=["png", "jpg", "jpeg"])
+
+if uploaded_img is not None:
+    # 打开图片
+    img = Image.open(uploaded_img)
+    st.image(img, caption="原图", use_column_width=True)
+    
+    # 选择滤镜
+    filter_option = st.selectbox(
+        "选择滤镜效果",
+        ["原图", "模糊", "轮廓", "浮雕", "边缘增强"]
+    )
+    
+    # 应用滤镜
+    if filter_option == "模糊":
+        processed = img.filter(ImageFilter.BLUR)
+    elif filter_option == "轮廓":
+        processed = img.filter(ImageFilter.CONTOUR)
+    elif filter_option == "浮雕":
+        processed = img.filter(ImageFilter.EMBOSS)
+    elif filter_option == "边缘增强":
+        processed = img.filter(ImageFilter.EDGE_ENHANCE)
+    else:
+        processed = img
+    
+    st.image(processed, caption=f"效果: {filter_option}", use_column_width=True)
+    
+    # 准备下载
+    buf = io.BytesIO()
+    processed.save(buf, format="PNG")
+    byte_im = buf.getvalue()
+    
+    st.download_button(
+        label="💾 下载处理后的图片",
+        data=byte_im,
+        file_name=f"filtered_{uploaded_img.name}",
+        mime="image/png"
+    )
+</code></pre>
+
+<h3>10.6 知识体系总览</h3>
+
+<p>下面这张图，是我梳理的本章知识结构。你可以把它当作一个快速索引，用到哪个功能直接回来查。</p>
+
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:800px; margin:20px auto; display:block;">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f0f8ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e6f3ff;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#4a90d9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#357abd;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="leafGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5cb85c;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4a9e4a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="leafGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f0ad4e;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e89c3a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="leafGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#d9534f;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#c9302c;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="leafGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5bc0de;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#46b8da;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- 背景 -->
+  <rect x="0" y="0" width="800" height="500" rx="15" fill="url(#bgGrad)" stroke="#b8d4f0" stroke-width="2"/>
+
+  <!-- 标题 -->
+  <rect x="250" y="20" width="300" height="45" rx="22" fill="url(#headerGrad)" filter="url(#shadow)"/>
+  <text x="400" y="50" text-anchor="middle" fill="white" font-size="18" font-weight="bold" font-family="Microsoft YaHei, sans-serif">多媒体与文件处理</text>
+
+  <!-- 中心节点 -->
+  <rect x="320" y="100" width="160" height="50" rx="25" fill="#4a90d9" filter="url(#shadow)"/>
+  <text x="400" y="132" text-anchor="middle" fill="white" font-size="16" font-weight="bold" font-family="Microsoft YaHei, sans-serif">Streamlit 多媒体</text>
+
+  <!-- 四条分支线 -->
+  <line x1="400" y1="150" x2="400" y2="190" stroke="#4a90d9" stroke-width="2"/>
+  <line x1="400" y1="190" x2="130" y2="190" stroke="#4a90d9" stroke-width="2"/>
+  <line x1="400" y1="190" x2="670" y2="190" stroke="#4a90d9" stroke-width="2"/>
+  <line x1="400" y1="190" x2="130" y2="350" stroke="#4a90d9" stroke-width="2"/>
+  <line x1="400" y1="190" x2="670" y2="350" stroke="#4a90d9" stroke-width="2"/>
+
+  <!-- 分支1：图片 -->
+  <rect x="40" y="195" width="180" height="45" rx="10" fill="url(#leafGrad1)" filter="url(#shadow)"/>
+  <text x="130" y="224" text-anchor="middle" fill="white" font-size="15" font-weight="bold" font-family="Microsoft YaHei, sans-serif">🖼️ st.image</text>
+
+  <text x="130" y="260" text-anchor="middle" fill="#333" font-size="12" font-family="Microsoft YaHei, sans-serif">本地文件 / PIL / numpy</text>
+  <text x="130" y="278" text-anchor="middle" fill="#333" font-size="12" font-family="Microsoft YaHei, sans-serif">width / use_column_width</text>
+
+  <!-- 分支2：音频视频 -->
+  <rect x="580" y="195" width="180" height="45" rx="10" fill="url(#leafGrad2)" filter="url(#shadow)"/>
+  <text x="670" y="224" text-anchor="middle" fill="white" font-size="15" font-weight="bold" font-family="Microsoft YaHei, sans-serif">🎵 st.audio / st.video</text>
+
+  <text x="670" y="260" text-anchor="middle" fill="#333" font-size="12" font-family="Microsoft YaHei, sans-serif">字节流 / URL链接</text>
+  <text x="670" y="278" text-anchor="middle" fill="#333" font-size="12" font-family="Microsoft YaHei, sans-serif">start_time / format</text>
+
+  <!-- 分支3：下载 -->
+  <rect x="40" y="355" width="180" height="45" rx="10" fill="url(#leafGrad3)" filter="url(#shadow)"/>
+  <text x="130" y="384" text-anchor="middle" fill="white" font-size="15" font-weight="bold" font-family="Microsoft YaHei, sans-serif">📥 st.download_button</text>
+
+  <text x="130" y="420" text-anchor="middle" fill="#333" font-size="12" font-family="Microsoft YaHei, sans-serif">data / file_name / mime</text>
+  <text x="130" y="438" text-anchor="middle" fill="#333" font-size="12" font-family="Microsoft YaHei, sans-serif">CSV / Excel / 图片</text>
+
+  <!-- 分支4：上传 -->
+  <rect x="580" y="355" width="180" height="45" rx="10" fill="url(#leafGrad4)" filter="url(#shadow)"/>
+  <text x="670" y="384" text-anchor="middle" fill="white" font-size="15" font-weight="bold" font-family="Microsoft YaHei, sans-serif">📤 st.file_uploader</text>
+
+  <text x="670" y="420" text-anchor="middle" fill="#333" font-size="12" font-family="Microsoft YaHei, sans-serif">type 限制 / 多文件</text>
+  <text x="670" y="438" text-anchor="middle" fill="#333" font-size="12" font-family="Microsoft YaHei, sans-serif">name / size 属性</text>
+
+  <!-- 底部说明 -->
+  <text x="400" y="485" text-anchor="middle" fill="#888" font-size="11" font-family="Microsoft YaHei, sans-serif">核心逻辑：输入 → 处理 → 输出，形成完整闭环</text>
+</svg>
+
+<h3>10.7 避坑总结</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>常见坑</th>
+      <th>解决方案</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>st.image</td>
+      <td>图片被拉伸变形</td>
+      <td>使用 <code>use_column_width=True</code> 或固定宽高比</td>
+    </tr>
+    <tr>
+      <td>st.audio/video</td>
+      <td>start_time 单位搞错</td>
+      <td>记住单位是秒，不是毫秒</td>
+    </tr>
+    <tr>
+      <td>st.download_button</td>
+      <td>下载的文件打不开</td>
+      <td>检查 mime 类型是否正确</td>
+    </tr>
+    <tr>
+      <td>st.file_uploader</td>
+      <td>文件类型限制不生效</td>
+      <td>扩展名必须小写，如 <code>.csv</code> 而非 <code>.CSV</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>好了，这一章的内容就到这里。多媒体和文件处理，说白了就是让用户「看得见、听得着、拿得走」。你把这些功能用好，应用的用户体验会上一个台阶。下次见！</p>
+
+<hr>
+<footer style="text-align:center; color:#888; font-size:13px; margin-top:30px;">
+  公众号:蓝海资料掘金营，微信deep3321
+</footer>
+        <div class="footer-nav">
+            <a href="09.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="11.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

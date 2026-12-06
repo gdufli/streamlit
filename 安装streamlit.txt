@@ -1,0 +1,23 @@
+Streamlit 是一个专为数据科学家和 AI 工程师设计的开源 Python 框架，它允许你不写一行前端代码（无需 HTML/CSS/JS），只用纯 Python 就能快速构建交互式的数据应用或 Web 仪表盘。
+
+1. 首先进入 anaconda prompt 环境。如果是在学校机房的 anaconda2023安装包基础上安装streamlit, 为避免升级numpy造成其它包不可用, 
+安装时可限制numpy的版本，如下所示：
+
+pip install "streamlit" "numpy<=1.26.4"  -i  https://pypi.tuna.tsinghua.edu.cn/simple
+
+如果是在 2025年或2026年的anaconda 中安装，则不需限定numpy版本，安装命令如下：
+
+pip install  streamlit   -i  https://pypi.tuna.tsinghua.edu.cn/simple
+
+
+2. 如安装成功，进入 anaconda prompt 环境，进入程序所在目录，执行如下命令，将在本地启动web程序，网站为 http://localhost:8501/ 。
+
+streamlit   run  main.py
+
+main.py 是你编写的主程序名。
+
+
+-------------------------------------------------
+Streamlit 的官网是 https://streamlit.io
+官方文档主页：https://docs.streamlit.io
+应用示例  https://streamlit.io/gallery

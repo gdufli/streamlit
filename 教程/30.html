@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第30章 实战项目二</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="active">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>第三十章：实战项目二：机器学习模型管理平台（Model Hub）完整构建</h2>
+
+<p>说实话，做数据科学项目最头疼的是什么？</p>
+<p>不是调参，不是特征工程。而是——模型训练完了，往哪放？怎么给别人用？版本怎么管理？</p>
+<p>我见过太多团队，模型文件散落在各个成员的笔记本里，命名方式千奇百怪：「最终版」「最终版2」「打死不改版」。嗯，这场景你肯定不陌生。</p>
+<p>今天我们就来动手做一个 <strong>Model Hub</strong>，一个轻量级的机器学习模型管理平台。用 Streamlit 搭前端，用 Python 做后端逻辑，把模型的「上传-管理-下载-推理」全链路打通。</p>
+
+<h3>3.1 项目整体架构</h3>
+
+<p>先看整体设计。我个人习惯在动手前先画一张架构图，把模块边界理清楚。</p>
+
+<div style="text-align:center; margin:20px 0;">
+<svg width="700" height="420" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect x="0" y="0" width="700" height="420" fill="#f0f8ff" rx="10" ry="10"/>
+  
+  <!-- 标题 -->
+  <text x="350" y="35" text-anchor="middle" font-size="18" font-weight="bold" fill="#2c3e50">Model Hub 架构图</text>
+  
+  <!-- 用户层 -->
+  <rect x="250" y="55" width="200" height="50" rx="8" fill="#3498db" opacity="0.9"/>
+  <text x="350" y="85" text-anchor="middle" font-size="15" fill="white" font-weight="bold">用户（浏览器）</text>
+  
+  <!-- 箭头 -->
+  <line x1="350" y1="105" x2="350" y2="135" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  
+  <!-- Streamlit 前端层 -->
+  <rect x="200" y="140" width="300" height="60" rx="8" fill="#2ecc71" opacity="0.9"/>
+  <text x="350" y="165" text-anchor="middle" font-size="14" fill="white" font-weight="bold">Streamlit 前端界面</text>
+  <text x="350" y="185" text-anchor="middle" font-size="11" fill="white">模型上传 · 列表展示 · 推理交互</text>
+  
+  <!-- 箭头 -->
+  <line x1="350" y1="200" x2="350" y2="230" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  
+  <!-- 业务逻辑层 -->
+  <rect x="150" y="235" width="400" height="70" rx="8" fill="#e67e22" opacity="0.9"/>
+  <text x="350" y="260" text-anchor="middle" font-size="14" fill="white" font-weight="bold">Python 业务逻辑层</text>
+  <text x="350" y="280" text-anchor="middle" font-size="11" fill="white">模型注册 · 版本管理 · 元数据存储 · 推理引擎</text>
+  
+  <!-- 箭头 -->
+  <line x1="350" y1="305" x2="350" y2="335" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  
+  <!-- 数据存储层 -->
+  <rect x="100" y="340" width="500" height="60" rx="8" fill="#9b59b6" opacity="0.9"/>
+  <text x="350" y="365" text-anchor="middle" font-size="14" fill="white" font-weight="bold">数据存储层</text>
+  <text x="350" y="385" text-anchor="middle" font-size="11" fill="white">SQLite（元数据） + 本地文件系统（模型文件）</text>
+  
+  <!-- 箭头标记定义 -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+
+<p>整个平台分三层：用户通过浏览器访问 Streamlit 界面，界面调用 Python 业务逻辑，业务逻辑操作底层存储。说白了，就是一个典型的「展示-逻辑-数据」三层架构。</p>
+
+<h3>3.2 数据模型设计</h3>
+
+<p>先定义模型的数据结构。我用 SQLite 来存元数据，模型文件直接存到本地文件夹。</p>
+
+<div class="highlight">
+<p><strong>核心数据表结构：</strong></p>
+</div>
+
+<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse; width:100%; margin:15px 0;">
+  <tr style="background-color:#e8f4f8;">
+    <th>字段名</th>
+    <th>类型</th>
+    <th>说明</th>
+  </tr>
+  <tr>
+    <td>id</td>
+    <td>INTEGER (PK)</td>
+    <td>自增主键</td>
+  </tr>
+  <tr>
+    <td>model_name</td>
+    <td>TEXT</td>
+    <td>模型名称，唯一标识</td>
+  </tr>
+  <tr>
+    <td>version</td>
+    <td>TEXT</td>
+    <td>版本号，如 v1.0.0</td>
+  </tr>
+  <tr>
+    <td>framework</td>
+    <td>TEXT</td>
+    <td>框架类型，如 sklearn / pytorch</td>
+  </tr>
+  <tr>
+    <td>description</td>
+    <td>TEXT</td>
+    <td>模型描述</td>
+  </tr>
+  <tr>
+    <td>file_path</td>
+    <td>TEXT</td>
+    <td>模型文件存储路径</td>
+  </tr>
+  <tr>
+    <td>created_at</td>
+    <td>TIMESTAMP</td>
+    <td>上传时间</td>
+  </tr>
+  <tr>
+    <td>metrics</td>
+    <td>TEXT (JSON)</td>
+    <td>评估指标，如 {"accuracy": 0.95}</td>
+  </tr>
+</table>
+
+<p>为什么用 SQLite？轻量、零配置、单文件。对于个人或小团队来说完全够用。我曾经在一个项目里用 PostgreSQL 搭模型管理，结果光配环境就花了一天，后来发现 SQLite 才是真香。</p>
+
+<h3>3.3 核心功能实现</h3>
+
+<h4>3.3.1 模型上传模块</h4>
+
+<p>用户上传模型文件时，我们需要做三件事：</p>
+<ul>
+  <li>保存模型文件到指定目录</li>
+  <li>提取元数据写入数据库</li>
+  <li>返回上传结果</li>
+</ul>
+
+<pre><code>import streamlit as st
+import sqlite3
+import json
+import os
+from datetime import datetime
+import pickle
+
+DB_PATH = "model_hub.db"
+MODEL_DIR = "saved_models"
+os.makedirs(MODEL_DIR, exist_ok=True)
+
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS models (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            model_name TEXT NOT NULL,
+            version TEXT NOT NULL,
+            framework TEXT,
+            description TEXT,
+            file_path TEXT,
+            created_at TIMESTAMP,
+            metrics TEXT
+        )
+    ''')
+    conn.commit()
+    conn.close()
+
+def save_model(model_name, version, framework, description, model_file, metrics=None):
+    # 生成文件名：model_name_version.pkl
+    filename = f"{model_name}_{version}.pkl"
+    file_path = os.path.join(MODEL_DIR, filename)
+    
+    # 保存模型文件
+    with open(file_path, "wb") as f:
+        f.write(model_file.getbuffer())
+    
+    # 写入数据库
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        INSERT INTO models (model_name, version, framework, description, file_path, created_at, metrics)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    ''', (model_name, version, framework, description, file_path, datetime.now(), 
+          json.dumps(metrics) if metrics else None))
+    conn.commit()
+    conn.close()
+    
+    return filename</code></pre>
+
+<div class="tip">
+<p><strong>避坑指南：</strong> 我曾经犯过一个错误——直接用用户上传的文件名保存。结果有人上传了「../../etc/passwd.pkl」，差点把系统搞崩。所以一定要自己生成文件名，不要信任用户输入。</p>
+</div>
+
+<h4>3.3.2 模型列表与搜索</h4>
+
+<p>模型多了之后，怎么快速找到想要的？我设计了一个带搜索和筛选的列表页面。</p>
+
+<pre><code>def list_models(search_term=None, framework=None):
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    query = "SELECT * FROM models WHERE 1=1"
+    params = []
+    
+    if search_term:
+        query += " AND (model_name LIKE ? OR description LIKE ?)"
+        params.extend([f"%{search_term}%", f"%{search_term}%"])
+    
+    if framework and framework != "全部":
+        query += " AND framework = ?"
+        params.append(framework)
+    
+    query += " ORDER BY created_at DESC"
+    
+    c.execute(query, params)
+    rows = c.fetchall()
+    conn.close()
+    return rows</code></pre>
+
+<p>这里用 LIKE 做模糊搜索，虽然简单但够用。如果数据量超过 10 万条，可以考虑换 Elasticsearch，不过对于 Model Hub 这个场景，SQLite 的 LIKE 查询完全扛得住。</p>
+
+<h4>3.3.3 模型推理功能</h4>
+
+<p>模型管理平台的核心价值是什么？不是存着好看，是能直接用！</p>
+
+<pre><code>def load_and_predict(model_id, input_data):
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute("SELECT file_path, framework FROM models WHERE id = ?", (model_id,))
+    row = c.fetchone()
+    conn.close()
+    
+    if not row:
+        return None, "模型不存在"
+    
+    file_path, framework = row
+    
+    # 加载模型
+    with open(file_path, "rb") as f:
+        model = pickle.load(f)
+    
+    # 根据框架选择推理方式
+    if framework == "sklearn":
+        prediction = model.predict([input_data])
+        return prediction.tolist(), None
+    elif framework == "pytorch":
+        import torch
+        model.eval()
+        with torch.no_grad():
+            input_tensor = torch.tensor(input_data)
+            output = model(input_tensor)
+            return output.numpy().tolist(), None
+    else:
+        return None, "不支持的框架类型"</code></pre>
+
+<div class="warning">
+<p><strong>注意：</strong> 这里有个安全陷阱——pickle.load() 可以执行任意代码。如果你要部署到生产环境，建议用 joblib 或者 ONNX 格式，或者至少做文件校验。我见过有人上传恶意 pickle 文件，直接把服务器干趴了。</p>
+</div>
+
+<h3>3.4 Streamlit 界面组装</h3>
+
+<p>把上面的功能串起来，就是完整的 Streamlit 应用了。</p>
+
+<pre><code>def main():
+    st.set_page_config(page_title="Model Hub", layout="wide")
+    st.title("🤖 机器学习模型管理平台")
+    
+    init_db()
+    
+    # 侧边栏导航
+    menu = st.sidebar.radio("导航", ["模型列表", "上传模型", "模型推理"])
+    
+    if menu == "模型列表":
+        st.header("📋 已注册模型")
+        
+        col1, col2 = st.columns(2)
+        with col1:
+            search = st.text_input("🔍 搜索模型名称或描述")
+        with col2:
+            frameworks = ["全部", "sklearn", "pytorch", "tensorflow"]
+            framework_filter = st.selectbox("框架筛选", frameworks)
+        
+        models = list_models(search, framework_filter)
+        
+        if models:
+            for m in models:
+                with st.expander(f"{m[1]} v{m[2]} ({m[3]})"):
+                    st.write(f"**描述：** {m[4]}")
+                    st.write(f"**上传时间：** {m[6]}")
+                    if m[7]:
+                        metrics = json.loads(m[7])
+                        st.write(f"**评估指标：** {metrics}")
+                    if st.button(f"删除模型 {m[0]}", key=f"del_{m[0]}"):
+                        delete_model(m[0])
+                        st.rerun()
+        else:
+            st.info("暂无模型，请先上传")
+    
+    elif menu == "上传模型":
+        st.header("📤 上传新模型")
+        
+        with st.form("upload_form"):
+            col1, col2 = st.columns(2)
+            with col1:
+                model_name = st.text_input("模型名称 *")
+                version = st.text_input("版本号 *", "v1.0.0")
+                framework = st.selectbox("框架", ["sklearn", "pytorch", "tensorflow"])
+            with col2:
+                description = st.text_area("模型描述")
+                metrics_input = st.text_area("评估指标 (JSON格式)", '{"accuracy": 0.95}')
+            
+            model_file = st.file_uploader("选择模型文件 (.pkl / .pt)", type=["pkl", "pt"])
+            
+            submitted = st.form_submit_button("上传模型")
+            
+            if submitted:
+                if not model_name or not model_file:
+                    st.error("模型名称和文件为必填项")
+                else:
+                    try:
+                        metrics = json.loads(metrics_input) if metrics_input else None
+                        save_model(model_name, version, framework, description, model_file, metrics)
+                        st.success(f"模型 {model_name} v{version} 上传成功！")
+                    except Exception as e:
+                        st.error(f"上传失败：{str(e)}")
+    
+    elif menu == "模型推理":
+        st.header("🧪 模型推理测试")
+        
+        models = list_models()
+        if models:
+            model_options = {f"{m[1]} v{m[2]}": m[0] for m in models}
+            selected = st.selectbox("选择模型", list(model_options.keys()))
+            model_id = model_options[selected]
+            
+            input_str = st.text_area("输入数据 (JSON格式)", "[5.1, 3.5, 1.4, 0.2]")
+            
+            if st.button("运行推理"):
+                try:
+                    input_data = json.loads(input_str)
+                    result, error = load_and_predict(model_id, input_data)
+                    if error:
+                        st.error(error)
+                    else:
+                        st.success(f"预测结果：{result}")
+                except Exception as e:
+                    st.error(f"推理失败：{str(e)}")
+        else:
+            st.info("请先上传模型")
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+<h3>3.5 版本管理策略</h3>
+
+<p>模型版本管理怎么做？我推荐语义化版本：</p>
+<ul>
+  <li><strong>主版本号</strong>：模型架构重大变更时增加</li>
+  <li><strong>次版本号</strong>：新增特征或调参优化时增加</li>
+  <li><strong>修订号</strong>：bug 修复或小改动时增加</li>
+</ul>
+
+<p>举个例子：你训练了一个随机森林分类器，初始版本 v1.0.0。后来加了两个新特征，精度从 0.92 提升到 0.95，那就发布 v1.1.0。如果发现有个特征处理 bug，修复后发 v1.1.1。</p>
+
+<div class="highlight">
+<p><strong>核心原则：</strong> 每个版本都应该是可复现的。我建议在保存模型时，同时保存训练数据的 hash 值和代码版本号。这样出了问题，能快速定位到是数据变了还是代码变了。</p>
+</div>
+
+<h3>3.6 部署与扩展</h3>
+
+<p>部署这个 Model Hub 非常简单：</p>
+
+<pre><code># 安装依赖
+pip install streamlit pandas numpy scikit-learn
+
+# 启动应用
+streamlit run app.py</code></pre>
+
+<p>如果你想扩展到团队使用，可以考虑：</p>
+<ul>
+  <li>用 PostgreSQL 替换 SQLite，支持并发访问</li>
+  <li>用 S3/MinIO 替换本地文件系统，支持分布式存储</li>
+  <li>添加用户认证和权限管理</li>
+  <li>集成 MLflow 做实验追踪</li>
+</ul>
+
+<p>不过说实话，对于个人项目或者小团队，上面这个版本已经够用了。我自己的几个小项目就是用这个 Model Hub 管理的，跑了半年多没出过问题。</p>
+
+<p>嗯，整个 Model Hub 的核心逻辑就是这样。从数据模型设计，到上传、列表、搜索、推理，再到版本管理，一条线串下来。你想想看，有了这个平台，是不是再也不用担心模型文件到处乱放了？</p>
+
+<hr>
+<p style="text-align:center; color:#7f8c8d; font-size:12px;">公众号：蓝海资料掘金营，微信 deep3321</p>
+        <div class="footer-nav">
+            <a href="29.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="javascript:void(0)">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

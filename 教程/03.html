@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第3章 文本与数据展示</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="active">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>3. 文本与数据展示：st.write、st.markdown、st.dataframe、st.table、st.json、st.metric</h2>
+
+<p>做数据应用，说白了就两件事：把数据拿进来，再把它展示出去。Streamlit 在这块做得特别顺手，我甚至觉得它比 Jupyter Notebook 还直观。今天咱们就把这几个展示组件挨个捋一遍。</p>
+
+<h3>3.1 st.write：万能瑞士军刀</h3>
+
+<p><code>st.write()</code> 是 Streamlit 里最常用的函数。它能自动识别你传进去的数据类型，然后选择合适的渲染方式。传字符串就显示文本，传 DataFrame 就显示表格，传 Matplotlib 图就显示图片。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+
+# 显示纯文本
+st.write("你好，Streamlit！")
+
+# 显示 DataFrame
+df = pd.DataFrame({"姓名": ["张三", "李四"], "分数": [88, 92]})
+st.write("成绩表如下：", df)
+
+# 显示图表
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots()
+ax.plot([1, 2, 3], [4, 5, 6])
+st.write(fig)
+</code></pre>
+
+<div class="tip">
+  <strong>我的习惯：</strong>调试阶段我几乎只用 st.write。它能快速验证数据对不对，省得来回切换组件。等界面定型了，再换成专门的组件做精细化控制。
+</div>
+
+<h3>3.2 st.markdown：让文本有层次</h3>
+
+<p>如果你需要排版更丰富的文本，比如标题、列表、加粗、链接，那就用 <code>st.markdown()</code>。它支持标准的 Markdown 语法，还额外支持 LaTeX 数学公式。</p>
+
+<pre><code>st.markdown("""
+# 一级标题
+## 二级标题
+
+- 列表项1
+- 列表项2
+
+**加粗文字** 和 *斜体文字*
+
+数学公式：$E = mc^2$
+""")
+</code></pre>
+
+<div class="warning">
+  <strong>我曾经踩过的坑：</strong>Markdown 里的换行需要两个空格加回车，或者直接空一行。直接敲回车是没用的。这个细节让我浪费了半小时排查。
+</div>
+
+<h3>3.3 st.dataframe vs st.table：表格的两种姿势</h3>
+
+<p>这两个都是用来展示表格数据的，但用法完全不同。</p>
+
+<table>
+  <tr>
+    <th>特性</th>
+    <th>st.dataframe</th>
+    <th>st.table</th>
+  </tr>
+  <tr>
+    <td>交互性</td>
+    <td>支持排序、列宽拖动、滚动</td>
+    <td>静态展示</td>
+  </tr>
+  <tr>
+    <td>性能</td>
+    <td>大数据集时稍慢</td>
+    <td>适合小数据集</td>
+  </tr>
+  <tr>
+    <td>样式</td>
+    <td>自动适配列宽</td>
+    <td>固定宽度</td>
+  </tr>
+</table>
+
+<pre><code># 交互式表格，可以点击列头排序
+st.dataframe(df)
+
+# 静态表格，适合打印或截图
+st.table(df)
+</code></pre>
+
+<p>我个人建议：如果数据量超过 1000 行，用 <code>st.dataframe</code> 配合分页参数。如果只是展示汇总结果，<code>st.table</code> 更清爽。</p>
+
+<h3>3.4 st.json：调试神器</h3>
+
+<p>做 API 对接或者处理配置文件时，JSON 数据是家常便饭。<code>st.json()</code> 能把字典或 JSON 字符串渲染成可折叠的树形结构，比直接打印好看多了。</p>
+
+<pre><code>data = {
+    "用户": "admin",
+    "权限": ["读", "写", "执行"],
+    "配置": {
+        "主题": "暗色",
+        "语言": "中文"
+    }
+}
+st.json(data)
+</code></pre>
+
+<div class="tip">
+  <strong>小技巧：</strong>调试接口返回数据时，先用 st.json 看看结构，再决定怎么解析。这比一行行打印省事多了。
+</div>
+
+<h3>3.5 st.metric：关键指标一目了然</h3>
+
+<p>仪表盘里最常用的就是指标卡。<code>st.metric()</code> 可以显示一个数值，还能带上变化量（比如环比增长）。</p>
+
+<pre><code>col1, col2, col3 = st.columns(3)
+with col1:
+    st.metric("今日访问量", 1234, delta="+12%")
+with col2:
+    st.metric("转化率", "3.2%", delta="-0.5%")
+with col3:
+    st.metric("平均响应时间", "45ms", delta="5ms")
+</code></pre>
+
+<p>delta 参数支持正负值，正数显示绿色向上箭头，负数显示红色向下箭头。嗯，这个细节很贴心。</p>
+
+<h3>知识体系总览</h3>
+
+<p>下面这张图帮你理清这几个组件的关系和适用场景：</p>
+
+<svg width="700" height="400" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="700" height="400" fill="#f0f8ff" rx="10"/>
+  
+  <!-- 中心节点 -->
+  <rect x="250" y="20" width="200" height="50" rx="25" fill="#4a90d9" stroke="#2c5f8a" stroke-width="2"/>
+  <text x="350" y="52" text-anchor="middle" fill="white" font-size="18" font-weight="bold">Streamlit 展示组件</text>
+  
+  <!-- 分支线 -->
+  <line x1="300" y1="70" x2="100" y2="130" stroke="#4a90d9" stroke-width="2"/>
+  <line x1="350" y1="70" x2="350" y2="130" stroke="#4a90d9" stroke-width="2"/>
+  <line x1="400" y1="70" x2="600" y2="130" stroke="#4a90d9" stroke-width="2"/>
+  
+  <!-- st.write -->
+  <rect x="30" y="130" width="140" height="40" rx="8" fill="#e6f3ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="100" y="156" text-anchor="middle" fill="#2c5f8a" font-size="14" font-weight="bold">st.write</text>
+  <text x="100" y="190" text-anchor="middle" fill="#666" font-size="11">万能渲染，自动识别类型</text>
+  
+  <!-- st.markdown -->
+  <rect x="280" y="130" width="140" height="40" rx="8" fill="#e6f3ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="350" y="156" text-anchor="middle" fill="#2c5f8a" font-size="14" font-weight="bold">st.markdown</text>
+  <text x="350" y="190" text-anchor="middle" fill="#666" font-size="11">富文本排版，支持LaTeX</text>
+  
+  <!-- st.dataframe -->
+  <rect x="530" y="130" width="140" height="40" rx="8" fill="#e6f3ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="600" y="156" text-anchor="middle" fill="#2c5f8a" font-size="14" font-weight="bold">st.dataframe</text>
+  <text x="600" y="190" text-anchor="middle" fill="#666" font-size="11">交互式表格，支持排序</text>
+  
+  <!-- 第二层分支 -->
+  <line x1="100" y1="210" x2="100" y2="260" stroke="#4a90d9" stroke-width="1.5"/>
+  <line x1="350" y1="210" x2="350" y2="260" stroke="#4a90d9" stroke-width="1.5"/>
+  <line x1="600" y1="210" x2="600" y2="260" stroke="#4a90d9" stroke-width="1.5"/>
+  
+  <!-- st.table -->
+  <rect x="30" y="260" width="140" height="40" rx="8" fill="#fff3e0" stroke="#ff9800" stroke-width="1.5"/>
+  <text x="100" y="286" text-anchor="middle" fill="#e65100" font-size="14" font-weight="bold">st.table</text>
+  <text x="100" y="320" text-anchor="middle" fill="#666" font-size="11">静态表格，适合小数据</text>
+  
+  <!-- st.json -->
+  <rect x="280" y="260" width="140" height="40" rx="8" fill="#fff3e0" stroke="#ff9800" stroke-width="1.5"/>
+  <text x="350" y="286" text-anchor="middle" fill="#e65100" font-size="14" font-weight="bold">st.json</text>
+  <text x="350" y="320" text-anchor="middle" fill="#666" font-size="11">JSON树形展示，调试利器</text>
+  
+  <!-- st.metric -->
+  <rect x="530" y="260" width="140" height="40" rx="8" fill="#fff3e0" stroke="#ff9800" stroke-width="1.5"/>
+  <text x="600" y="286" text-anchor="middle" fill="#e65100" font-size="14" font-weight="bold">st.metric</text>
+  <text x="600" y="320" text-anchor="middle" fill="#666" font-size="11">指标卡，带变化量</text>
+  
+  <!-- 底部总结 -->
+  <rect x="150" y="350" width="400" height="35" rx="10" fill="#e8f5e9" stroke="#4caf50" stroke-width="1.5"/>
+  <text x="350" y="373" text-anchor="middle" fill="#2e7d32" font-size="13">选择原则：数据量小用 table，需要交互用 dataframe，调试用 json</text>
+</svg>
+
+<h3>实战建议</h3>
+
+<p>这几个组件我几乎每天都在用。给你几个组合套路：</p>
+
+<ul>
+  <li><strong>数据预览页：</strong>st.markdown 写标题 + st.dataframe 展示数据 + st.metric 显示统计值</li>
+  <li><strong>API 调试页：</strong>st.json 展示返回结果 + st.write 显示状态码</li>
+  <li><strong>报告页：</strong>st.markdown 写分析结论 + st.table 展示汇总表</li>
+</ul>
+
+<div class="highlight">
+  <p><strong>核心要点：</strong></p>
+  <ul>
+    <li>st.write 是万能入口，适合快速验证</li>
+    <li>st.markdown 负责文本排版，别用它展示数据</li>
+    <li>st.dataframe 和 st.table 选一个用，别混着来</li>
+    <li>st.json 调试时用，上线前记得去掉</li>
+    <li>st.metric 放在卡片布局里效果最好</li>
+  </ul>
+</div>
+
+<p>好了，这些组件够你搭出 80% 的数据展示场景了。剩下的 20% 靠组合和创意，慢慢玩吧。</p>
+
+<footer>
+  <p>公众号：蓝海资料掘金营，微信 deep3321</p>
+</footer>
+        <div class="footer-nav">
+            <a href="02.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="04.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

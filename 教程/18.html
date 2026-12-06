@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第18章 API与网络请求</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="active">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>18、API与网络请求：st.requests集成、异步请求处理、API密钥管理、实时数据获取</h2>
+
+<p>说实话，做数据应用最头疼的事是什么？</p>
+<p>不是UI不好看，也不是图表画不出来。而是——数据从哪来。</p>
+<p>我见过太多人，本地跑得飞起，一上线就抓瞎。为啥？因为数据源是死的，API是活的。今天能调通的接口，明天可能就变了。今天还能用的密钥，后天可能就过期了。</p>
+<p>所以这一章，咱们就聊聊怎么在Streamlit里跟API打交道。说白了，就是让你的应用学会「上网」。</p>
+
+<h3>18.1 为什么要在Streamlit里处理API请求</h3>
+
+<p>Streamlit本身是个前端框架，但它跑在Python后端上。这意味着——</p>
+<ul>
+  <li>你可以直接调用<code>requests</code>库，就像写普通Python脚本一样</li>
+  <li>每次用户交互，Streamlit都会重新运行脚本，所以请求会被重复触发</li>
+  <li>你需要注意缓存、密钥管理、错误处理这些「脏活累活」</li>
+</ul>
+
+<p>我在项目中遇到过最典型的情况：一个金融数据看板，每次刷新都要拉取几十个API。如果不做缓存，用户点一下按钮，服务器就崩一次。嗯，这滋味不好受。</p>
+
+<h3>18.2 st.requests集成：让API调用变得优雅</h3>
+
+<p>Streamlit没有内置的<code>st.requests</code>模块，但我们可以用<code>requests</code>库配合<code>st.cache_data</code>来实现「伪集成」。</p>
+
+<p>说白了，就是三步走：</p>
+<ol>
+  <li>用<code>requests.get()</code>或<code>requests.post()</code>发起请求</li>
+  <li>用<code>st.cache_data</code>装饰器缓存结果</li>
+  <li>用<code>st.json()</code>或<code>st.dataframe()</code>展示数据</li>
+</ol>
+
+<div class="highlight">
+  <p><strong>核心思路：</strong>把API调用封装成函数，加上缓存装饰器，这样Streamlit就不会每次重跑都去请求网络了。</p>
+</div>
+
+<pre><code>import streamlit as st
+import requests
+import pandas as pd
+
+@st.cache_data(ttl=300)  # 缓存5分钟
+def fetch_weather(city: str):
+    url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={st.secrets['api_key']}"
+    resp = requests.get(url, timeout=10)
+    resp.raise_for_status()
+    return resp.json()
+
+city = st.text_input("输入城市名", "北京")
+if city:
+    data = fetch_weather(city)
+    st.json(data)
+    df = pd.DataFrame([data['main']])
+    st.dataframe(df)
+</code></pre>
+
+<p>你想想看，这个<code>ttl=300</code>是什么意思？意思是5分钟内，同样的城市名不会重复请求API。这对用户体验和API配额都是好事。</p>
+
+<div class="tip">
+  <p><strong>我的习惯：</strong>ttl不要设太长，30分钟以内比较合理。太长了数据不新鲜，太短了缓存没意义。</p>
+</div>
+
+<h3>18.3 异步请求处理：别让用户干等</h3>
+
+<p>Streamlit是同步执行的。这意味着——如果你发起一个耗时5秒的API请求，整个页面会卡住5秒。</p>
+<p>用户会怎么想？「这破网站是不是挂了？」</p>
+
+<p>怎么解决？两个思路：</p>
+<ul>
+  <li><strong>思路一：</strong>用<code>st.spinner</code>或<code>st.progress</code>给用户反馈</li>
+  <li><strong>思路二：</strong>用<code>asyncio</code> + <code>httpx</code>做真正的异步请求</li>
+</ul>
+
+<p>我个人更推荐第二种，尤其是当你需要同时请求多个API时。</p>
+
+<pre><code>import asyncio
+import httpx
+import streamlit as st
+
+async def fetch_multiple(urls: list):
+    async with httpx.AsyncClient() as client:
+        tasks = [client.get(url, timeout=10) for url in urls]
+        responses = await asyncio.gather(*tasks)
+        return [r.json() for r in responses]
+
+urls = [
+    "https://api.example.com/data1",
+    "https://api.example.com/data2",
+    "https://api.example.com/data3"
+]
+
+if st.button("获取所有数据"):
+    with st.spinner("正在并行获取数据..."):
+        results = asyncio.run(fetch_multiple(urls))
+    st.success("获取完成！")
+    st.write(results)
+</code></pre>
+
+<div class="warning">
+  <p><strong>注意：</strong>Streamlit的脚本执行是单线程的。虽然<code>asyncio.run()</code>能跑异步代码，但不要在里面做UI更新操作。异步只负责网络请求，UI更新还是交给Streamlit主线程。</p>
+</div>
+
+<p>我曾经踩过一个坑：在异步函数里直接调用<code>st.write()</code>，结果页面渲染全乱了。后来才明白，异步和UI是两码事，各管各的。</p>
+
+<h3>18.4 API密钥管理：别把密码写死在代码里</h3>
+
+<p>这是新手最容易犯的错误。</p>
+<p>把API密钥直接写在代码里，然后上传到GitHub。结果呢？被爬虫扫到，一夜之间欠费几万块。</p>
+<p>我有个朋友就干过这事，第二天收到账单，脸都绿了。</p>
+
+<p>正确的做法：</p>
+<ol>
+  <li>在项目根目录创建<code>.streamlit/secrets.toml</code>文件</li>
+  <li>把密钥写进去</li>
+  <li>在代码里用<code>st.secrets['key_name']</code>读取</li>
+</ol>
+
+<pre><code># .streamlit/secrets.toml
+api_key = "sk-xxxxxxxxxxxxxxxx"
+db_password = "pass123"
+</code></pre>
+
+<pre><code># app.py
+import streamlit as st
+
+api_key = st.secrets["api_key"]
+db_password = st.secrets["db_password"]
+</code></pre>
+
+<div class="highlight">
+  <p><strong>重要：</strong>把<code>.streamlit/secrets.toml</code>加到<code>.gitignore</code>里。部署到Streamlit Cloud时，在后台设置Secrets即可。</p>
+</div>
+
+<p>你想想看，这样做的好处是什么？</p>
+<ul>
+  <li>代码和配置分离，换密钥不用改代码</li>
+  <li>不同环境（开发、测试、生产）可以用不同密钥</li>
+  <li>安全，不会泄露到版本控制里</li>
+</ul>
+
+<h3>18.5 实时数据获取：让页面自己动起来</h3>
+
+<p>有些场景需要实时更新数据，比如股票价格、传感器读数、聊天消息。</p>
+<p>Streamlit本身不支持真正的「推送」，但我们可以用两种方式模拟：</p>
+
+<table>
+  <tr>
+    <th>方式</th>
+    <th>原理</th>
+    <th>适用场景</th>
+  </tr>
+  <tr>
+    <td><code>st.empty()</code> + 循环</td>
+    <td>手动刷新占位元素</td>
+    <td>低频更新（几秒一次）</td>
+  </tr>
+  <tr>
+    <td><code>st_autorefresh</code> 组件</td>
+    <td>定时自动刷新页面</td>
+    <td>高频更新（毫秒级）</td>
+  </tr>
+</table>
+
+<p>我个人习惯用第一种，因为更可控。</p>
+
+<pre><code>import streamlit as st
+import requests
+import time
+
+placeholder = st.empty()
+
+for _ in range(10):  # 模拟10次更新
+    resp = requests.get("https://api.example.com/price")
+    price = resp.json()['price']
+    
+    with placeholder.container():
+        st.metric("当前价格", f"${price:.2f}")
+        st.caption(f"更新时间：{time.strftime('%H:%M:%S')}")
+    
+    time.sleep(2)  # 每2秒更新一次
+</code></pre>
+
+<div class="tip">
+  <p><strong>避坑指南：</strong>我曾经用<code>while True</code>做无限循环，结果页面直接卡死。后来才意识到，Streamlit的脚本执行是有超时限制的。建议用<code>for</code>循环加固定次数，或者用<code>st_autorefresh</code>组件。</p>
+</div>
+
+<h3>18.6 知识体系总览</h3>
+
+<p>下面这张图，是我自己梳理的API与网络请求的核心逻辑。你一看就明白：</p>
+
+<svg width="800" height="500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4A90D9"/>
+    </marker>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1"/>
+    </linearGradient>
+    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f093fb;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#f5576c;stop-opacity:1"/>
+    </linearGradient>
+    <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4facfe;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#00f2fe;stop-opacity:1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="800" height="500" fill="#f8f9ff" rx="15"/>
+
+  <!-- 标题 -->
+  <text x="400" y="45" text-anchor="middle" font-size="22" font-weight="bold" fill="#333">API与网络请求核心逻辑</text>
+
+  <!-- 中心节点 -->
+  <rect x="300" y="70" width="200" height="50" rx="25" fill="url(#grad1)"/>
+  <text x="400" y="100" text-anchor="middle" font-size="16" fill="white" font-weight="bold">Streamlit应用</text>
+
+  <!-- 分支1：请求方式 -->
+  <line x1="400" y1="120" x2="400" y2="170" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="250" y="170" width="300" height="40" rx="10" fill="url(#grad3)"/>
+  <text x="400" y="195" text-anchor="middle" font-size="14" fill="white">请求方式：同步 vs 异步</text>
+
+  <!-- 分支2：数据获取 -->
+  <line x1="400" y1="210" x2="400" y2="250" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="250" y="250" width="300" height="40" rx="10" fill="url(#grad2)"/>
+  <text x="400" y="275" text-anchor="middle" font-size="14" fill="white">数据获取：实时 vs 缓存</text>
+
+  <!-- 分支3：安全管理 -->
+  <line x1="400" y1="290" x2="400" y2="330" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="250" y="330" width="300" height="40" rx="10" fill="#6c5ce7"/>
+  <text x="400" y="355" text-anchor="middle" font-size="14" fill="white">安全管理：密钥管理 + 错误处理</text>
+
+  <!-- 分支4：输出 -->
+  <line x1="400" y1="370" x2="400" y2="410" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="250" y="410" width="300" height="40" rx="10" fill="#00b894"/>
+  <text x="400" y="435" text-anchor="middle" font-size="14" fill="white">输出展示：st.json / st.dataframe / st.metric</text>
+
+  <!-- 左侧细节 -->
+  <text x="80" y="195" text-anchor="middle" font-size="12" fill="#666">requests</text>
+  <text x="80" y="215" text-anchor="middle" font-size="12" fill="#666">httpx</text>
+  <text x="80" y="235" text-anchor="middle" font-size="12" fill="#666">asyncio</text>
+
+  <text x="720" y="275" text-anchor="middle" font-size="12" fill="#666">st.cache_data</text>
+  <text x="720" y="295" text-anchor="middle" font-size="12" fill="#666">st.empty()</text>
+  <text x="720" y="315" text-anchor="middle" font-size="12" fill="#666">st_autorefresh</text>
+
+  <text x="80" y="355" text-anchor="middle" font-size="12" fill="#666">st.secrets</text>
+  <text x="80" y="375" text-anchor="middle" font-size="12" fill="#666">.gitignore</text>
+  <text x="80" y="395" text-anchor="middle" font-size="12" fill="#666">try/except</text>
+
+  <!-- 连接线 -->
+  <line x1="130" y1="190" x2="250" y2="190" stroke="#ccc" stroke-width="1" stroke-dasharray="5,5"/>
+  <line x1="670" y1="270" x2="550" y2="270" stroke="#ccc" stroke-width="1" stroke-dasharray="5,5"/>
+  <line x1="130" y1="350" x2="250" y2="350" stroke="#ccc" stroke-width="1" stroke-dasharray="5,5"/>
+</svg>
+
+<p>这张图把整个流程串起来了：从请求方式的选择，到数据获取的策略，再到安全管理和最终展示。你照着这个逻辑走，基本不会出大问题。</p>
+
+<h3>18.7 总结与最佳实践</h3>
+
+<p>好了，这一章的内容就这些。我最后给你几个「过来人」的建议：</p>
+
+<ul>
+  <li><strong>能用缓存就别裸请求。</strong>API调用是有成本的，不管是时间还是钱。</li>
+  <li><strong>异步不是银弹。</strong>只有同时请求多个API时才用异步，单个请求用同步就够了。</li>
+  <li><strong>密钥管理是底线。</strong>别偷懒，用<code>st.secrets</code>，别硬编码。</li>
+  <li><strong>实时更新要节制。</strong>不是所有数据都需要每秒刷新，用户的眼睛也受不了。</li>
+</ul>
+
+<p>我记得刚学Streamlit那会儿，总觉得「能跑就行」。后来被API限流、密钥泄露、页面卡顿这些问题轮番教育过之后，才明白——</p>
+<p>写代码容易，写好代码难。但只要你把这些基础打牢了，后面就顺了。</p>
+
+<hr>
+
+<p style="text-align:center; color:#888; font-size:14px;">公众号：蓝海资料掘金营，微信 deep3321</p>
+        <div class="footer-nav">
+            <a href="17.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="19.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

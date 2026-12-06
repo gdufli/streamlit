@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第23章 时间序列分析</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="active">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>第二十三课：时间序列分析——日期范围选择、时间序列图表、滚动统计、预测可视化</h2>
+
+<p>时间序列分析，说白了就是跟「时间」这个维度打交道。我刚开始做数据项目时，总觉得时间就是个普通字段，后来被坑了几次才明白——时间序列的处理，跟普通数据完全不是一回事。</p>
+
+<p>这节课，我会带你走一遍时间序列分析的完整流程：从日期范围选择，到绘制时间序列图表，再到滚动统计和预测可视化。嗯，这些都是我在实际项目中反复用到的套路。</p>
+
+<h3>23.1 日期范围选择：让用户自己挑时间</h3>
+
+<p>做时间序列分析，第一步往往是让用户选一个时间范围。Streamlit 提供了 <code>st.date_input</code> 和 <code>st.slider</code> 两种方式。我个人习惯用 <code>st.slider</code>，因为它更直观。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import numpy as np
+import plotly.express as px
+from datetime import datetime, timedelta
+
+# 生成示例数据
+dates = pd.date_range(start='2023-01-01', end='2024-12-31', freq='D')
+values = np.random.randn(len(dates)).cumsum() + 100
+df = pd.DataFrame({'日期': dates, '数值': values})
+
+st.title('📈 时间序列分析工具')
+
+# 日期范围选择
+st.subheader('选择日期范围')
+col1, col2 = st.columns(2)
+with col1:
+    start_date = st.date_input('开始日期', df['日期'].min())
+with col2:
+    end_date = st.date_input('结束日期', df['日期'].max())
+
+# 过滤数据
+mask = (df['日期'] &gt;= pd.Timestamp(start_date)) &amp; (df['日期'] &lt;= pd.Timestamp(end_date))
+filtered_df = df[mask]
+</code></pre>
+
+<div class="tip">
+  <strong>💡 我的小技巧：</strong> 用 <code>st.date_input</code> 时，记得把用户选的日期转成 <code>pd.Timestamp</code>，不然直接跟 DataFrame 里的日期比较会报错。我曾经因为这个 bug 排查了半小时...
+</div>
+
+<h3>23.2 时间序列图表：一眼看出趋势</h3>
+
+<p>数据选好了，接下来就是画图。Plotly 的折线图是时间序列可视化的首选。为什么？因为它支持缩放、悬停查看数据点，交互性很强。</p>
+
+<pre><code># 绘制时间序列折线图
+fig = px.line(
+    filtered_df, 
+    x='日期', 
+    y='数值',
+    title=f'时间序列数据 ({start_date} 至 {end_date})',
+    markers=True
+)
+fig.update_layout(
+    xaxis_title='日期',
+    yaxis_title='数值',
+    hovermode='x unified'
+)
+st.plotly_chart(fig, use_container_width=True)
+</code></pre>
+
+<p>你想想看，如果数据跨度很大，比如几年，折线图会显得很密。这时候可以加个 <code>markers=False</code>，只显示线条，清爽很多。</p>
+
+<div class="highlight">
+  <strong>核心要点：</strong> 时间序列图表的关键是 x 轴必须是时间类型。如果 x 轴是字符串，Plotly 会按字母顺序排列，那画面就乱了。我见过有人把日期存成字符串，画出来的图完全不对...
+</div>
+
+<h3>23.3 滚动统计：平滑噪声，看清趋势</h3>
+
+<p>原始数据往往有很多噪声，比如每天的股票价格波动很大。滚动统计（也叫移动平均）可以帮你平滑这些波动，看清真正的趋势。</p>
+
+<pre><code># 滚动统计
+st.subheader('滚动统计')
+window = st.slider('滚动窗口大小（天）', min_value=3, max_value=60, value=7)
+
+filtered_df['滚动均值'] = filtered_df['数值'].rolling(window=window).mean()
+filtered_df['滚动标准差'] = filtered_df['数值'].rolling(window=window).std()
+
+# 绘制原始数据 + 滚动均值
+fig2 = px.line(
+    filtered_df,
+    x='日期',
+    y=['数值', '滚动均值'],
+    title=f'原始数据与{window}天滚动均值',
+    labels={'value': '数值', 'variable': '类型'}
+)
+st.plotly_chart(fig2, use_container_width=True)
+</code></pre>
+
+<div class="warning">
+  <strong>⚠️ 注意：</strong> 滚动统计的前 <code>window-1</code> 个值是 NaN。比如窗口是 7 天，前 6 天就没有滚动均值。如果你直接画图，会发现曲线开头缺了一段。解决办法是设置 <code>min_periods=1</code>，但这样前几天的值会偏小。嗯，看你的需求来取舍。
+</div>
+
+<h3>23.4 预测可视化：简单线性预测</h3>
+
+<p>预测是时间序列分析的终极目标之一。这里我用一个简单的线性回归来做预测演示。为什么不用 ARIMA 或 Prophet？因为这节课我们聚焦在 Streamlit 的交互性上，复杂的模型可以后面再讲。</p>
+
+<pre><code>from sklearn.linear_model import LinearRegression
+
+# 准备预测数据
+st.subheader('预测可视化')
+forecast_days = st.slider('预测未来天数', min_value=7, max_value=90, value=30)
+
+# 用最近的数据训练模型
+train_data = filtered_df.dropna(subset=['数值'])
+X_train = np.arange(len(train_data)).reshape(-1, 1)
+y_train = train_data['数值'].values
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 生成未来日期
+last_date = filtered_df['日期'].max()
+future_dates = pd.date_range(
+    start=last_date + timedelta(days=1), 
+    periods=forecast_days, 
+    freq='D'
+)
+X_future = np.arange(len(train_data), len(train_data) + forecast_days).reshape(-1, 1)
+y_future = model.predict(X_future)
+
+# 合并历史与预测
+forecast_df = pd.DataFrame({
+    '日期': future_dates,
+    '预测值': y_future,
+    '类型': '预测'
+})
+history_df = train_data[['日期', '数值']].copy()
+history_df['类型'] = '历史'
+
+combined_df = pd.concat([history_df, forecast_df])
+
+# 绘制
+fig3 = px.line(
+    combined_df,
+    x='日期',
+    y='数值' if '数值' in combined_df.columns else '预测值',
+    color='类型',
+    title=f'历史数据与未来{forecast_days}天预测',
+    labels={'value': '数值'}
+)
+st.plotly_chart(fig3, use_container_width=True)
+</code></pre>
+
+<div class="tip">
+  <strong>💡 我的经验：</strong> 线性预测只适合趋势明显的序列。如果数据有季节性（比如电商的周末效应），线性模型会完全忽略。我曾经用线性模型预测某电商平台的日活，结果周末预测值严重偏低...后来改用 Prophet 才搞定。
+</div>
+
+<h3>23.5 知识体系总览</h3>
+
+<p>下面这张图，是我梳理的本章核心逻辑。你可以把它当作一个「思维导图」来理解。</p>
+
+<svg width="800" height="400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4A90D9"/>
+    </marker>
+  </defs>
+  
+  <!-- 背景 -->
+  <rect x="0" y="0" width="800" height="400" fill="#F0F8FF" rx="10"/>
+  
+  <!-- 中心节点 -->
+  <rect x="300" y="20" width="200" height="50" rx="25" fill="#4A90D9" stroke="#2C5F8A" stroke-width="2"/>
+  <text x="400" y="52" text-anchor="middle" fill="white" font-size="18" font-weight="bold">时间序列分析</text>
+  
+  <!-- 分支1：日期范围选择 -->
+  <line x1="350" y1="70" x2="150" y2="130" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="50" y="120" width="200" height="50" rx="10" fill="#E6F2FF" stroke="#4A90D9" stroke-width="1.5"/>
+  <text x="150" y="150" text-anchor="middle" fill="#2C5F8A" font-size="16" font-weight="bold">日期范围选择</text>
+  
+  <!-- 分支2：时间序列图表 -->
+  <line x1="400" y1="70" x2="400" y2="130" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="300" y="120" width="200" height="50" rx="10" fill="#E6F2FF" stroke="#4A90D9" stroke-width="1.5"/>
+  <text x="400" y="150" text-anchor="middle" fill="#2C5F8A" font-size="16" font-weight="bold">时间序列图表</text>
+  
+  <!-- 分支3：滚动统计 -->
+  <line x1="450" y1="70" x2="650" y2="130" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="550" y="120" width="200" height="50" rx="10" fill="#E6F2FF" stroke="#4A90D9" stroke-width="1.5"/>
+  <text x="650" y="150" text-anchor="middle" fill="#2C5F8A" font-size="16" font-weight="bold">滚动统计</text>
+  
+  <!-- 分支4：预测可视化 -->
+  <line x1="400" y1="170" x2="400" y2="230" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <rect x="300" y="220" width="200" height="50" rx="10" fill="#E6F2FF" stroke="#4A90D9" stroke-width="1.5"/>
+  <text x="400" y="250" text-anchor="middle" fill="#2C5F8A" font-size="16" font-weight="bold">预测可视化</text>
+  
+  <!-- 子节点：st.date_input -->
+  <line x1="100" y1="170" x2="100" y2="220" stroke="#7AB8E8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="20" y="220" width="160" height="40" rx="8" fill="#F5F9FF" stroke="#7AB8E8" stroke-width="1"/>
+  <text x="100" y="245" text-anchor="middle" fill="#4A90D9" font-size="14">st.date_input</text>
+  
+  <!-- 子节点：st.slider -->
+  <line x1="200" y1="170" x2="200" y2="220" stroke="#7AB8E8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="120" y="220" width="160" height="40" rx="8" fill="#F5F9FF" stroke="#7AB8E8" stroke-width="1"/>
+  <text x="200" y="245" text-anchor="middle" fill="#4A90D9" font-size="14">st.slider</text>
+  
+  <!-- 子节点：Plotly折线图 -->
+  <line x1="400" y1="270" x2="400" y2="320" stroke="#7AB8E8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="300" y="320" width="200" height="40" rx="8" fill="#F5F9FF" stroke="#7AB8E8" stroke-width="1"/>
+  <text x="400" y="345" text-anchor="middle" fill="#4A90D9" font-size="14">px.line + st.plotly_chart</text>
+  
+  <!-- 子节点：滚动均值 -->
+  <line x1="650" y1="170" x2="650" y2="220" stroke="#7AB8E8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <rect x="570" y="220" width="160" height="40" rx="8" fill="#F5F9FF" stroke="#7AB8E8" stroke-width="1"/>
+  <text x="650" y="245" text-anchor="middle" fill="#4A90D9" font-size="14">rolling().mean()</text>
+  
+  <!-- 子节点：线性回归 -->
+  <line x1="400" y1="360" x2="400" y2="380" stroke="#7AB8E8" stroke-width="1.5"/>
+  <rect x="300" y="370" width="200" height="25" rx="5" fill="#FFF3E0" stroke="#FFB74D" stroke-width="1"/>
+  <text x="400" y="387" text-anchor="middle" fill="#E65100" font-size="12">LinearRegression</text>
+</svg>
+
+<h3>23.6 完整代码整合</h3>
+
+<p>把上面的代码片段拼起来，就是一个完整的时间序列分析工具。我建议你把它保存为一个 <code>app.py</code> 文件，然后运行 <code>streamlit run app.py</code> 看看效果。</p>
+
+<pre><code># 完整代码整合（略去重复部分，核心逻辑如上）
+# 运行方式：streamlit run app.py
+</code></pre>
+
+<div class="highlight">
+  <strong>📌 本章总结：</strong>
+  <ul>
+    <li>日期范围选择用 <code>st.date_input</code> 或 <code>st.slider</code>，记得转成 <code>pd.Timestamp</code></li>
+    <li>时间序列图表用 Plotly 折线图，x 轴必须是时间类型</li>
+    <li>滚动统计用 <code>rolling()</code> 方法，注意前 N-1 个值是 NaN</li>
+    <li>预测可视化可以用简单的线性回归，但复杂场景建议用 Prophet 或 ARIMA</li>
+  </ul>
+</div>
+
+<p>好了，这节课的内容就到这里。时间序列分析是个大话题，但掌握了日期选择、图表绘制、滚动统计和预测可视化这四步，你已经能应对大部分实际需求了。嗯，剩下的就是多练、多踩坑、多总结。</p>
+
+<hr>
+<footer>公众号：蓝海资料掘金营，微信 deep3321</footer>
+        <div class="footer-nav">
+            <a href="22.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="24.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

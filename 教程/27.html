@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第27章 测试与调试</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="active">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>第27章：测试与调试：单元测试、集成测试、st.set_page_config调试、日志记录</h2>
+
+<p>说实话，很多Streamlit新手都会犯一个错误——写完代码直接点运行，出错了再回头改。我当年也是这么干的，直到有一次在生产环境上出了个大bug，用户数据全乱了。从那以后，我养成了「先测试，后上线」的习惯。</p>
+
+<p>这一章，咱们就聊聊怎么给Streamlit应用做测试和调试。别觉得麻烦，这些习惯能帮你省下大把时间。</p>
+
+<h3>27.1 单元测试：给代码上保险</h3>
+
+<p>单元测试，说白了就是测试你的每个函数、每个组件能不能正常工作。我个人习惯在写业务逻辑之前，先把测试用例写好——这叫测试驱动开发（TDD）。</p>
+
+<p>Streamlit应用的核心逻辑通常不在UI层，而在数据处理函数里。所以，单元测试主要针对这些函数。</p>
+
+<div class="highlight">
+  <p><strong>核心原则：</strong>测试你的业务逻辑，而不是测试Streamlit的渲染。</p>
+</div>
+
+<h4>27.1.1 测试纯函数</h4>
+
+<p>举个例子，假设你有一个数据过滤函数：</p>
+
+<pre><code># data_utils.py
+def filter_by_age(df, min_age, max_age):
+    """按年龄范围过滤数据"""
+    if min_age &gt; max_age:
+        raise ValueError("min_age不能大于max_age")
+    return df[(df['age'] &gt;= min_age) &amp; (df['age'] &lt;= max_age)]</code></pre>
+
+<p>对应的单元测试可以这样写：</p>
+
+<pre><code># test_data_utils.py
+import pandas as pd
+import pytest
+from data_utils import filter_by_age
+
+def test_filter_by_age_normal():
+    df = pd.DataFrame({'age': [20, 30, 40, 50]})
+    result = filter_by_age(df, 25, 45)
+    assert len(result) == 2
+    assert result['age'].tolist() == [30, 40]
+
+def test_filter_by_age_invalid_range():
+    df = pd.DataFrame({'age': [20, 30]})
+    with pytest.raises(ValueError):
+        filter_by_age(df, 50, 30)</code></pre>
+
+<div class="tip">
+  <p><strong>我的小技巧：</strong>测试用例的名字要起得清晰一点。比如 test_filter_by_age_normal 一看就知道是测正常情况。我曾经见过有人写 test_1、test_2，过了一个月自己都看不懂了。</p>
+</div>
+
+<h4>27.1.2 测试Streamlit组件</h4>
+
+<p>Streamlit官方提供了 <code>streamlit.testing</code> 模块，可以模拟用户操作。不过说实话，这个模块目前还不太成熟。我建议你重点测试业务逻辑，UI层用集成测试来覆盖。</p>
+
+<pre><code># 使用streamlit.testing（Streamlit 1.28+）
+from streamlit.testing import AppTest
+
+def test_slider_interaction():
+    at = AppTest.from_file("app.py")
+    at.run()
+    # 模拟滑动条操作
+    at.slider[0].set_value(50)
+    at.run()
+    assert at.markdown[0].value == "当前值: 50"</code></pre>
+
+<div class="warning">
+  <p><strong>注意：</strong>streamlit.testing 目前还是实验性功能，API可能会变。我建议你关注官方文档的更新。</p>
+</div>
+
+<h3>27.2 集成测试：把零件组装起来</h3>
+
+<p>单元测试测的是零件，集成测试测的是零件组装后的效果。在Streamlit里，集成测试主要验证：</p>
+
+<ul>
+  <li>用户输入能否正确传递到后端</li>
+  <li>后端处理结果能否正确显示</li>
+  <li>多个组件之间能否协同工作</li>
+</ul>
+
+<p>我常用的方法是写一个测试脚本，模拟用户操作流程：</p>
+
+<pre><code># test_integration.py
+import subprocess
+import time
+import requests
+
+def test_app_launch():
+    """测试应用能否正常启动"""
+    # 启动Streamlit应用
+    process = subprocess.Popen(
+        ["streamlit", "run", "app.py"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE
+    )
+    time.sleep(5)  # 等待启动
+    
+    # 检查是否成功启动
+    response = requests.get("http://localhost:8501")
+    assert response.status_code == 200
+    
+    process.terminate()</code></pre>
+
+<div class="highlight">
+  <p><strong>避坑指南：</strong>我曾经在集成测试里忘了加 time.sleep，结果请求发出去的时候应用还没启动完。建议用循环+超时机制代替固定等待。</p>
+</div>
+
+<h3>27.3 st.set_page_config调试：别被配置坑了</h3>
+
+<p><code>st.set_page_config</code> 是Streamlit里一个很特殊的函数——它必须在脚本的最前面调用，而且只能调用一次。如果你在调试时遇到「st.set_page_config can only be called once」的错误，别慌，我来告诉你原因和解决办法。</p>
+
+<h4>27.3.1 常见错误场景</h4>
+
+<table>
+  <tr>
+    <th>错误场景</th>
+    <th>原因</th>
+    <th>解决办法</th>
+  </tr>
+  <tr>
+    <td>在回调函数里调用</td>
+    <td>回调函数可能被多次执行</td>
+    <td>移到脚本顶层</td>
+  </tr>
+  <tr>
+    <td>在多个页面里都调用</td>
+    <td>多页面应用每个页面都会执行</td>
+    <td>只在主页面调用一次</td>
+  </tr>
+  <tr>
+    <td>在条件语句里调用</td>
+    <td>条件可能被多次满足</td>
+    <td>移到条件语句外面</td>
+  </tr>
+</table>
+
+<h4>27.3.2 调试技巧</h4>
+
+<p>如果你不确定 st.set_page_config 有没有被正确调用，可以用日志来追踪：</p>
+
+<pre><code>import streamlit as st
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
+logger = logging.getLogger(__name__)
+
+logger.debug("准备调用 st.set_page_config")
+st.set_page_config(
+    page_title="我的应用",
+    page_icon="🚀",
+    layout="wide"
+)
+logger.debug("st.set_page_config 调用完成")</code></pre>
+
+<div class="tip">
+  <p><strong>我的经验：</strong>如果你在Jupyter Notebook里调试Streamlit，记得先重启内核。因为st.set_page_config的状态会保留在内存里，不重启的话会一直报错。</p>
+</div>
+
+<h3>27.4 日志记录：给应用装个黑匣子</h3>
+
+<p>日志就像是飞机的黑匣子，能帮你定位问题。我个人习惯在关键节点都加上日志，这样出了问题能快速定位。</p>
+
+<h4>27.4.1 配置日志系统</h4>
+
+<pre><code>import logging
+import streamlit as st
+
+# 配置日志
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler('app.log'),  # 写入文件
+        logging.StreamHandler()          # 输出到控制台
+    ]
+)
+
+logger = logging.getLogger(__name__)
+
+def load_data():
+    logger.info("开始加载数据")
+    try:
+        data = pd.read_csv("data.csv")
+        logger.info(f"成功加载 {len(data)} 条记录")
+        return data
+    except Exception as e:
+        logger.error(f"数据加载失败: {str(e)}")
+        st.error("数据加载失败，请检查文件")
+        return None</code></pre>
+
+<h4>27.4.2 日志级别选择</h4>
+
+<table>
+  <tr>
+    <th>级别</th>
+    <th>使用场景</th>
+    <th>示例</th>
+  </tr>
+  <tr>
+    <td>DEBUG</td>
+    <td>调试信息，开发时用</td>
+    <td>变量值、函数调用顺序</td>
+  </tr>
+  <tr>
+    <td>INFO</td>
+    <td>正常操作信息</td>
+    <td>数据加载成功、用户操作记录</td>
+  </tr>
+  <tr>
+    <td>WARNING</td>
+    <td>潜在问题，但不影响运行</td>
+    <td>数据格式不规范、API响应慢</td>
+  </tr>
+  <tr>
+    <td>ERROR</td>
+    <td>错误，但应用还能继续</td>
+    <td>文件读取失败、数据库连接超时</td>
+  </tr>
+  <tr>
+    <td>CRITICAL</td>
+    <td>严重错误，应用可能崩溃</td>
+    <td>内存不足、关键服务不可用</td>
+  </tr>
+</table>
+
+<div class="warning">
+  <p><strong>注意：</strong>生产环境不要开DEBUG级别，否则日志文件会爆炸。我见过有人把DEBUG日志开了一周，结果日志文件占了10GB硬盘。</p>
+</div>
+
+<h4>27.4.3 在Streamlit里显示日志</h4>
+
+<p>有时候你想在界面上实时看日志，可以用 st.text 或 st.code 来显示：</p>
+
+<pre><code>import io
+import logging
+
+class StreamlitLogHandler(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.log_buffer = io.StringIO()
+    
+    def emit(self, record):
+        msg = self.format(record)
+        self.log_buffer.write(msg + "\n")
+
+# 在界面上显示日志
+log_handler = StreamlitLogHandler()
+logger.addHandler(log_handler)
+
+if st.checkbox("显示日志"):
+    st.code(log_handler.log_buffer.getvalue())</code></pre>
+
+<h3>27.5 知识体系总览</h3>
+
+<p>下面这张图帮你理清测试与调试的整体结构：</p>
+
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="800" height="500" fill="#f0f8ff" rx="10"/>
+  
+  <!-- 主标题 -->
+  <text x="400" y="40" text-anchor="middle" font-size="22" font-weight="bold" fill="#2c3e50">测试与调试知识体系</text>
+  
+  <!-- 四个核心模块 -->
+  <!-- 单元测试 -->
+  <rect x="50" y="70" width="160" height="50" rx="8" fill="#3498db" opacity="0.9"/>
+  <text x="130" y="100" text-anchor="middle" font-size="16" fill="white" font-weight="bold">单元测试</text>
+  
+  <!-- 集成测试 -->
+  <rect x="240" y="70" width="160" height="50" rx="8" fill="#2ecc71" opacity="0.9"/>
+  <text x="320" y="100" text-anchor="middle" font-size="16" fill="white" font-weight="bold">集成测试</text>
+  
+  <!-- 配置调试 -->
+  <rect x="430" y="70" width="160" height="50" rx="8" fill="#e74c3c" opacity="0.9"/>
+  <text x="510" y="100" text-anchor="middle" font-size="16" fill="white" font-weight="bold">配置调试</text>
+  
+  <!-- 日志记录 -->
+  <rect x="620" y="70" width="160" height="50" rx="8" fill="#9b59b6" opacity="0.9"/>
+  <text x="700" y="100" text-anchor="middle" font-size="16" fill="white" font-weight="bold">日志记录</text>
+  
+  <!-- 连接线 -->
+  <line x1="210" y1="95" x2="240" y2="95" stroke="#bdc3c7" stroke-width="2"/>
+  <line x1="400" y1="95" x2="430" y2="95" stroke="#bdc3c7" stroke-width="2"/>
+  <line x1="590" y1="95" x2="620" y2="95" stroke="#bdc3c7" stroke-width="2"/>
+  
+  <!-- 子模块 -->
+  <!-- 单元测试子项 -->
+  <rect x="30" y="150" width="200" height="40" rx="5" fill="#3498db" opacity="0.3"/>
+  <text x="130" y="175" text-anchor="middle" font-size="13" fill="#2c3e50">测试纯函数</text>
+  
+  <rect x="30" y="200" width="200" height="40" rx="5" fill="#3498db" opacity="0.3"/>
+  <text x="130" y="225" text-anchor="middle" font-size="13" fill="#2c3e50">测试Streamlit组件</text>
+  
+  <rect x="30" y="250" width="200" height="40" rx="5" fill="#3498db" opacity="0.3"/>
+  <text x="130" y="275" text-anchor="middle" font-size="13" fill="#2c3e50">pytest + unittest</text>
+  
+  <!-- 集成测试子项 -->
+  <rect x="220" y="150" width="200" height="40" rx="5" fill="#2ecc71" opacity="0.3"/>
+  <text x="320" y="175" text-anchor="middle" font-size="13" fill="#2c3e50">模拟用户操作</text>
+  
+  <rect x="220" y="200" width="200" height="40" rx="5" fill="#2ecc71" opacity="0.3"/>
+  <text x="320" y="225" text-anchor="middle" font-size="13" fill="#2c3e50">端到端测试</text>
+  
+  <rect x="220" y="250" width="200" height="40" rx="5" fill="#2ecc71" opacity="0.3"/>
+  <text x="320" y="275" text-anchor="middle" font-size="13" fill="#2c3e50">subprocess启动应用</text>
+  
+  <!-- 配置调试子项 -->
+  <rect x="410" y="150" width="200" height="40" rx="5" fill="#e74c3c" opacity="0.3"/>
+  <text x="510" y="175" text-anchor="middle" font-size="13" fill="#2c3e50">调用顺序检查</text>
+  
+  <rect x="410" y="200" width="200" height="40" rx="5" fill="#e74c3c" opacity="0.3"/>
+  <text x="510" y="225" text-anchor="middle" font-size="13" fill="#2c3e50">单次调用限制</text>
+  
+  <rect x="410" y="250" width="200" height="40" rx="5" fill="#e74c3c" opacity="0.3"/>
+  <text x="510" y="275" text-anchor="middle" font-size="13" fill="#2c3e50">日志追踪调用</text>
+  
+  <!-- 日志记录子项 -->
+  <rect x="600" y="150" width="200" height="40" rx="5" fill="#9b59b6" opacity="0.3"/>
+  <text x="700" y="175" text-anchor="middle" font-size="13" fill="#2c3e50">日志级别配置</text>
+  
+  <rect x="600" y="200" width="200" height="40" rx="5" fill="#9b59b6" opacity="0.3"/>
+  <text x="700" y="225" text-anchor="middle" font-size="13" fill="#2c3e50">文件+控制台输出</text>
+  
+  <rect x="600" y="250" width="200" height="40" rx="5" fill="#9b59b6" opacity="0.3"/>
+  <text x="700" y="275" text-anchor="middle" font-size="13" fill="#2c3e50">界面实时显示</text>
+  
+  <!-- 底部总结 -->
+  <rect x="150" y="330" width="500" height="60" rx="10" fill="#f39c12" opacity="0.8"/>
+  <text x="400" y="358" text-anchor="middle" font-size="15" fill="white" font-weight="bold">核心目标：提高代码质量，减少线上故障</text>
+  <text x="400" y="378" text-anchor="middle" font-size="12" fill="white">测试覆盖业务逻辑 + 日志追踪运行时状态 = 快速定位问题</text>
+  
+  <!-- 箭头连接 -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7f8c8d"/>
+    </marker>
+  </defs>
+  
+  <line x1="130" y1="120" x2="130" y2="150" stroke="#7f8c8d" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="320" y1="120" x2="320" y2="150" stroke="#7f8c8d" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="510" y1="120" x2="510" y2="150" stroke="#7f8c8d" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="700" y1="120" x2="700" y2="150" stroke="#7f8c8d" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
+
+<p>嗯，到这里测试与调试的内容就讲完了。记住一句话：测试不是浪费时间，而是在帮你省钱。我见过太多项目因为缺少测试，上线后花了几倍的时间来修bug。养成好习惯，从今天开始。</p>
+
+<hr>
+<p style="text-align: center; color: #7f8c8d; font-size: 12px;">公众号：蓝海资料掘金营，微信 deep3321</p>
+        <div class="footer-nav">
+            <a href="26.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="28.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

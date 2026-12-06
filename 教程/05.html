@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第5章 交互控件（下）</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="active">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>交互控件（下）：st.slider、st.text_input、st.text_area、st.number_input、st.date_input、st.file_uploader</h2>
+
+<p>上一章我们聊了按钮、选择框这些基础控件。今天继续往下走，把剩下的几个常用控件讲透。说实话，这些控件才是日常开发中真正高频使用的——特别是文件上传和时间选择，几乎每个数据应用都跑不掉。</p>
+
+<p>先看一张整体结构图，帮你快速建立认知框架：</p>
+
+<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:800px;height:auto;margin:20px auto;display:block;background:#f0f8ff;border-radius:12px;padding:10px;">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
+    </marker>
+  </defs>
+  <!-- 中心标题 -->
+  <rect x="300" y="20" width="200" height="45" rx="22" fill="#3498db" opacity="0.9"/>
+  <text x="400" y="48" text-anchor="middle" fill="white" font-size="16" font-weight="bold">Streamlit 交互控件（下）</text>
+  <!-- 分支线 -->
+  <line x1="400" y1="65" x2="400" y2="90" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="400" y1="90" x2="130" y2="90" stroke="#2c3e50" stroke-width="2"/>
+  <line x1="400" y1="90" x2="670" y2="90" stroke="#2c3e50" stroke-width="2"/>
+  <line x1="130" y1="90" x2="130" y2="120" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="400" y1="90" x2="400" y2="120" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="670" y1="90" x2="670" y2="120" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- 左侧三个 -->
+  <rect x="40" y="125" width="180" height="40" rx="8" fill="#e74c3c" opacity="0.85"/>
+  <text x="130" y="150" text-anchor="middle" fill="white" font-size="14">数值输入类</text>
+  <rect x="40" y="175" width="180" height="35" rx="6" fill="#f1948a" opacity="0.7"/>
+  <text x="130" y="197" text-anchor="middle" fill="#2c3e50" font-size="12">st.slider</text>
+  <rect x="40" y="215" width="180" height="35" rx="6" fill="#f1948a" opacity="0.7"/>
+  <text x="130" y="237" text-anchor="middle" fill="#2c3e50" font-size="12">st.number_input</text>
+  <!-- 中间三个 -->
+  <rect x="310" y="125" width="180" height="40" rx="8" fill="#27ae60" opacity="0.85"/>
+  <text x="400" y="150" text-anchor="middle" fill="white" font-size="14">文本输入类</text>
+  <rect x="310" y="175" width="180" height="35" rx="6" fill="#82e0aa" opacity="0.7"/>
+  <text x="400" y="197" text-anchor="middle" fill="#2c3e50" font-size="12">st.text_input</text>
+  <rect x="310" y="215" width="180" height="35" rx="6" fill="#82e0aa" opacity="0.7"/>
+  <text x="400" y="237" text-anchor="middle" fill="#2c3e50" font-size="12">st.text_area</text>
+  <!-- 右侧两个 -->
+  <rect x="580" y="125" width="180" height="40" rx="8" fill="#8e44ad" opacity="0.85"/>
+  <text x="670" y="150" text-anchor="middle" fill="white" font-size="14">特殊输入类</text>
+  <rect x="580" y="175" width="180" height="35" rx="6" fill="#c39bd3" opacity="0.7"/>
+  <text x="670" y="197" text-anchor="middle" fill="#2c3e50" font-size="12">st.date_input</text>
+  <rect x="580" y="215" width="180" height="35" rx="6" fill="#c39bd3" opacity="0.7"/>
+  <text x="670" y="237" text-anchor="middle" fill="#2c3e50" font-size="12">st.file_uploader</text>
+  <!-- 底部总结 -->
+  <rect x="250" y="280" width="300" height="40" rx="10" fill="#f39c12" opacity="0.8"/>
+  <text x="400" y="306" text-anchor="middle" fill="white" font-size="14" font-weight="bold">用户输入 → 实时响应 → 数据驱动</text>
+  <line x1="400" y1="255" x2="400" y2="280" stroke="#2c3e50" stroke-width="1.5" stroke-dasharray="4,3"/>
+</svg>
+
+<h3>1. st.slider：滑条选择器</h3>
+
+<p>滑块控件，说白了就是让用户拖拽选值。我特别喜欢用它做参数调节——比如调整模型阈值、筛选数据范围，拖一下就能看到效果，交互感很强。</p>
+
+<pre><code>import streamlit as st
+
+# 基础用法：单个数值
+age = st.slider('选择年龄', min_value=0, max_value=100, value=25)
+st.write(f'你选择的年龄是：{age}')
+
+# 范围选择：返回元组 (start, end)
+price_range = st.slider(
+    '选择价格范围',
+    min_value=0.0, max_value=1000.0,
+    value=(200.0, 600.0), step=10.0
+)
+st.write(f'价格区间：{price_range[0]} ~ {price_range[1]}')</code></pre>
+
+<div class="tip">
+  <strong>💡 我的小技巧：</strong> 如果数据量很大，记得加 <code>step</code> 参数。我曾经在做一个房价预测应用时，没设步长，用户拖一下数值跳了50万，体验很差。设成 <code>step=1</code> 或 <code>step=0.1</code> 会精细很多。
+</div>
+
+<h3>2. st.number_input：数字输入框</h3>
+
+<p>跟滑块功能类似，但更适合精确输入。比如用户要输入身份证号、邮编、或者某个精确的阈值——用滑块反而不方便。</p>
+
+<pre><code># 整数输入
+count = st.number_input('输入数量', min_value=1, max_value=100, value=10)
+
+# 浮点数输入
+rate = st.number_input('输入利率（%）', min_value=0.0, max_value=100.0, 
+                       value=5.5, step=0.1, format='%.2f')
+st.write(f'利率：{rate}%')</code></pre>
+
+<div class="warning">
+  <strong>⚠️ 注意：</strong> <code>format</code> 参数只控制显示格式，不改变实际存储值。我曾经踩过坑——显示两位小数，但用户输入了三位小数，后端计算时精度对不上。建议在业务逻辑里统一做四舍五入。
+</div>
+
+<h3>3. st.text_input 与 st.text_area：文本输入</h3>
+
+<p>这两个放一起讲，因为本质都是文本输入，区别在于：<code>text_input</code> 是单行，适合用户名、邮箱、搜索关键词；<code>text_area</code> 是多行，适合备注、评论、代码粘贴。</p>
+
+<pre><code># 单行文本
+name = st.text_input('请输入你的名字', placeholder='例如：张三')
+st.write(f'你好，{name}！')
+
+# 多行文本
+feedback = st.text_area('请输入反馈意见', height=150, 
+                        placeholder='请详细描述...')
+if feedback:
+    st.write(f'你写了 {len(feedback)} 个字符')</code></pre>
+
+<div class="highlight">
+  <strong>🔑 关键点：</strong> <code>placeholder</code> 参数只是占位提示，不会作为默认值。如果希望有默认内容，用 <code>value</code> 参数。我见过不少新手把 placeholder 当默认值用，结果用户没输入时拿到的是空字符串。
+</div>
+
+<h3>4. st.date_input：日期选择器</h3>
+
+<p>处理时间数据时必备。比如筛选某段时间的销售数据、选择生日、设定任务截止日期。Streamlit 的日期控件默认返回 <code>datetime.date</code> 对象，可以直接跟 pandas 的时间列做比较。</p>
+
+<pre><code>import datetime
+
+# 单个日期
+birthday = st.date_input('选择你的生日', 
+                         value=datetime.date(2000, 1, 1),
+                         min_value=datetime.date(1950, 1, 1),
+                         max_value=datetime.date.today())
+st.write(f'你的生日是：{birthday}')
+
+# 日期范围
+start_date, end_date = st.date_input(
+    '选择日期范围',
+    value=(datetime.date.today() - datetime.timedelta(days=7), 
+           datetime.date.today()),
+    min_value=datetime.date(2020, 1, 1)
+)
+st.write(f'从 {start_date} 到 {end_date}')</code></pre>
+
+<div class="tip">
+  <strong>💡 避坑指南：</strong> 我曾经在做一个疫情数据看板时，用户选了未来日期，导致数据查询报错。所以强烈建议设置 <code>max_value=datetime.date.today()</code>，防止用户选到未来时间。
+</div>
+
+<h3>5. st.file_uploader：文件上传</h3>
+
+<p>这个控件太实用了。数据科学项目里，用户上传 CSV、Excel、图片是家常便饭。Streamlit 的 <code>file_uploader</code> 支持多种文件类型，返回的是一个 <code>UploadedFile</code> 对象，可以像文件一样读取。</p>
+
+<pre><code>import pandas as pd
+
+uploaded_file = st.file_uploader('上传CSV文件', type=['csv', 'xlsx'])
+
+if uploaded_file is not None:
+    # 判断文件类型
+    if uploaded_file.name.endswith('.csv'):
+        df = pd.read_csv(uploaded_file)
+    else:
+        df = pd.read_excel(uploaded_file)
+    
+    st.write('文件预览：')
+    st.dataframe(df.head())
+    st.write(f'共 {len(df)} 行，{len(df.columns)} 列')
+else:
+    st.info('请上传一个CSV或Excel文件')</code></pre>
+
+<div class="warning">
+  <strong>⚠️ 重要提醒：</strong> <code>file_uploader</code> 默认只支持单文件上传。如果需要多文件，加 <code>accept_multiple_files=True</code> 参数，此时返回的是文件列表。另外，上传的文件在应用重启后会丢失——Streamlit 不会持久化存储上传内容，记得及时处理。
+</div>
+
+<h3>6. 综合示例：数据筛选面板</h3>
+
+<p>把今天学的控件串起来，做一个简单的数据筛选面板。假设我们有一个销售数据集，用户可以通过各种控件来筛选数据。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import datetime
+
+st.title('📊 销售数据筛选面板')
+
+# 文件上传
+uploaded = st.file_uploader('上传销售数据（CSV）', type='csv')
+
+if uploaded:
+    df = pd.read_csv(uploaded)
+    
+    # 侧边栏放筛选控件
+    with st.sidebar:
+        st.header('筛选条件')
+        
+        # 数值范围
+        price_min, price_max = st.slider(
+            '价格范围', 
+            min_value=float(df['price'].min()),
+            max_value=float(df['price'].max()),
+            value=(float(df['price'].min()), float(df['price'].max()))
+        )
+        
+        # 数量输入
+        min_quantity = st.number_input(
+            '最低销量', 
+            min_value=0, 
+            value=int(df['quantity'].min())
+        )
+        
+        # 日期范围
+        date_min = pd.to_datetime(df['date']).min().date()
+        date_max = pd.to_datetime(df['date']).max().date()
+        start_date, end_date = st.date_input(
+            '日期范围',
+            value=(date_min, date_max),
+            min_value=date_min,
+            max_value=date_max
+        )
+        
+        # 文本搜索
+        search_term = st.text_input('搜索产品名称', placeholder='输入关键词')
+    
+    # 应用筛选
+    mask = (df['price'] >= price_min) & (df['price'] <= price_max)
+    mask &= (df['quantity'] >= min_quantity)
+    mask &= (pd.to_datetime(df['date']).dt.date >= start_date)
+    mask &= (pd.to_datetime(df['date']).dt.date <= end_date)
+    
+    if search_term:
+        mask &= df['product'].str.contains(search_term, case=False, na=False)
+    
+    filtered_df = df[mask]
+    
+    st.write(f'筛选结果：共 {len(filtered_df)} 条记录')
+    st.dataframe(filtered_df)
+else:
+    st.info('请先上传数据文件')</code></pre>
+
+<div class="highlight">
+  <strong>🎯 核心思路：</strong> 把筛选控件放在侧边栏，主区域展示数据。这样用户操作时，主区域实时更新，交互非常流畅。我个人习惯把「重置」按钮也加上，方便用户一键回到初始状态。
+</div>
+
+<p>好了，今天这六个控件就讲完了。说实话，这些控件单独看都不难，难的是怎么组合起来做出好用的交互界面。我的建议是：先模仿上面的综合示例，把每个控件的参数都调一遍，看看效果。遇到问题别慌，Streamlit 的文档写得挺清楚的，而且社区也很活跃。</p>
+
+<p>记住一句话：好的交互设计，是让用户用最少的操作，得到最想要的结果。你想想看，是不是这个道理？</p>
+
+<hr>
+<footer style="text-align:center;color:#7f8c8d;font-size:13px;margin-top:30px;">
+  公众号：蓝海资料掘金营，微信 deep3321
+</footer>
+        <div class="footer-nav">
+            <a href="04.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="06.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

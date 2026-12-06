@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第9章 地图与地理数据</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="active">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>地图与地理数据：让数据在空间上“说话”</h2>
+
+<p>地理数据可视化，说白了就是把数字放到地图上。你想想看，一堆经纬度坐标，光看数字能看出什么？但一旦投射到地图上，哪里是热点、哪里是空白，一目了然。</p>
+
+<p>我个人习惯把地理可视化分成三个层次：<strong>点</strong>（位置）、<strong>线</strong>（路径）、<strong>面</strong>（区域）。Streamlit 里最常用的两个工具——<code>st.map</code> 和 <code>st.pydeck_chart</code>——正好覆盖了前两个层次。今天我们就来聊聊怎么用它们。</p>
+
+<h3>一、st.map：最简单的点图绘制</h3>
+
+<p><code>st.map</code> 是 Streamlit 内置的“懒人神器”。你只需要一个包含经纬度的 DataFrame，一行代码就能出图。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+
+# 模拟一些坐标数据
+data = pd.DataFrame({
+    'lat': [39.9042, 31.2304, 30.5728],
+    'lon': [116.4074, 121.4737, 104.0668]
+})
+
+st.map(data)
+</code></pre>
+
+<p>嗯，就这么简单。它会自动调用 Mapbox 的底图，把点标上去。但注意，<code>st.map</code> 默认只认 <code>lat</code> 和 <code>lon</code> 两列（大小写敏感）。如果你的列名是 <code>latitude</code> 和 <code>longitude</code>，记得先重命名。</p>
+
+<div class="tip">
+  <strong>小技巧：</strong> 如果你想让点的大小或颜色反映某个数值，<code>st.map</code> 本身不支持。这时候就得请出 <code>st.pydeck_chart</code> 了。
+</div>
+
+<h3>二、st.pydeck_chart：更强大的地理可视化</h3>
+
+<p><code>st.pydeck_chart</code> 背后是 PyDeck 库，它封装了 Uber 的 deck.gl 框架。说白了，它比 <code>st.map</code> 灵活得多——你可以控制点的大小、颜色、聚合方式，甚至画热力图、路径图。</p>
+
+<p>我记得第一次用 PyDeck 时，被它的配置方式搞晕了。它用的是“图层”的概念：你需要定义一个 <code>Layer</code> 对象，然后传给 <code>pydeck.Deck</code>。</p>
+
+<h4>2.1 基础散点图</h4>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import pydeck as pdk
+
+data = pd.DataFrame({
+    'lat': [39.9042, 31.2304, 30.5728],
+    'lon': [116.4074, 121.4737, 104.0668],
+    'value': [100, 200, 150]  # 用于控制颜色或大小
+})
+
+layer = pdk.Layer(
+    'ScatterplotLayer',
+    data=data,
+    get_position='[lon, lat]',
+    get_radius=50000,  # 半径，单位米
+    get_fill_color='[255, 0, 0, 160]',  # RGBA
+    pickable=True
+)
+
+view_state = pdk.ViewState(
+    latitude=32.0,
+    longitude=110.0,
+    zoom=4
+)
+
+st.pydeck_chart(pdk.Deck(layers=[layer], initial_view_state=view_state))
+</code></pre>
+
+<p>这里有个坑：<code>get_position</code> 必须传 <code>[经度, 纬度]</code> 的顺序，别搞反了。我曾经在项目里写反了，结果点全跑到非洲去了……排查了半天才发现。</p>
+
+<h4>2.2 热力图与聚合图</h4>
+
+<p>当你的数据点非常多（比如几万个 GPS 坐标），散点图会叠成一团。这时候可以用 <code>HeatmapLayer</code> 或 <code>ScreenGridLayer</code> 来做聚合。</p>
+
+<pre><code>heatmap_layer = pdk.Layer(
+    'HeatmapLayer',
+    data=data,
+    get_position='[lon, lat]',
+    aggregation='MEAN',
+    get_weight='value',
+    radius_pixels=30
+)
+</code></pre>
+
+<p>嗯，热力图特别适合展示“密度”——比如城市里共享单车的停放热点。我做过一个项目，用热力图帮客户找出了地铁站周边最缺停车点的位置，效果很直观。</p>
+
+<h3>三、地理数据加载：从文件到地图</h3>
+
+<p>实际项目中，数据不会像上面那样手写。常见的数据源有 CSV、GeoJSON、Shapefile。Streamlit 本身不限制格式，你只需要用 Python 库读进来就行。</p>
+
+<h4>3.1 加载 CSV 中的经纬度</h4>
+
+<pre><code>import pandas as pd
+
+df = pd.read_csv('locations.csv')
+# 确保有 lat 和 lon 列
+st.map(df[['lat', 'lon']])
+</code></pre>
+
+<h4>3.2 加载 GeoJSON</h4>
+
+<p>GeoJSON 是地理数据的“通用语言”。你可以用 <code>geopandas</code> 读取，然后转成 PyDeck 能用的格式。</p>
+
+<pre><code>import geopandas as gpd
+
+gdf = gpd.read_file('map.geojson')
+# 提取中心点坐标
+gdf['lon'] = gdf.geometry.centroid.x
+gdf['lat'] = gdf.geometry.centroid.y
+
+st.map(gdf[['lat', 'lon']])
+</code></pre>
+
+<div class="warning">
+  <strong>注意：</strong> GeoJSON 的坐标系通常是 WGS84（EPSG:4326），经纬度单位是度。如果你遇到其他坐标系（比如 UTM），记得先转换，否则地图上会偏移。
+</div>
+
+<h3>四、避坑指南：我踩过的三个坑</h3>
+
+<ul>
+  <li><strong>经纬度顺序搞反：</strong> 我曾经在 PyDeck 里把 <code>[lat, lon]</code> 传进去，结果点全跑海里了。记住：PyDeck 和大多数地图库都要求 <code>[lon, lat]</code>。</li>
+  <li><strong>数据量太大卡死：</strong> 几万个点直接扔给 <code>st.map</code>，浏览器会崩溃。建议用 <code>ScreenGridLayer</code> 做聚合，或者先采样。</li>
+  <li><strong>底图加载慢：</strong> <code>st.map</code> 依赖 Mapbox 在线底图，网络不好时可能白屏。可以试试 PyDeck 的 <code>map_style</code> 参数，选一个轻量风格。</li>
+</ul>
+
+<h3>五、知识体系总览</h3>
+
+<p>下面这张图帮你理清本章的核心逻辑：</p>
+
+<svg width="700" height="400" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="10" width="680" height="380" fill="#f0f8ff" stroke="#b0c4de" stroke-width="2" rx="10"/>
+  
+  <!-- 中心标题 -->
+  <text x="350" y="50" text-anchor="middle" font-size="20" font-weight="bold" fill="#2c3e50">地理数据可视化流程</text>
+  
+  <!-- 数据源 -->
+  <rect x="50" y="80" width="180" height="60" fill="#e6f3ff" stroke="#4a90d9" stroke-width="2" rx="8"/>
+  <text x="140" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3e50">数据源</text>
+  <text x="140" y="125" text-anchor="middle" font-size="12" fill="#555">CSV / GeoJSON / Shapefile</text>
+  
+  <!-- 箭头 -->
+  <line x1="230" y1="110" x2="290" y2="110" stroke="#4a90d9" stroke-width="2" marker-end="url(#arrow)"/>
+  
+  <!-- 处理层 -->
+  <rect x="290" y="80" width="180" height="60" fill="#fff3e0" stroke="#e67e22" stroke-width="2" rx="8"/>
+  <text x="380" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3e50">数据处理</text>
+  <text x="380" y="125" text-anchor="middle" font-size="12" fill="#555">提取经纬度 / 坐标转换</text>
+  
+  <!-- 箭头 -->
+  <line x1="470" y1="110" x2="530" y2="110" stroke="#e67e22" stroke-width="2" marker-end="url(#arrow)"/>
+  
+  <!-- 可视化 -->
+  <rect x="530" y="80" width="140" height="60" fill="#e8f5e9" stroke="#27ae60" stroke-width="2" rx="8"/>
+  <text x="600" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3e50">可视化</text>
+  <text x="600" y="125" text-anchor="middle" font-size="12" fill="#555">st.map / pydeck</text>
+  
+  <!-- 分支：st.map -->
+  <rect x="100" y="200" width="200" height="80" fill="#fce4ec" stroke="#c0392b" stroke-width="2" rx="8"/>
+  <text x="200" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3e50">st.map</text>
+  <text x="200" y="245" text-anchor="middle" font-size="12" fill="#555">一行代码出图</text>
+  <text x="200" y="265" text-anchor="middle" font-size="12" fill="#555">适合快速预览</text>
+  
+  <!-- 分支：pydeck -->
+  <rect x="400" y="200" width="200" height="80" fill="#e8eaf6" stroke="#3f51b5" stroke-width="2" rx="8"/>
+  <text x="500" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3e50">st.pydeck_chart</text>
+  <text x="500" y="245" text-anchor="middle" font-size="12" fill="#555">散点图 / 热力图 / 聚合图</text>
+  <text x="500" y="265" text-anchor="middle" font-size="12" fill="#555">灵活控制样式</text>
+  
+  <!-- 连接线 -->
+  <line x1="200" y1="140" x2="200" y2="200" stroke="#c0392b" stroke-width="2" stroke-dasharray="5,5"/>
+  <line x1="600" y1="140" x2="500" y2="200" stroke="#3f51b5" stroke-width="2" stroke-dasharray="5,5"/>
+  
+  <!-- 底部总结 -->
+  <rect x="150" y="320" width="400" height="50" fill="#f5f5f5" stroke="#999" stroke-width="1" rx="8"/>
+  <text x="350" y="345" text-anchor="middle" font-size="13" fill="#555">选择建议：数据量小用 st.map，需要定制用 pydeck</text>
+  
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4a90d9"/>
+    </marker>
+  </defs>
+</svg>
+
+<h3>六、实战小案例：展示全国主要城市</h3>
+
+<p>我们来做一个完整的例子：加载一个包含城市名称、经纬度、人口的数据集，用 <code>st.pydeck_chart</code> 展示，点的大小反映人口数量。</p>
+
+<pre><code>import streamlit as st
+import pandas as pd
+import pydeck as pdk
+
+# 模拟数据
+cities = pd.DataFrame({
+    'city': ['北京', '上海', '广州', '成都', '武汉'],
+    'lat': [39.9042, 31.2304, 23.1291, 30.5728, 30.5928],
+    'lon': [116.4074, 121.4737, 113.2644, 104.0668, 114.3055],
+    'population': [2154, 2428, 1530, 1633, 1121]  # 万人
+})
+
+# 创建图层：点大小按人口缩放
+layer = pdk.Layer(
+    'ScatterplotLayer',
+    data=cities,
+    get_position='[lon, lat]',
+    get_radius='population * 100',  # 人口越多，点越大
+    get_fill_color='[255, 140, 0, 160]',
+    pickable=True,
+    auto_highlight=True
+)
+
+# 设置视角
+view = pdk.ViewState(latitude=32.0, longitude=110.0, zoom=4)
+
+st.pydeck_chart(pdk.Deck(
+    layers=[layer],
+    initial_view_state=view,
+    tooltip={'text': '{city}\n人口: {population}万'}
+))
+</code></pre>
+
+<p>运行这段代码，你会看到五个橙色圆点，北京和上海的点明显更大。鼠标悬停时，还会显示城市名和人口数——这就是 <code>pickable=True</code> 和 <code>tooltip</code> 的作用。</p>
+
+<div class="highlight">
+  <strong>核心要点：</strong> 地理可视化的本质是“空间映射”。把数据中的经纬度正确映射到地图上，再通过大小、颜色、聚合等方式传递更多信息，就能让数据“说话”。
+</div>
+
+<p>好了，关于地图与地理数据，我们就聊到这里。记住：<code>st.map</code> 适合快速看个大概，<code>st.pydeck_chart</code> 适合精细控制。下次遇到位置数据，别只盯着表格看了，扔到地图上试试。</p>
+
+<footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+        <div class="footer-nav">
+            <a href="08.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="10.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

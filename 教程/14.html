@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第14章 自定义组件</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="active">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>14、自定义组件：HTML组件嵌入、st.components.v1.html、iframe嵌入、自定义React组件入门</h2>
+
+<p>说实话，Streamlit 内置的组件已经挺丰富了。但做项目做久了，你总会遇到一些「官方没给」的需求——比如嵌入一个动态图表、一个地图交互，或者一个你自己写的 React 小工具。</p>
+
+<p>这时候怎么办？</p>
+
+<p>嗯，Streamlit 给了我们三条路：<strong>st.components.v1.html</strong>、<strong>iframe 嵌入</strong>，还有<strong>自定义 React 组件</strong>。今天我就带你把这三种方式捋一遍。</p>
+
+<div class="highlight">
+  <p><strong>核心思路：</strong>Streamlit 本质上是一个 Python 驱动的 Web 框架，但它允许你在页面中「开一个口子」，把 HTML/JS/React 的东西塞进去。这个口子就是 <code>st.components.v1.html</code>。</p>
+</div>
+
+<h3>14.1 最简单的嵌入：st.components.v1.html</h3>
+
+<p>我个人习惯把这种方式叫做「暴力嵌入法」。你直接把一段 HTML 字符串扔进去，Streamlit 就会在页面里渲染出来。</p>
+
+<pre><code>import streamlit as st
+import streamlit.components.v1 as components
+
+# 最简单的例子：嵌入一个带样式的卡片
+html_code = """
+&lt;div style="padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px; color: white; text-align: center;"&gt;
+    &lt;h3&gt;Hello from HTML!&lt;/h3&gt;
+    &lt;p&gt;这是通过 st.components.v1.html 嵌入的内容&lt;/p&gt;
+&lt;/div&gt;
+"""
+
+components.html(html_code, height=200)
+</code></pre>
+
+<p>你看，就这么简单。但这里有个坑——<strong>高度要手动设置</strong>。我在项目中遇到过好几次，内容渲染出来了，但只显示一半，因为默认高度不够。所以记得传 <code>height</code> 参数。</p>
+
+<div class="tip">
+  <p><strong>小技巧：</strong>如果你不确定内容高度，可以设一个比较大的值，比如 600，或者用 JavaScript 动态调整 iframe 高度。不过后者稍微复杂点，初学者先手动设就行。</p>
+</div>
+
+<h3>14.2 更灵活的嵌入：iframe 方式</h3>
+
+<p>有时候你不想写 HTML 字符串，而是想直接嵌入一个外部页面。比如嵌入一个 Tableau 图表、一个 Google 地图，或者一个你自己部署的 React 应用。</p>
+
+<p>这时候可以用 <code>st.markdown</code> 配合 iframe 标签：</p>
+
+<pre><code>import streamlit as st
+
+# 嵌入一个外部页面
+iframe_code = """
+&lt;iframe src="https://example.com/your-dashboard" 
+        width="100%" height="600" 
+        frameborder="0"&gt;&lt;/iframe&gt;
+"""
+
+st.markdown(iframe_code, unsafe_allow_html=True)
+</code></pre>
+
+<p>注意那个 <code>unsafe_allow_html=True</code>，这个参数的意思是「我信任这段 HTML，请直接渲染」。如果你不写这个，Streamlit 会把它当成纯文本显示出来。</p>
+
+<div class="warning">
+  <p><strong>安全提醒：</strong>千万不要把用户输入的内容直接拼接到 iframe 里然后设置 unsafe_allow_html=True。我曾经见过有人这么干，结果被注入了恶意脚本。如果你需要动态拼接，一定要做转义处理。</p>
+</div>
+
+<h3>14.3 真正的自定义：React 组件入门</h3>
+
+<p>如果你觉得 HTML 嵌入不够灵活，或者你想复用一些复杂的交互逻辑，那就该上 React 了。</p>
+
+<p>Streamlit 的自定义组件本质上是一个<strong>前后端分离的小应用</strong>：</p>
+
+<ul>
+  <li><strong>前端：</strong>用 React 写 UI 和交互逻辑</li>
+  <li><strong>后端：</strong>用 Python 接收数据、处理业务</li>
+  <li><strong>通信：</strong>通过 Streamlit 的组件 API 双向传递数据</li>
+</ul>
+
+<p>下面我用一个简单的例子带你入门——创建一个「点击计数器」组件。</p>
+
+<h4>14.3.1 环境准备</h4>
+
+<p>首先，你需要安装 Node.js 和 npm。然后创建一个组件项目：</p>
+
+<pre><code># 安装 Streamlit 组件模板工具
+pip install streamlit-component-lib
+
+# 创建组件项目（会自动生成模板）
+streamlit create-component my-counter
+</code></pre>
+
+<p>这个命令会生成一个完整的 React 项目结构。你只需要关注两个文件：</p>
+
+<ul>
+  <li><code>my-counter/frontend/src/MyCounter.tsx</code> — React 组件代码</li>
+  <li><code>my-counter/__init__.py</code> — Python 封装代码</li>
+</ul>
+
+<h4>14.3.2 编写 React 组件</h4>
+
+<p>打开 <code>MyCounter.tsx</code>，把默认内容替换成：</p>
+
+<pre><code>import React, { useState } from "react";
+import { Streamlit } from "streamlit-component-lib";
+
+interface Props {
+  initial_value: number;
+  label: string;
+}
+
+const MyCounter = (props: Props) =&gt; {
+  const [count, setCount] = useState(props.initial_value);
+
+  const handleIncrement = () =&gt; {
+    const newCount = count + 1;
+    setCount(newCount);
+    // 关键：把数据传回 Python
+    Streamlit.setComponentValue(newCount);
+  };
+
+  return (
+    &lt;div style={{ padding: "10px", border: "1px solid #ddd", borderRadius: "8px" }}&gt;
+      &lt;p&gt;{props.label}&lt;/p&gt;
+      &lt;p style={{ fontSize: "24px", fontWeight: "bold" }}&gt;{count}&lt;/p&gt;
+      &lt;button onClick={handleIncrement}&gt;点我 +1&lt;/button&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default MyCounter;
+</code></pre>
+
+<p>这里最核心的就是 <code>Streamlit.setComponentValue()</code>。每次点击按钮，React 都会把最新的计数值传回 Python 端。</p>
+
+<h4>14.3.3 编写 Python 封装</h4>
+
+<p>打开 <code>__init__.py</code>：</p>
+
+<pre><code>import streamlit as st
+import streamlit.components.v1 as components
+
+# 创建组件实例
+_component_func = components.declare_component(
+    "my_counter",
+    url="http://localhost:3001",  # 开发时用本地地址
+)
+
+def my_counter(initial_value=0, label="计数器", key=None):
+    """自定义计数器组件"""
+    component_value = _component_func(
+        initial_value=initial_value,
+        label=label,
+        key=key,
+        default=initial_value,
+    )
+    return component_value
+
+# 在 Streamlit 中使用
+count = my_counter(initial_value=5, label="点击次数")
+st.write(f"Python 端收到的值：{count}")
+</code></pre>
+
+<h4>14.3.4 运行组件</h4>
+
+<p>你需要同时启动两个服务：</p>
+
+<pre><code># 终端1：启动 React 开发服务器
+cd my-counter/frontend
+npm start
+
+# 终端2：启动 Streamlit
+streamlit run your_app.py
+</code></pre>
+
+<p>嗯，这里要注意——<strong>开发时必须两个服务都开着</strong>。我刚开始学的时候经常忘了启动 React 服务器，结果页面一片空白，还以为是代码写错了。</p>
+
+<div class="tip">
+  <p><strong>生产部署：</strong>开发完成后，运行 <code>npm run build</code> 生成静态文件，然后把 <code>url</code> 参数换成 <code>path</code> 指向构建目录。这样就不需要单独启动 React 服务器了。</p>
+</div>
+
+<h3>14.4 三种方式的对比</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>方式</th>
+      <th>适用场景</th>
+      <th>复杂度</th>
+      <th>灵活性</th>
+      <th>性能</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>st.components.v1.html</td>
+      <td>简单静态内容、小交互</td>
+      <td>低</td>
+      <td>中</td>
+      <td>高</td>
+    </tr>
+    <tr>
+      <td>iframe 嵌入</td>
+      <td>嵌入外部页面、已有应用</td>
+      <td>低</td>
+      <td>低</td>
+      <td>中</td>
+    </tr>
+    <tr>
+      <td>自定义 React 组件</td>
+      <td>复杂交互、复用组件</td>
+      <td>高</td>
+      <td>高</td>
+      <td>高</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>14.5 知识体系图</h3>
+
+<p>下面这张图帮你理清三种方式的关系和选择逻辑：</p>
+
+<svg width="700" height="400" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="700" height="400" fill="#f0f8ff" rx="10"/>
+  
+  <!-- 标题 -->
+  <text x="350" y="40" text-anchor="middle" font-size="20" font-weight="bold" fill="#2c3e50">Streamlit 自定义组件三种方式</text>
+  
+  <!-- 中心节点 -->
+  <rect x="250" y="60" width="200" height="50" rx="25" fill="#3498db" stroke="#2980b9" stroke-width="2"/>
+  <text x="350" y="90" text-anchor="middle" font-size="16" fill="white" font-weight="bold">自定义组件需求</text>
+  
+  <!-- 分支线 -->
+  <line x1="300" y1="110" x2="150" y2="160" stroke="#7f8c8d" stroke-width="2"/>
+  <line x1="350" y1="110" x2="350" y2="160" stroke="#7f8c8d" stroke-width="2"/>
+  <line x1="400" y1="110" x2="550" y2="160" stroke="#7f8c8d" stroke-width="2"/>
+  
+  <!-- 方式1 -->
+  <rect x="50" y="160" width="200" height="50" rx="10" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+  <text x="150" y="190" text-anchor="middle" font-size="14" fill="white">st.components.v1.html</text>
+  
+  <!-- 方式2 -->
+  <rect x="250" y="160" width="200" height="50" rx="10" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+  <text x="350" y="190" text-anchor="middle" font-size="14" fill="white">iframe 嵌入</text>
+  
+  <!-- 方式3 -->
+  <rect x="450" y="160" width="200" height="50" rx="10" fill="#9b59b6" stroke="#8e44ad" stroke-width="2"/>
+  <text x="550" y="190" text-anchor="middle" font-size="14" fill="white">自定义 React 组件</text>
+  
+  <!-- 特点 -->
+  <text x="150" y="240" text-anchor="middle" font-size="12" fill="#7f8c8d">简单静态内容</text>
+  <text x="150" y="260" text-anchor="middle" font-size="12" fill="#7f8c8d">小交互</text>
+  <text x="150" y="280" text-anchor="middle" font-size="12" fill="#7f8c8d">无需额外工具</text>
+  
+  <text x="350" y="240" text-anchor="middle" font-size="12" fill="#7f8c8d">嵌入外部页面</text>
+  <text x="350" y="260" text-anchor="middle" font-size="12" fill="#7f8c8d">已有应用集成</text>
+  <text x="350" y="280" text-anchor="middle" font-size="12" fill="#7f8c8d">安全性需注意</text>
+  
+  <text x="550" y="240" text-anchor="middle" font-size="12" fill="#7f8c8d">复杂交互逻辑</text>
+  <text x="550" y="260" text-anchor="middle" font-size="12" fill="#7f8c8d">组件复用</text>
+  <text x="550" y="280" text-anchor="middle" font-size="12" fill="#7f8c8d">需要 Node.js 环境</text>
+  
+  <!-- 推荐标签 -->
+  <rect x="80" y="310" width="140" height="30" rx="5" fill="#ffeaa7" stroke="#fdcb6e" stroke-width="1"/>
+  <text x="150" y="330" text-anchor="middle" font-size="12" fill="#2c3e50">⭐ 入门推荐</text>
+  
+  <rect x="280" y="310" width="140" height="30" rx="5" fill="#ffeaa7" stroke="#fdcb6e" stroke-width="1"/>
+  <text x="350" y="330" text-anchor="middle" font-size="12" fill="#2c3e50">⭐ 快速集成</text>
+  
+  <rect x="480" y="310" width="140" height="30" rx="5" fill="#dfe6e9" stroke="#b2bec3" stroke-width="1"/>
+  <text x="550" y="330" text-anchor="middle" font-size="12" fill="#2c3e50">🔧 进阶选择</text>
+  
+  <!-- 底部说明 -->
+  <text x="350" y="380" text-anchor="middle" font-size="11" fill="#95a5a6">选择原则：从简单到复杂，够用就好</text>
+</svg>
+
+<h3>14.6 避坑指南</h3>
+
+<p>最后，分享几个我踩过的坑：</p>
+
+<ul>
+  <li><strong>跨域问题：</strong>如果你用 iframe 嵌入其他网站的页面，有些网站会设置 <code>X-Frame-Options: DENY</code>，导致无法显示。这个你控制不了，只能换方案。</li>
+  <li><strong>状态丢失：</strong>自定义组件每次重新运行都会重新渲染。如果你在 React 组件里维护了复杂状态，记得用 <code>Streamlit.setComponentValue</code> 及时同步回 Python。</li>
+  <li><strong>版本兼容：</strong>Streamlit 的组件 API 在 1.0 之后变化不大，但如果你用很老的版本，建议升级到最新。</li>
+</ul>
+
+<p>嗯，自定义组件这块内容确实不少，但掌握了之后，你的 Streamlit 应用就能「无所不能」了。从简单的 HTML 嵌入，到复杂的 React 组件，每一步都是能力的提升。</p>
+
+<hr />
+
+<p style="text-align: center; color: #95a5a6; font-size: 12px;">公众号:蓝海资料掘金营，微信deep3321</p>
+        <div class="footer-nav">
+            <a href="13.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="15.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

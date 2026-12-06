@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第25章 用户认证与权限</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="active">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>用户认证与权限：简单密码认证、OAuth集成、角色权限控制、用户会话管理</h2>
+
+<p>说实话，用户认证这块儿，是每个Web应用都绕不开的坎儿。我刚开始用Streamlit做项目时，觉得这玩意儿就是个快速原型工具，谁会在上面搞权限啊？结果有一次给客户演示，数据全裸奔，客户脸都绿了。嗯，从那以后，我再也不敢忽视认证了。</p>
+
+<p>今天咱们就聊聊，在Streamlit里怎么把用户认证和权限控制做得既专业又实用。说白了，就是解决三个问题：你是谁？你能干什么？你怎么保持登录状态？</p>
+
+<div class="highlight">
+  <strong>核心要点：</strong> 用户认证不是锦上添花，而是数据安全的底线。Streamlit虽然简单，但认证机制一样不能少。
+</div>
+
+<h3>一、简单密码认证：最基础的门槛</h3>
+
+<p>最简单的做法，就是硬编码用户名密码。我承认，这听起来有点土，但小团队内部工具、演示环境，完全够用。你想想看，一个只有5个人用的数据分析面板，搞个OAuth是不是有点杀鸡用牛刀？</p>
+
+<pre><code>import streamlit as st
+import hashlib
+
+# 硬编码用户库（仅用于演示）
+USERS = {
+    "admin": hashlib.sha256("admin123".encode()).hexdigest(),
+    "analyst": hashlib.sha256("data2024".encode()).hexdigest()
+}
+
+def check_password():
+    """简单的密码验证"""
+    if "authenticated" not in st.session_state:
+        st.session_state.authenticated = False
+    
+    if not st.session_state.authenticated:
+        col1, col2 = st.columns([1, 2])
+        with col1:
+            username = st.text_input("用户名")
+            password = st.text_input("密码", type="password")
+            if st.button("登录"):
+                hashed_pw = hashlib.sha256(password.encode()).hexdigest()
+                if username in USERS and USERS[username] == hashed_pw:
+                    st.session_state.authenticated = True
+                    st.session_state.username = username
+                    st.rerun()
+                else:
+                    st.error("用户名或密码错误")
+        return False
+    return True
+
+if check_password():
+    st.write(f"欢迎回来，{st.session_state.username}！")
+    # 这里放你的主应用逻辑</code></pre>
+
+<div class="tip">
+  <strong>我的小技巧：</strong> 密码千万别存明文！用hashlib做SHA-256哈希，虽然比不上bcrypt专业，但至少能防住大部分"不小心看到数据库"的情况。我在一个内部工具里就这么干的，用了两年没出过问题。
+</div>
+
+<h3>二、OAuth集成：让专业的事交给专业的人</h3>
+
+<p>如果应用要对外开放，或者用户量上来了，硬编码密码就不太行了。这时候OAuth就派上用场了。说白了，就是让Google、GitHub这些大厂帮你管账号，你只管拿token。</p>
+
+<p>Streamlit本身没有内置OAuth，但我们可以用第三方库<code>st-oauth</code>或者自己写个简单的流程。我个人习惯用<code>authlib</code>，轻量又好用。</p>
+
+<pre><code># 使用 authlib 实现 Google OAuth
+from authlib.integrations.requests_client import OAuth2Session
+import streamlit as st
+
+# 配置（从 Streamlit Secrets 读取）
+CLIENT_ID = st.secrets["google_oauth"]["client_id"]
+CLIENT_SECRET = st.secrets["google_oauth"]["client_secret"]
+REDIRECT_URI = "https://your-app.streamlit.app/oauth/callback"
+
+def google_login():
+    """Google OAuth 登录流程"""
+    client = OAuth2Session(
+        CLIENT_ID, CLIENT_SECRET,
+        scope=["openid", "email", "profile"]
+    )
+    
+    # 生成授权链接
+    authorization_url, state = client.create_authorization_url(
+        "https://accounts.google.com/o/oauth2/auth"
+    )
+    
+    # 保存 state 用于验证
+    st.session_state.oauth_state = state
+    
+    # 显示登录按钮
+    st.markdown(f"[使用 Google 登录]({authorization_url})")
+    
+    # 处理回调（需要部署到支持回调的服务器）
+    query_params = st.query_params
+    if "code" in query_params:
+        token = client.fetch_token(
+            "https://oauth2.googleapis.com/token",
+            authorization_response=st.secrets["base_url"] + "?" + str(query_params)
+        )
+        st.session_state.user_info = token.get("userinfo")
+        st.session_state.authenticated = True</code></pre>
+
+<div class="warning">
+  <strong>我曾经踩过的坑：</strong> OAuth的回调URL必须和Google开发者控制台里配置的一模一样，多一个斜杠都不行。还有，Streamlit Cloud的URL是动态的，记得用st.secrets把回调地址配成环境变量，别写死。
+</div>
+
+<h3>三、角色权限控制：谁可以看什么？</h3>
+
+<p>认证只是第一步，权限控制才是重头戏。我见过太多应用，登录后所有功能全开放，那认证还有什么意义？</p>
+
+<p>角色权限控制，说白了就是给用户贴标签。你是admin，就能删数据；你是viewer，就只能看图表。我一般用枚举或者字典来定义角色和权限的映射关系。</p>
+
+<pre><code>from enum import Enum
+
+class Role(Enum):
+    ADMIN = "admin"
+    EDITOR = "editor"
+    VIEWER = "viewer"
+
+# 权限定义：每个角色能访问的功能
+PERMISSIONS = {
+    Role.ADMIN: ["view_dashboard", "edit_data", "delete_data", "manage_users"],
+    Role.EDITOR: ["view_dashboard", "edit_data"],
+    Role.VIEWER: ["view_dashboard"]
+}
+
+def check_permission(permission: str) -> bool:
+    """检查当前用户是否有某个权限"""
+    if "user_role" not in st.session_state:
+        return False
+    user_role = Role(st.session_state.user_role)
+    return permission in PERMISSIONS.get(user_role, [])
+
+# 使用示例
+if check_permission("edit_data"):
+    st.button("编辑数据")
+else:
+    st.info("你没有编辑权限，如需修改请联系管理员")</code></pre>
+
+<div class="highlight">
+  <strong>设计思路：</strong> 权限控制要遵循"最小权限原则"——只给用户完成工作所需的最小权限。我在一个数据平台项目里，就因为给了太多人"编辑"权限，导致有人误删了生产数据。从那以后，我都是默认给"只读"，需要再申请升级。
+</div>
+
+<h3>四、用户会话管理：别让用户反复登录</h3>
+
+<p>会话管理，说白了就是让用户登录一次，别每次刷新页面都重新登录。Streamlit的<code>st.session_state</code>就是干这个的。但要注意，Streamlit的session_state只在同一个浏览器标签页里有效，刷新页面不会丢失，但关闭标签页就没了。</p>
+
+<p>我一般会在session_state里存这些信息：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>说明</th>
+      <th>示例值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>authenticated</td>
+      <td>是否已认证</td>
+      <td>True / False</td>
+    </tr>
+    <tr>
+      <td>username</td>
+      <td>用户名</td>
+      <td>"zhangsan"</td>
+    </tr>
+    <tr>
+      <td>user_role</td>
+      <td>用户角色</td>
+      <td>"admin"</td>
+    </tr>
+    <tr>
+      <td>login_time</td>
+      <td>登录时间戳</td>
+      <td>1700000000</td>
+    </tr>
+    <tr>
+      <td>token</td>
+      <td>OAuth令牌（如有）</td>
+      <td>"ya29.a0AfH6..."</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code>def init_session_state():
+    """初始化会话状态"""
+    defaults = {
+        "authenticated": False,
+        "username": None,
+        "user_role": None,
+        "login_time": None,
+        "token": None
+    }
+    for key, value in defaults.items():
+        if key not in st.session_state:
+            st.session_state[key] = value
+
+def logout():
+    """登出：清除会话状态"""
+    for key in ["authenticated", "username", "user_role", "login_time", "token"]:
+        st.session_state[key] = None
+    st.rerun()
+
+# 在应用启动时调用
+init_session_state()</code></pre>
+
+<div class="tip">
+  <strong>我的习惯：</strong> 每次用户操作敏感功能（比如删除数据）时，我都会重新验证一下session_state里的token是否过期。虽然有点啰嗦，但安全第一嘛。你想想看，万一用户的token被偷了，至少我们能及时阻断。
+</div>
+
+<h3>五、知识体系总览</h3>
+
+<p>说了这么多，咱们用一张图把整个认证与权限的知识体系串起来。这样你脑子里就有个清晰的框架了。</p>
+
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:800px; margin:20px auto; display:block;">
+  <!-- 背景 -->
+  <rect width="800" height="500" fill="#f0f8ff" rx="10"/>
+  
+  <!-- 标题 -->
+  <text x="400" y="40" text-anchor="middle" font-size="20" font-weight="bold" fill="#2c3e50">用户认证与权限知识体系</text>
+  
+  <!-- 四个核心模块 -->
+  <!-- 1. 简单密码认证 -->
+  <rect x="50" y="70" width="160" height="60" rx="8" fill="#3498db" opacity="0.9"/>
+  <text x="130" y="100" text-anchor="middle" font-size="14" fill="white" font-weight="bold">简单密码认证</text>
+  <text x="130" y="118" text-anchor="middle" font-size="11" fill="#ecf0f1">硬编码 / 哈希验证</text>
+  
+  <!-- 2. OAuth集成 -->
+  <rect x="240" y="70" width="160" height="60" rx="8" fill="#2ecc71" opacity="0.9"/>
+  <text x="320" y="100" text-anchor="middle" font-size="14" fill="white" font-weight="bold">OAuth集成</text>
+  <text x="320" y="118" text-anchor="middle" font-size="11" fill="#ecf0f1">Google / GitHub 登录</text>
+  
+  <!-- 3. 角色权限控制 -->
+  <rect x="430" y="70" width="160" height="60" rx="8" fill="#e74c3c" opacity="0.9"/>
+  <text x="510" y="100" text-anchor="middle" font-size="14" fill="white" font-weight="bold">角色权限控制</text>
+  <text x="510" y="118" text-anchor="middle" font-size="11" fill="#ecf0f1">Admin / Editor / Viewer</text>
+  
+  <!-- 4. 用户会话管理 -->
+  <rect x="620" y="70" width="160" height="60" rx="8" fill="#9b59b6" opacity="0.9"/>
+  <text x="700" y="100" text-anchor="middle" font-size="14" fill="white" font-weight="bold">用户会话管理</text>
+  <text x="700" y="118" text-anchor="middle" font-size="11" fill="#ecf0f1">session_state 维护</text>
+  
+  <!-- 连接线 -->
+  <line x1="210" y1="100" x2="240" y2="100" stroke="#bdc3c7" stroke-width="2"/>
+  <line x1="400" y1="100" x2="430" y2="100" stroke="#bdc3c7" stroke-width="2"/>
+  <line x1="590" y1="100" x2="620" y2="100" stroke="#bdc3c7" stroke-width="2"/>
+  
+  <!-- 向下箭头 -->
+  <line x1="130" y1="130" x2="130" y2="180" stroke="#3498db" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="320" y1="130" x2="320" y2="180" stroke="#2ecc71" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="510" y1="130" x2="510" y2="180" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <line x1="700" y1="130" x2="700" y2="180" stroke="#9b59b6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  
+  <!-- 箭头定义 -->
+  <defs>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#3498db"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2ecc71"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#9b59b6"/>
+    </marker>
+  </defs>
+  
+  <!-- 第二层：具体实现 -->
+  <rect x="50" y="180" width="160" height="80" rx="8" fill="#d5e8f7" stroke="#3498db" stroke-width="1.5"/>
+  <text x="130" y="205" text-anchor="middle" font-size="12" fill="#2c3e50">实现方式</text>
+  <text x="130" y="225" text-anchor="middle" font-size="11" fill="#7f8c8d">• hashlib 哈希</text>
+  <text x="130" y="242" text-anchor="middle" font-size="11" fill="#7f8c8d">• st.text_input 表单</text>
+  
+  <rect x="240" y="180" width="160" height="80" rx="8" fill="#d5f5e3" stroke="#2ecc71" stroke-width="1.5"/>
+  <text x="320" y="205" text-anchor="middle" font-size="12" fill="#2c3e50">实现方式</text>
+  <text x="320" y="225" text-anchor="middle" font-size="11" fill="#7f8c8d">• authlib 库</text>
+  <text x="320" y="242" text-anchor="middle" font-size="11" fill="#7f8c8d">• st.secrets 配置</text>
+  
+  <rect x="430" y="180" width="160" height="80" rx="8" fill="#fadbd8" stroke="#e74c3c" stroke-width="1.5"/>
+  <text x="510" y="205" text-anchor="middle" font-size="12" fill="#2c3e50">实现方式</text>
+  <text x="510" y="225" text-anchor="middle" font-size="11" fill="#7f8c8d">• Role 枚举</text>
+  <text x="510" y="242" text-anchor="middle" font-size="11" fill="#7f8c8d">• PERMISSIONS 字典</text>
+  
+  <rect x="620" y="180" width="160" height="80" rx="8" fill="#e8daef" stroke="#9b59b6" stroke-width="1.5"/>
+  <text x="700" y="205" text-anchor="middle" font-size="12" fill="#2c3e50">实现方式</text>
+  <text x="700" y="225" text-anchor="middle" font-size="11" fill="#7f8c8d">• session_state</text>
+  <text x="700" y="242" text-anchor="middle" font-size="11" fill="#7f8c8d">• 登出清除</text>
+  
+  <!-- 汇聚到最终目标 -->
+  <line x1="130" y1="260" x2="130" y2="320" stroke="#bdc3c7" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="320" y1="260" x2="320" y2="320" stroke="#bdc3c7" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="510" y1="260" x2="510" y2="320" stroke="#bdc3c7" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="700" y1="260" x2="700" y2="320" stroke="#bdc3c7" stroke-width="1.5" stroke-dasharray="5,5"/>
+  
+  <line x1="130" y1="320" x2="700" y2="320" stroke="#bdc3c7" stroke-width="1.5"/>
+  
+  <!-- 最终目标 -->
+  <rect x="250" y="330" width="300" height="60" rx="10" fill="#1abc9c" opacity="0.9"/>
+  <text x="400" y="358" text-anchor="middle" font-size="16" fill="white" font-weight="bold">安全、可控的Web应用</text>
+  <text x="400" y="378" text-anchor="middle" font-size="11" fill="#ecf0f1">用户认证 + 权限控制 + 会话管理</text>
+  
+  <!-- 底部说明 -->
+  <text x="400" y="430" text-anchor="middle" font-size="12" fill="#95a5a6">四个模块可以独立使用，也可以组合使用</text>
+  <text x="400" y="450" text-anchor="middle" font-size="12" fill="#95a5a6">根据项目规模选择合适方案</text>
+  
+  <!-- 小标签 -->
+  <rect x="50" y="460" width="100" height="25" rx="5" fill="#f39c12" opacity="0.8"/>
+  <text x="100" y="477" text-anchor="middle" font-size="11" fill="white">小型项目</text>
+  
+  <rect x="350" y="460" width="100" height="25" rx="5" fill="#e67e22" opacity="0.8"/>
+  <text x="400" y="477" text-anchor="middle" font-size="11" fill="white">中型项目</text>
+  
+  <rect x="650" y="460" width="100" height="25" rx="5" fill="#d35400" opacity="0.8"/>
+  <text x="700" y="477" text-anchor="middle" font-size="11" fill="white">大型项目</text>
+</svg>
+
+<p>这张图把咱们今天聊的四个模块串起来了。你可以看到，从简单的密码认证到复杂的OAuth，从角色控制到会话管理，每个模块都有它的适用场景。我个人建议，刚开始做项目时，先用简单密码认证+角色控制，等用户量上来了再升级到OAuth。</p>
+
+<div class="warning">
+  <strong>最后提醒一句：</strong> 认证和权限不是"加上去就完事"的功能。你需要定期检查日志，看看有没有异常登录；需要定期更新依赖库，防止安全漏洞。我曾经在一个项目里用了过时的authlib版本，结果被扫描出漏洞，不得不紧急升级。嗯，那种感觉，你懂的。
+</div>
+
+<hr style="border: none; border-top: 2px solid #e0e0e0; margin: 30px 0;">
+
+<p style="text-align: center; color: #7f8c8d; font-size: 12px;">公众号:蓝海资料掘金营，微信deep3321</p>
+        <div class="footer-nav">
+            <a href="24.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="26.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>

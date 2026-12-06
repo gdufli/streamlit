@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第15章 主题与样式</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        /* 双边框设计：外边框 + 内阴影 */
+        .double-border {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #f1c40f;
+            border-radius: 24px;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.2), inset 0 1px 0 0 #fff8e0;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 0;
+        }
+        .sidebar {
+            background: #fefcf5;
+            border-right: 2px solid #fdebb3;
+            padding: 24px 16px;
+        }
+        .sidebar h3 {
+            font-size: 1.4rem;
+            color: #b45f06;
+            border-left: 5px solid #f39c12;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .chapter-list {
+            list-style: none;
+        }
+        .chapter-list li {
+            margin-bottom: 6px;
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .chapter-list a:hover {
+            background: #fdebd0;
+            transform: translateX(3px);
+        }
+        .chapter-list .active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 5px rgba(59,130,246,0.3);
+        }
+        .main-content {
+            padding: 30px 35px;
+            background: white;
+        }
+        .footer-nav {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 2px solid #f0e6d2;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-nav a {
+            padding: 8px 24px;
+            background: #f1f5f9;
+            text-decoration: none;
+            color: #1e40af;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .footer-nav a:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #64748b;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        h2 { color: #1e3a8a; border-left: 6px solid #f59e0b; padding-left: 15px; margin: 20px 0 15px; }
+        h3 { color: #2c3e50; margin: 20px 0 10px; }
+        pre {
+            background: #2d2f36; color: #f8f8f2; padding: 15px; border-radius: 12px;
+            overflow-x: auto; font-family: 'JetBrains Mono', monospace; margin: 15px 0;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin: 15px 0; background: #fefce8;
+        }
+        th, td {
+            border: 1px solid #fcd34d; padding: 10px; text-align: left;
+        }
+        th { background: #fffbeb; }
+        .tip, .warning, .highlight {
+            padding: 12px 18px; border-radius: 16px; margin: 15px 0;
+        }
+        .tip { background: #e0f2fe; border-left: 6px solid #0ea5e9; }
+        .warning { background: #fee2e2; border-left: 6px solid #ef4444; }
+        .highlight { background: #fef9c3; border: 1px solid #facc15; }
+    </style>
+</head>
+<body>
+<div class="double-border">
+<div class="container">
+    <div class="sidebar">
+        <h3>📚 课程目录</h3>
+        <ul class="chapter-list">
+            <li><a href="01.html" class="">第1章 Streamlit初体验</a></li>
+<li><a href="02.html" class="">第2章 核心概念与运行机制</a></li>
+<li><a href="03.html" class="">第3章 文本与数据展示</a></li>
+<li><a href="04.html" class="">第4章 交互控件（上）</a></li>
+<li><a href="05.html" class="">第5章 交互控件（下）</a></li>
+<li><a href="06.html" class="">第6章 布局与容器</a></li>
+<li><a href="07.html" class="">第7章 状态管理</a></li>
+<li><a href="08.html" class="">第8章 图表与可视化</a></li>
+<li><a href="09.html" class="">第9章 地图与地理数据</a></li>
+<li><a href="10.html" class="">第10章 多媒体与文件</a></li>
+<li><a href="11.html" class="">第11章 进度与状态指示</a></li>
+<li><a href="12.html" class="">第12章 高级缓存</a></li>
+<li><a href="13.html" class="">第13章 会话状态进阶</a></li>
+<li><a href="14.html" class="">第14章 自定义组件</a></li>
+<li><a href="15.html" class="active">第15章 主题与样式</a></li>
+<li><a href="16.html" class="">第16章 多页面应用</a></li>
+<li><a href="17.html" class="">第17章 数据库集成</a></li>
+<li><a href="18.html" class="">第18章 API与网络请求</a></li>
+<li><a href="19.html" class="">第19章 文件处理与导出</a></li>
+<li><a href="20.html" class="">第20章 机器学习模型部署</a></li>
+<li><a href="21.html" class="">第21章 自然语言处理应用</a></li>
+<li><a href="22.html" class="">第22章 图像处理应用</a></li>
+<li><a href="23.html" class="">第23章 时间序列分析</a></li>
+<li><a href="24.html" class="">第24章 仪表盘构建</a></li>
+<li><a href="25.html" class="">第25章 用户认证与权限</a></li>
+<li><a href="26.html" class="">第26章 性能优化</a></li>
+<li><a href="27.html" class="">第27章 测试与调试</a></li>
+<li><a href="28.html" class="">第28章 部署与运维</a></li>
+<li><a href="29.html" class="">第29章 实战项目一</a></li>
+<li><a href="30.html" class="">第30章 实战项目二</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <h2>15、主题与样式：内置主题配置、自定义CSS、st.markdown样式注入、暗色模式适配</h2>
+
+<p>说实话，很多做数据应用的朋友，一开始都不太在意界面好不好看。我自己也是。最早用Streamlit搭工具时，满脑子都是「功能跑通就行」。直到有一次给客户演示，对方盯着那个默认的灰色背景看了半天，问了一句：「这玩意儿能换个皮肤吗？」</p>
+<p>嗯，从那天起，我开始认真研究Streamlit的主题和样式。你想想看，一个工具好不好用是一回事，看着舒不舒服，其实直接影响用户对你的信任感。今天我们就来聊聊，怎么让Streamlit应用「穿上一件得体的衣服」。</p>
+
+<h3>15.1 内置主题配置：三分钟搞定基础风格</h3>
+
+<p>Streamlit从0.86版本开始，就内置了主题配置功能。说白了，你不需要写一行CSS，就能改掉整个应用的色调。</p>
+<p>怎么做？在项目根目录下创建一个<code>.streamlit/config.toml</code>文件，然后写上这些：</p>
+
+<pre><code>[theme]
+primaryColor = "#FF4B4B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F0F2F6"
+textColor = "#31333F"
+font = "sans serif"
+</code></pre>
+
+<p>就这么简单。保存后刷新页面，整个应用的配色就变了。我在项目中经常用这套配置来快速匹配公司品牌色，省时省力。</p>
+
+<div class="highlight">
+  <p><strong>核心参数一览：</strong></p>
+  <table>
+    <tr>
+      <th>参数名</th>
+      <th>作用</th>
+      <th>我的建议值</th>
+    </tr>
+    <tr>
+      <td>primaryColor</td>
+      <td>主色调，按钮、链接、选中项</td>
+      <td>品牌色或#0068C9</td>
+    </tr>
+    <tr>
+      <td>backgroundColor</td>
+      <td>页面主背景</td>
+      <td>白色或浅灰</td>
+    </tr>
+    <tr>
+      <td>secondaryBackgroundColor</td>
+      <td>侧边栏、卡片背景</td>
+      <td>比主背景深一点</td>
+    </tr>
+    <tr>
+      <td>textColor</td>
+      <td>正文颜色</td>
+      <td>不要用纯黑，用深灰</td>
+    </tr>
+    <tr>
+      <td>font</td>
+      <td>字体族</td>
+      <td>sans serif 或 monospace</td>
+    </tr>
+  </table>
+</div>
+
+<div class="tip">
+  <p><strong>小技巧：</strong>我个人习惯把primaryColor设得稍微亮一点，这样按钮和交互元素在页面上更突出。但别用太刺眼的颜色，比如纯红或纯绿，看久了眼睛累。</p>
+</div>
+
+<h3>15.2 自定义CSS：当内置主题不够用时</h3>
+
+<p>内置主题虽然方便，但能改的东西有限。比如你想调整侧边栏的宽度、修改表格的边框样式、或者给某个组件加个阴影——这时候就需要自定义CSS了。</p>
+<p>Streamlit提供了一个很巧妙的方法：用<code>st.markdown</code>配合<code>unsafe_allow_html=True</code>来注入CSS。看代码：</p>
+
+<pre><code>import streamlit as st
+
+# 注入自定义CSS
+st.markdown("""
+&lt;style&gt;
+    /* 调整侧边栏宽度 */
+    .css-1d391kg {width: 300px;}
+    
+    /* 给主区域加个淡蓝色背景 */
+    .main .block-container {
+        background-color: #f0f8ff;
+        padding: 2rem;
+        border-radius: 10px;
+    }
+    
+    /* 美化表格 */
+    .dataframe {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .dataframe th {
+        background-color: #0068C9;
+        color: white;
+    }
+&lt;/style&gt;
+""", unsafe_allow_html=True)
+
+st.title("自定义样式的页面")
+st.dataframe({"姓名": ["张三", "李四"], "分数": [95, 88]})
+</code></pre>
+
+<p>这里要注意一点：Streamlit的CSS类名在不同版本之间可能会变。我曾经在升级Streamlit版本后，发现之前写的CSS选择器全失效了，排查了半天。后来我学乖了——用浏览器的开发者工具（F12）直接查看元素的实际类名，再写CSS。</p>
+
+<div class="warning">
+  <p><strong>避坑指南：</strong>我曾经因为用了<code>!important</code>来覆盖样式，结果导致后续所有组件都受影响。建议尽量用更具体的选择器，少用<code>!important</code>。如果非要覆盖，记得只针对特定容器。</p>
+</div>
+
+<h3>15.3 st.markdown样式注入：更精细的控制</h3>
+
+<p>除了全局CSS，你还可以针对某一段文字或某个组件单独设置样式。这就是<code>st.markdown</code>的另一个妙用——直接在Markdown里写HTML和行内样式。</p>
+
+<pre><code>st.markdown("""
+&lt;div style="
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+    border-radius: 15px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+"&gt;
+    &lt;h2&gt;🎉 欢迎来到数据看板&lt;/h2&gt;
+    &lt;p&gt;这是用Streamlit打造的个性化界面&lt;/p&gt;
+&lt;/div&gt;
+""", unsafe_allow_html=True)
+</code></pre>
+
+<p>你看，这样就能做出一个带渐变背景和阴影的卡片。我在做内部工具时，经常用这种方式来突出显示关键指标或警告信息。比默认的纯文本醒目多了。</p>
+
+<div class="highlight">
+  <p><strong>实用场景：</strong></p>
+  <ul>
+    <li>给KPI数字加个彩色背景框</li>
+    <li>用不同颜色的标签区分数据状态</li>
+    <li>在报告头部加一个品牌横幅</li>
+    <li>自定义进度条的颜色和动画</li>
+  </ul>
+</div>
+
+<h3>15.4 暗色模式适配：让眼睛舒服一点</h3>
+
+<p>现在很多用户喜欢暗色模式，尤其是晚上用应用的时候。Streamlit从1.15版本开始，支持了暗色模式的自动切换。你只需要在<code>config.toml</code>里加上：</p>
+
+<pre><code>[theme]
+base = "dark"
+</code></pre>
+
+<p>但问题来了——如果你自定义了CSS，暗色模式下这些样式可能就不合适了。比如你给背景设了白色，暗色模式下就会显得很刺眼。</p>
+<p>解决办法是用CSS的<code>prefers-color-scheme</code>媒体查询：</p>
+
+<pre><code>st.markdown("""
+&lt;style&gt;
+    /* 亮色模式 */
+    .main .block-container {
+        background-color: #ffffff;
+        color: #31333F;
+    }
+    
+    /* 暗色模式 */
+    @media (prefers-color-scheme: dark) {
+        .main .block-container {
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+        }
+    }
+&lt;/style&gt;
+""", unsafe_allow_html=True)
+</code></pre>
+
+<p>这样，你的自定义样式就能自动适配用户的系统主题了。我个人建议，在做暗色模式时，不要直接用纯黑背景，用深灰（比如#1e1e1e）会更柔和。文字颜色也别用纯白，用浅灰（#e0e0e0）看起来更舒服。</p>
+
+<div class="tip">
+  <p><strong>我的经验：</strong>暗色模式下，图表的配色也要跟着调整。比如亮色模式下用蓝色柱状图，暗色模式下可以换成青色或橙色，对比度更好。你可以在代码里判断当前主题，动态切换图表颜色。</p>
+</div>
+
+<h3>15.5 知识体系总览</h3>
+
+<p>下面这张图，帮你理清本章的核心脉络：</p>
+
+<svg width="800" height="400" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="800" height="400" fill="#f8f9fa" rx="10"/>
+  
+  <!-- 中心节点 -->
+  <rect x="300" y="20" width="200" height="50" rx="25" fill="#0068C9"/>
+  <text x="400" y="52" text-anchor="middle" fill="white" font-size="18" font-weight="bold">Streamlit主题与样式</text>
+  
+  <!-- 分支1：内置主题 -->
+  <rect x="50" y="120" width="180" height="40" rx="8" fill="#4CAF50"/>
+  <text x="140" y="146" text-anchor="middle" fill="white" font-size="14">内置主题配置</text>
+  <line x1="300" y1="70" x2="140" y2="120" stroke="#4CAF50" stroke-width="2"/>
+  <text x="140" y="190" text-anchor="middle" fill="#333" font-size="12">config.toml 文件</text>
+  <text x="140" y="210" text-anchor="middle" fill="#333" font-size="12">5个核心参数</text>
+  <text x="140" y="230" text-anchor="middle" fill="#333" font-size="12">快速品牌适配</text>
+  
+  <!-- 分支2：自定义CSS -->
+  <rect x="310" y="120" width="180" height="40" rx="8" fill="#FF9800"/>
+  <text x="400" y="146" text-anchor="middle" fill="white" font-size="14">自定义CSS</text>
+  <line x1="400" y1="70" x2="400" y2="120" stroke="#FF9800" stroke-width="2"/>
+  <text x="400" y="190" text-anchor="middle" fill="#333" font-size="12">st.markdown注入</text>
+  <text x="400" y="210" text-anchor="middle" fill="#333" font-size="12">选择器与覆盖</text>
+  <text x="400" y="230" text-anchor="middle" fill="#333" font-size="12">组件级样式</text>
+  
+  <!-- 分支3：样式注入 -->
+  <rect x="570" y="120" width="180" height="40" rx="8" fill="#9C27B0"/>
+  <text x="660" y="146" text-anchor="middle" fill="white" font-size="14">样式注入</text>
+  <line x1="500" y1="70" x2="660" y2="120" stroke="#9C27B0" stroke-width="2"/>
+  <text x="660" y="190" text-anchor="middle" fill="#333" font-size="12">行内样式</text>
+  <text x="660" y="210" text-anchor="middle" fill="#333" font-size="12">HTML+CSS混合</text>
+  <text x="660" y="230" text-anchor="middle" fill="#333" font-size="12">卡片/横幅制作</text>
+  
+  <!-- 分支4：暗色模式 -->
+  <rect x="180" y="290" width="180" height="40" rx="8" fill="#607D8B"/>
+  <text x="270" y="316" text-anchor="middle" fill="white" font-size="14">暗色模式适配</text>
+  <line x1="270" y1="230" x2="270" y2="290" stroke="#607D8B" stroke-width="2"/>
+  <text x="270" y="360" text-anchor="middle" fill="#333" font-size="12">prefers-color-scheme</text>
+  <text x="270" y="380" text-anchor="middle" fill="#333" font-size="12">双主题样式切换</text>
+  
+  <!-- 分支5：最佳实践 -->
+  <rect x="440" y="290" width="180" height="40" rx="8" fill="#E91E63"/>
+  <text x="530" y="316" text-anchor="middle" fill="white" font-size="14">最佳实践</text>
+  <line x1="530" y1="230" x2="530" y2="290" stroke="#E91E63" stroke-width="2"/>
+  <text x="530" y="360" text-anchor="middle" fill="#333" font-size="12">避免!important</text>
+  <text x="530" y="380" text-anchor="middle" fill="#333" font-size="12">版本兼容检查</text>
+</svg>
+
+<p>这张图把本章的五个核心知识点串起来了。从最基础的内置主题，到进阶的自定义CSS，再到精细的样式注入和暗色模式适配，最后是实战中的最佳实践。你按这个顺序学，思路会很清楚。</p>
+
+<h3>15.6 实战建议</h3>
+
+<p>最后，给你几个我在项目中总结出来的建议：</p>
+
+<ul>
+  <li><strong>先内置，后自定义</strong>：能用config.toml解决的问题，就别写CSS。维护成本低很多。</li>
+  <li><strong>CSS注入写在最前面</strong>：我习惯在<code>st.set_page_config()</code>之后，第一个<code>st.markdown</code>就用来注入全局样式。这样后续所有组件都能用到。</li>
+  <li><strong>暗色模式一定要测</strong>：别以为写了媒体查询就万事大吉。实际测试时，有些组件在暗色模式下可能看不清，比如浅色背景上的浅色文字。</li>
+  <li><strong>保持一致性</strong>：整个应用的配色、字体、间距要统一。不要一个页面用圆角，另一个页面用直角，看着很割裂。</li>
+</ul>
+
+<div class="highlight">
+  <p><strong>一句话总结：</strong>主题和样式不是锦上添花，而是用户体验的基础。花半小时把界面调舒服了，用户对你的数据信任度能提升一大截。</p>
+</div>
+
+<footer>
+  <p>公众号：蓝海资料掘金营，微信deep3321</p>
+</footer>
+        <div class="footer-nav">
+            <a href="14.html">← 上一章</a>
+            <a href="index.html">📖 返回目录</a>
+            <a href="16.html">下一章 →</a>
+        </div>
+        <footer>公众号:蓝海资料掘金营，微信deep3321</footer>
+    </div>
+</div>
+</div>
+</body>
+</html>
