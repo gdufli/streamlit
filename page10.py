@@ -41,7 +41,7 @@ left_col, right_col = st.columns([2, 1])
 with left_col:
     st.subheader("月度趋势")
     # 模拟趋势数据
-    dates = pd.date_range("2024-01-01", periods=12, freq="M")
+    dates = pd.date_range("2024-01-01", periods=12, freq="ME")
     values = np.random.randint(100, 500, 12)
     trend_df = pd.DataFrame({"日期": dates, "销售额": values})
     st.line_chart(trend_df.set_index("日期"))
