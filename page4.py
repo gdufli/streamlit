@@ -61,7 +61,7 @@ if uploaded_img is not None:
 
 # 音频播放
 st.write('wav波形文件')
-audio_file = open("data/ring10.wav", "rb")
+audio_file = open("data/Ring10.wav", "rb")
 audio_bytes = audio_file.read()
 st.audio(audio_bytes, format="audio/wav", start_time=10,width=500)
 
