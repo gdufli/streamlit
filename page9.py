@@ -39,12 +39,11 @@ st.subheader('滚动统计')
 window = st.slider('滚动窗口大小（天）', min_value=3, max_value=60, value=7)
 
 filtered_df['滚动均值'] = filtered_df['数值'].rolling(window=window).mean()
-filtered_df['滚动标准差'] = filtered_df['数值'].rolling(window=window).std()
 
 # 绘制时间序列折线图
 fig, ax=plt.subplots()
-plt.plot(filtered_df['日期'],filtered_df['数值'],label='数值')
-plt.plot(filtered_df['日期'],filtered_df['滚动均值'],label='滚动均值')
+plt.plot(filtered_df['日期'],filtered_df['数值'],label='close')
+plt.plot(filtered_df['日期'],filtered_df['滚动均值'],label=f'Rolling Mean{window}')
 plt.legend()
 st.pyplot(fig)
 
