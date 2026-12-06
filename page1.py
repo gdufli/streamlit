@@ -47,7 +47,7 @@ with st.echo():
 st.write('matplotlib的图形可在streamlit中显示')   
 with st.echo():
     products = pd.DataFrame({
-        '产品': ['手机', '电脑', '平板'],
+        '产品': ['Mobile', 'PC', 'Tablet'],
         '销量': [320, 280, 190, ],
     }).set_index('产品')
 
