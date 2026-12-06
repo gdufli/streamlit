@@ -4,3 +4,4 @@ baostock
 openpyxl
 numpy
 pandas
+joblib
