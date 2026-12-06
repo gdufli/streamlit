@@ -8,6 +8,7 @@ joblib
 sqlalchemy
 openpyxl
 plotly
+sqlalchemy
 
 
 

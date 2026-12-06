@@ -1,6 +1,7 @@
 import sqlite3
 import pandas as pd
 import streamlit as st
+import sqlalchemy
 #from sqlalchemy import text
 #from sqlalchemy import create_engine
 
@@ -23,7 +24,7 @@ def create_db():
 create_db()  # 创建数据库
 
 st.write('示例数据库为sqlite3, 对应 data/myapp.db 文件')
-engine = create_engine("sqlite:///data/myapp.db")
+engine = sqlalchemy.create_engine("sqlite:///data/myapp.db")
 
 df = pd.read_sql("SELECT * FROM users", engine) # 读取数据
 st.table(df)
@@ -46,7 +47,7 @@ with st.form("add_form", enter_to_submit=False):  # 表单
    
     userid = st.number_input("待修改记录的ID(修改数据在上面框中输入)",3)    
     if st.form_submit_button("修改"):
-        sql = text("UPDATE users SET name=:name, age=:age, city=:city WHERE id=:id")
+        sql = sqlalchemy.text("UPDATE users SET name=:name, age=:age, city=:city WHERE id=:id")
         with engine.connect() as conn:
             result = conn.execute(sql, {"name": name, "age": age, "city": city, "id": userid})
             conn.commit()
@@ -60,7 +61,7 @@ with st.form("add_form", enter_to_submit=False):  # 表单
 delete_id = st.number_input("输入要删除的ID", 1)
 if st.button("删除"):
     with engine.connect() as conn:
-        conn.execute(text(f"DELETE FROM users WHERE id = {delete_id}"))  # 新版sqlalchemy必须将字符串用text处理，防止SQL注入
+        conn.execute(sqlalchemy.text(f"DELETE FROM users WHERE id = {delete_id}"))  # 新版sqlalchemy必须将字符串用text处理，防止SQL注入
         conn.commit()
     st.success("删除成功！")
     st.rerun()
