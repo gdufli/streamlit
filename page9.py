@@ -43,8 +43,8 @@ filtered_df['滚动标准差'] = filtered_df['数值'].rolling(window=window).st
 
 # 绘制时间序列折线图
 fig, ax=plt.subplots()
-ax.plot(filtered_df['日期'],filtered_df['数值'],label='数值')
-ax.plot(filtered_df['日期'],filtered_df['滚动均值'],label='滚动均值')
+plt.plot(filtered_df['日期'],filtered_df['数值'],label='数值')
+plt.plot(filtered_df['日期'],filtered_df['滚动均值'],label='滚动均值')
 plt.legend()
 st.pyplot(fig)
 
