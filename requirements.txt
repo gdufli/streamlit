@@ -6,8 +6,7 @@ baostock
 scikit-learn
 joblib
 sqlalchemy
-sqlite3
-plotly
 openpyxl
+
 
 
