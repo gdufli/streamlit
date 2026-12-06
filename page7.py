@@ -1,8 +1,8 @@
 import sqlite3
-import streamlit as st
 import pandas as pd
-from sqlalchemy import create_engine
+import streamlit as st
 from sqlalchemy import text
+from sqlalchemy import create_engine
 
 # 连接SQLite数据库（文件会自动创建）
 def create_db():
