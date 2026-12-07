@@ -47,12 +47,17 @@ with st.echo():
 st.write('matplotlib的图形可在streamlit中显示')   
 with st.echo():
     products = pd.DataFrame({
-        '产品': ['Mobile', 'PC', 'Tablet'],
+        '产品': ['Mobile', 'PC', 'Tablet平板'],
         '销量': [320, 280, 190, ],
     }).set_index('产品')
 
     plt.style.use('seaborn-v0_8')                # 设置seaborn绘图风格
-    plt.rcParams['font.sans-serif'] = ['SimHei'] # 需要重设中文字体
+    plt.rcParams['font.family'] = [
+    'Microsoft YaHei',      # Windows 常见
+    'SimHei',               # Windows 备选
+    'WenQuanYi Micro Hei',  # Linux 常见
+    'Noto Sans CJK SC',     # Linux 备选
+    ]
     figure, ax=plt.subplots()     # 在streamlit中要先获取figure
     ax.bar(products.index,products['销量'],color=['red','green','blue'],alpha=0.5,width=0.3)
     st.pyplot(figure, width=600)  # 用 pyplot 显示 figure

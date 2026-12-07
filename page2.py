@@ -30,7 +30,7 @@ col1.write(f"触发器的值: {toggle}")
 select_slider = col2.slider("滑动条控件",value=(0, 10),)
 col2.write(f"滑动条控件的值: {select_slider}")
 
-show_data = col1.checkbox("显示数据",persist_state="session", key='showdata')  # 切换页面时记住原状态
+show_data = col1.checkbox("显示数据", key='showdata')  # 切换页面时记住原状态
 df= pd.DataFrame(np.random.randint(1,20,(3,2)),columns=['A','B'])
 if show_data:
     col1.table(df)
