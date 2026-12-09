@@ -10,6 +10,8 @@ openpyxl
 plotly
 sqlalchemy
 seaborn
+reportlab
+
 
 
 
