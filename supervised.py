@@ -23,6 +23,14 @@ from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 
+
+# 上传的 .ttc 字体文件路径
+import matplotlib.font_manager as fm
+font_path = "wqy-microhei.ttc"
+font_prop = fm.FontProperties(fname=font_path)
+if not os.path.exists(font_path):
+    st.write('缺少Linux平台上使用的 wqy-microhei.ttc中文字体文件')
+
 # 页面配置
 st.title("🏢 有监督分类模型演示")
 st.markdown("上传数据，选择一个字段作为分类目标，其余字段作为特征，训练逻辑回归、决策树和随机森林三种模型并评估效果。")
@@ -264,8 +272,8 @@ if uploaded_file is not None:
         sns.heatmap(res["cm"], annot=True, fmt="d", cmap="Blues",
                     xticklabels=[f"预测{str(l)}" for l in y_labels],
                     yticklabels=[f"实际{str(l)}" for l in y_labels], ax=ax_cm)
-        ax_cm.set_ylabel("实际")
-        ax_cm.set_xlabel("预测")
+        ax_cm.set_ylabel("实际",fontproperties=font_prop)
+        ax_cm.set_xlabel("预测",fontproperties=font_prop)
         st.pyplot(fig_cm,width=600)
 
     with col_right:
@@ -286,8 +294,8 @@ if uploaded_file is not None:
             fpr, tpr, _ = roc_curve(y_test, results[name]["y_proba"][:, 1])
             ax_roc.plot(fpr, tpr, label=f"{name} (AUC={results[name]['auc']:.3f})")
         ax_roc.plot([0, 1], [0, 1], "k--", label="随机猜测")
-        ax_roc.set_xlabel("假正率 (FPR)")
-        ax_roc.set_ylabel("真正率 (TPR)")
+        ax_roc.set_xlabel("假正率 (FPR)",fontproperties=font_prop)
+        ax_roc.set_ylabel("真正率 (TPR)",fontproperties=font_prop)
         ax_roc.legend()
         st.pyplot(fig_roc,width=600)
     else:
@@ -298,8 +306,8 @@ if uploaded_file is not None:
             fpr, tpr, _ = roc_curve(y_bin, res["y_proba"][:, idx])
             ax_roc.plot(fpr, tpr, label=f"类别 {label}")
         ax_roc.plot([0, 1], [0, 1], "k--", label="随机猜测")
-        ax_roc.set_xlabel("假正率 (FPR)")
-        ax_roc.set_ylabel("真正率 (TPR)")
+        ax_roc.set_xlabel("假正率 (FPR)",fontproperties=font_prop)
+        ax_roc.set_ylabel("真正率 (TPR)",fontproperties=font_prop)
         ax_roc.legend()
         st.pyplot(fig_roc,width=600)
 
@@ -420,8 +428,8 @@ if uploaded_file is not None:
             sns.heatmap(r["cm"], annot=True, fmt="d", cmap="Blues",
                         xticklabels=[f"预测{str(l)}" for l in y_labels],
                         yticklabels=[f"实际{str(l)}" for l in y_labels], ax=ax_cm)
-            ax_cm.set_ylabel("实际")
-            ax_cm.set_xlabel("预测")
+            ax_cm.set_ylabel("实际",fontproperties=font_prop)
+            ax_cm.set_xlabel("预测",fontproperties=font_prop)
             img_cm = io.BytesIO()
             fig_cm.savefig(img_cm, format="png", dpi=120, bbox_inches="tight")
             plt.close(fig_cm)

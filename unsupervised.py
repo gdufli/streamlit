@@ -8,6 +8,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans, DBSCAN
 from sklearn.decomposition import PCA
 from sklearn.metrics import silhouette_score
+import os
 
 # 页面配置
 st.title("🔍 无监督学习演示 (聚类与降维)")
@@ -22,6 +23,8 @@ plt.rcParams['axes.unicode_minus'] = False
 import matplotlib.font_manager as fm
 font_path = "wqy-microhei.ttc"
 font_prop = fm.FontProperties(fname=font_path)
+if not os.path.exists(font_path):
+    st.write('缺少Linux平台上使用的 wqy-microhei.ttc中文字体文件')
 
 # ---------- 1. 文件上传 ----------
 st.header("1. 上传数据文件")
@@ -132,11 +135,11 @@ if uploaded_file is not None:
         # 如果是 K-Means，把聚类中心也画上去
         if centers is not None:
             centers_pca = pca.transform(centers)
-            ax_pca.scatter(centers_pca[:, 0], centers_pca[:, 1], c='black', marker='*', s=250, label='聚类中心')
+            ax_pca.scatter(centers_pca[:, 0], centers_pca[:, 1], c='black', marker='*', s=250, label='Cluster Center')
             
-        ax_pca.set_xlabel(f"主成分 1 (解释方差 {pca.explained_variance_ratio_[0]:.1%})")
-        ax_pca.set_ylabel(f"主成分 2 (解释方差 {pca.explained_variance_ratio_[1]:.1%})")
-        ax_pca.set_title(f"{algo} 聚类结果 (PCA 降维)")
+        ax_pca.set_xlabel(f"主成分 1 (解释方差 {pca.explained_variance_ratio_[0]:.1%})",fontproperties=font_prop)
+        ax_pca.set_ylabel(f"主成分 2 (解释方差 {pca.explained_variance_ratio_[1]:.1%})",fontproperties=font_prop)
+        ax_pca.set_title(f"{algo} 聚类结果 (PCA 降维)",fontproperties=font_prop)
         
         # 处理图例（只保留一份）
         handles, labels_legend = ax_pca.get_legend_handles_labels()
@@ -171,7 +174,7 @@ if uploaded_file is not None:
                 km.fit(X_scaled)
                 sse.append(km.inertia_)
                 
-            fig_elbow, ax_elbow = plt.subplots(figsize=(4, 3))
+            fig_elbow, ax_elbow = plt.subplots()
             ax_elbow.plot(k_range, sse, marker='o', linestyle='-', color='b')
             ax_elbow.set_xlabel("簇的数量 (K)",fontproperties=font_prop)
             ax_elbow.set_ylabel("SSE (误差平方和)",fontproperties=font_prop)
