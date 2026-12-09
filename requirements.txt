@@ -9,6 +9,8 @@ sqlalchemy
 openpyxl
 plotly
 sqlalchemy
+seaborn
+
 
 
 
