@@ -17,6 +17,12 @@ st.markdown("上传数据，选择特征，体验 K-Means、DBSCAN 聚类和 PCA
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Arial Unicode MS', 'sans-serif']
 plt.rcParams['axes.unicode_minus'] = False
 
+
+# 上传的 .ttc 字体文件路径
+import matplotlib.font_manager as fm
+font_path = "wqy-microhei.ttc"
+font_prop = fm.FontProperties(fname=font_path)
+
 # ---------- 1. 文件上传 ----------
 st.header("1. 上传数据文件")
 uploaded_file = st.file_uploader("选择 CSV 或 Excel 文件", type=["csv", "xlsx"])
@@ -167,8 +173,8 @@ if uploaded_file is not None:
                 
             fig_elbow, ax_elbow = plt.subplots(figsize=(4, 3))
             ax_elbow.plot(k_range, sse, marker='o', linestyle='-', color='b')
-            ax_elbow.set_xlabel("簇的数量 (K)")
-            ax_elbow.set_ylabel("SSE (误差平方和)")
-            ax_elbow.set_title("K-Means 肘部法则")
+            ax_elbow.set_xlabel("簇的数量 (K)",fontproperties=font_prop)
+            ax_elbow.set_ylabel("SSE (误差平方和)",fontproperties=font_prop)
+            ax_elbow.set_title("K-Means 肘部法则",fontproperties=font_prop)
             ax_elbow.grid(True)
             st.pyplot(fig_elbow,width=600)
