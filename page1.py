@@ -6,6 +6,17 @@ import matplotlib.pyplot as plt
 plt.rcParams['font.sans-serif'] = ['SimHei']  
 plt.rcParams['axes.unicode_minus'] = False  
 
+import platform
+import os
+import matplotlib.font_manager as fm
+
+if platform.system() != 'Windows':
+    font_path = "wqy-microhei.ttc"
+    font_prop = fm.FontProperties(fname=font_path)
+    st.session_state['font_prop']=font_prop
+else:
+    font_prop=None
+
 st.write('''
 :rainbow[Streamlit 是一个专为数据科学家和 AI 工程师设计的开源 Python 框架，它允许你不写一行前端代码（无需 HTML/CSS/JS），
 只用纯 Python 就能快速构建交互式的数据应用或 Web 仪表盘。]
@@ -47,18 +58,17 @@ with st.echo():
 st.write('matplotlib的图形可在streamlit中显示')   
 with st.echo():
     products = pd.DataFrame({
-        '产品': ['Mobile', 'PC', 'Tablet'],
+        '产品': ['手机', '电脑', '平板'],
         '销量': [320, 280, 190, ],
     }).set_index('产品')
 
     plt.style.use('seaborn-v0_8')                # 设置seaborn绘图风格
-    plt.rcParams['font.family'] = [
-    'Microsoft YaHei',      # Windows 常见
-    'SimHei',               # Windows 备选
-    ]
-    figure, ax=plt.subplots()     # 在streamlit中要先获取figure
+    plt.rcParams['font.family'] = ['SimHei']     # 每次plt.style.use后要重设中文字体
+    figure, ax=plt.subplots()     # 要先获取figure
     ax.bar(products.index,products['销量'],color=['red','green','blue'],alpha=0.5,width=0.3)
-    st.pyplot(figure, width=600)  # 用 pyplot 显示 figure
+    ax.set_xticks(range(len(products.index)), products.index, fontproperties=font_prop)
+    st.pyplot(figure, width=600)  # 用pyplot显示figure
+    st.write('font',font_prop)
 
 with st.echo():
     st.write('不同的信息显示方式')
