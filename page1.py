@@ -68,7 +68,6 @@ with st.echo():
     ax.bar(products.index,products['销量'],color=['red','green','blue'],alpha=0.5,width=0.3)
     ax.set_xticks(range(len(products.index)), products.index, fontproperties=font_prop)
     st.pyplot(figure, width=600)  # 用pyplot显示figure
-    st.write('font',font_prop)
 
 with st.echo():
     st.write('不同的信息显示方式')
