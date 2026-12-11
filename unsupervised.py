@@ -2,6 +2,9 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+plt.rcParams['font.sans-serif'] = ['SimHei']
+plt.rcParams['axes.unicode_minus'] = False
+
 import seaborn as sns
 import io
 from sklearn.preprocessing import StandardScaler
@@ -14,17 +17,11 @@ import os
 st.title("🔍 无监督学习演示 (聚类与降维)")
 st.markdown("上传数据，选择特征，体验 K-Means、DBSCAN 聚类和 PCA 降维可视化。")
 
-# 设置中文字体，防止图表乱码（针对 Windows/Linux 常见字体）
-plt.rcParams['font.sans-serif'] = ['SimHei', 'Arial Unicode MS', 'sans-serif']
-plt.rcParams['axes.unicode_minus'] = False
 
-
-# 上传的 .ttc 字体文件路径
-import matplotlib.font_manager as fm
-font_path = "wqy-microhei.ttc"
-font_prop = fm.FontProperties(fname=font_path)
-if not os.path.exists(font_path):
-    st.write('缺少Linux平台上使用的 wqy-microhei.ttc中文字体文件')
+if 'font_prop' in st.session_state:
+    font_prop =st.session_state['font_prop'] # 在首页page1中注册了字体文件
+else:
+    font_prop=None
 
 # ---------- 1. 文件上传 ----------
 st.header("1. 上传数据文件")
