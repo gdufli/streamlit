@@ -13,7 +13,8 @@ seaborn
 reportlab
 brotli>=1.2
 openai
-
+codebuddy-agent-sdk   
+nest_asyncio
 
 
 

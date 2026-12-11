@@ -17,13 +17,15 @@ page12 = st.Page("2/showdata.py", title="示例2(数据上传并展示)", icon="
 page13 = st.Page("chatbot.py", title="示例3(聊天机器人)", icon="🤖")
 page14 = st.Page("supervised.py", title="示例4(有监督学习)", icon="🏢")
 page15 = st.Page("unsupervised.py", title="示例5(无监督学习)", icon="🔍")
-
+page16 = st.Page("workagent.py", title="示例6(workbuddy智能体)", icon="🤖")
 
 # 创建导航
 pg = st.navigation([page1, page2, page3, page4, page5, page6,
                     page7,page8,page9,page10,page11,page12,
-                    page13,  # 聊天
-                    page14,page15])
+                    page13,  # 聊天, 需要 deepseek 的 API_KEY
+                    page14,page15,
+                    page16, # 智能体, 需要 workbuddy的API_KEY
+                    ])
 st.set_page_config(page_title="streamlit展示", layout="wide")
 
 pg.run()
