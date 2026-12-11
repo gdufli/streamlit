@@ -11,6 +11,8 @@ plotly
 sqlalchemy
 seaborn
 reportlab
+brotli>=1.2
+
 
 
 
