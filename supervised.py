@@ -24,12 +24,10 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 
 
-# 上传的 .ttc 字体文件路径
-import matplotlib.font_manager as fm
-font_path = "wqy-microhei.ttc"
-font_prop = fm.FontProperties(fname=font_path)
-if not os.path.exists(font_path):
-    st.write('缺少Linux平台上使用的 wqy-microhei.ttc中文字体文件')
+if 'font_prop' in st.session_state:
+    font_prop =st.session_state['font_prop'] # 在首页page1中注册了字体文件
+else:
+    font_prop=None
 
 # 页面配置
 st.title("🏢 有监督分类模型演示")
@@ -48,7 +46,7 @@ if uploaded_file is not None:
     st.success(f"数据加载成功：{df.shape[0]} 行，{df.shape[1]} 列")
 
     with st.expander("查看原始数据预览"):
-        st.dataframe(df.head(10))
+        st.dataframe(df.head())
 
     # ---------- 2. 选择 y 字段与预处理 ----------
     st.header("2. 选择分类目标与数据预处理")
@@ -78,7 +76,7 @@ if uploaded_file is not None:
     plt.xticks(s.index)
     st.pyplot(fig, width=600)
     
-    # 其余字段作为 X 变量
+    # 其余数值字段都作为 X 变量
     all_features = [c for c in df.columns if c != y_col]
     numeric_features = df[all_features].select_dtypes(include=[np.number]).columns.tolist()
 
@@ -123,8 +121,10 @@ if uploaded_file is not None:
     st.subheader("特征相关性热力图")
     if len(selected_features) <= 20:
         fig, ax = plt.subplots(figsize=(10, 6))
-        sns.heatmap(df_model[selected_features + [y_col]].corr(numeric_only=True), annot=True,
-                    fmt=".2f", cmap="RdBu_r", ax=ax, center=0)
+        dftmp = df_model[selected_features + [y_col]].corr(numeric_only=True)
+        sns.heatmap(dftmp, annot=True, fmt=".2f", cmap="RdBu_r", ax=ax, center=0)
+        ax.set_xticklabels(dftmp.columns.tolist(), rotation=45, ha='right',fontproperties=font_prop)
+        ax.set_yticklabels(dftmp.index.tolist(), rotation=0,fontproperties=font_prop)
         st.pyplot(fig,width=600)
     else:
         st.info("特征数量过多（>20），跳过热力图绘制")
@@ -168,7 +168,7 @@ if uploaded_file is not None:
         progress = st.progress(0)
         for i, (name, model) in enumerate(models.items()):
             if name == "逻辑回归":
-                model.fit(X_train_scaled, y_train)
+                model.fit(X_train_scaled, y_train)  # 逻辑回归才需要做数据标准化
                 y_pred = model.predict(X_test_scaled)
                 y_proba = model.predict_proba(X_test_scaled)
             else:
@@ -177,15 +177,15 @@ if uploaded_file is not None:
                 y_proba = model.predict_proba(X_test)
 
             model_path = f"models/{name}.pkl"
-            joblib.dump(model, model_path)
+            joblib.dump(model, model_path)  # 将模型保存为本地文件
 
             if n_classes == 2:
-                auc_val = roc_auc_score(y_test, y_proba[:, 1])
+                auc_val = roc_auc_score(y_test, y_proba[:, 1])  # 二分类
                 precision_val = precision_score(y_test, y_pred, zero_division=0)
                 recall_val = recall_score(y_test, y_pred, zero_division=0)
                 f1_val = f1_score(y_test, y_pred, zero_division=0)
             else:
-                auc_val = roc_auc_score(y_test, y_proba, multi_class="ovr", average="macro")
+                auc_val = roc_auc_score(y_test, y_proba, multi_class="ovr", average="macro")  # 多分类
                 precision_val = precision_score(y_test, y_pred, average="macro", zero_division=0)
                 recall_val = recall_score(y_test, y_pred, average="macro", zero_division=0)
                 f1_val = f1_score(y_test, y_pred, average="macro", zero_division=0)
@@ -205,7 +205,7 @@ if uploaded_file is not None:
             progress.progress((i + 1) / len(models))
 
         st.success("三个模型训练完成，已保存至 `models/` 目录")
-        st.session_state["results"] = results
+        st.session_state["results"] = results  # results是字典，内含三个模型
         st.session_state["X_train"] = X_train
         st.session_state["X_test"] = X_test
         st.session_state["y_train"] = y_train
@@ -270,8 +270,8 @@ if uploaded_file is not None:
         st.subheader("混淆矩阵")
         fig_cm, ax_cm = plt.subplots(figsize=(6, 5))
         sns.heatmap(res["cm"], annot=True, fmt="d", cmap="Blues",
-                    xticklabels=[f"预测{str(l)}" for l in y_labels],
-                    yticklabels=[f"实际{str(l)}" for l in y_labels], ax=ax_cm)
+                    xticklabels=[f"{str(l)}" for l in y_labels],
+                    yticklabels=[f"{str(l)}" for l in y_labels], ax=ax_cm)
         ax_cm.set_ylabel("实际",fontproperties=font_prop)
         ax_cm.set_xlabel("预测",fontproperties=font_prop)
         st.pyplot(fig_cm,width=600)
@@ -296,7 +296,7 @@ if uploaded_file is not None:
         ax_roc.plot([0, 1], [0, 1], "k--", label="随机猜测")
         ax_roc.set_xlabel("假正率 (FPR)",fontproperties=font_prop)
         ax_roc.set_ylabel("真正率 (TPR)",fontproperties=font_prop)
-        ax_roc.legend()
+        ax_roc.legend(prop=font_prop)
         st.pyplot(fig_roc,width=600)
     else:
         st.caption("多分类 ROC：以选中模型为例，对每个类别绘制“该类 vs 其余”曲线。")
@@ -308,7 +308,7 @@ if uploaded_file is not None:
         ax_roc.plot([0, 1], [0, 1], "k--", label="随机猜测")
         ax_roc.set_xlabel("假正率 (FPR)",fontproperties=font_prop)
         ax_roc.set_ylabel("真正率 (TPR)",fontproperties=font_prop)
-        ax_roc.legend()
+        ax_roc.legend(prop=font_prop)
         st.pyplot(fig_roc,width=600)
 
     # 单样本预测
