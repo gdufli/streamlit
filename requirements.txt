@@ -3,7 +3,7 @@ matplotlib
 numpy
 pandas
 baostock
-scikit-learn
+scikit-learn==1.3.0
 joblib
 sqlalchemy
 openpyxl
