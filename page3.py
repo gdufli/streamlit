@@ -1,6 +1,5 @@
 # page3.py
 import streamlit as st
-
 import pandas as pd
 
 # 生成示例数据
@@ -12,32 +11,34 @@ st.write('数据如下：')
 st.table(df)
 
 st.subheader('文件下载')
-csv = df.to_csv(index=False).encode("gbk") # 将DataFrame转为CSV字节串
 
-st.download_button(
-    label="📥 下载CSV文件",
-    data=csv,
-    file_name="成绩表.csv",
-    mime="text/csv"  
-)
+col1,col2=st.columns(2)
+with col1:
+    csv = df.to_csv(index=False).encode("gbk") # 将DataFrame转为CSV字节串
+    st.download_button(
+        label="📥 下载CSV文件",
+        data=csv,
+        file_name="成绩表.csv",
+        mime="text/csv"  
+    )
 
-from io import BytesIO
-buffer = BytesIO()
-# 将 DataFrame 写入缓冲区
-with pd.ExcelWriter(buffer, engine='openpyxl') as writer:
-    df.to_excel(writer, index=False, sheet_name='Sheet1')
-# 关键一步：将指针移回开头，否则下载的是空文件
-buffer.seek(0)
-st.download_button(
-    label="📥 下载xlsx文件",
-    data=buffer,
-    file_name="成绩表.xlsx",
-    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-)
+with col2:
+    from io import BytesIO
+    buffer = BytesIO()
+    # 将 DataFrame 写入缓冲区
+    with pd.ExcelWriter(buffer, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='Sheet1')
+    # 关键一步：将指针移回开头，否则下载的是空文件
+    buffer.seek(0)
+    st.download_button(
+        label="📥 下载xlsx文件",
+        data=buffer,
+        file_name="成绩表.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
 
 st.subheader('文件上传')
 uploaded_file = st.file_uploader("请上传CSV或xlsx文件", type=["csv","xlsx"])
-
 if uploaded_file is not None:
     # 读取上传的文件
     if uploaded_file.name[-3:].lower()=='csv': # 扩展名
