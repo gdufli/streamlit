@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>财报透视：上市公司财务分析与质量信号 | Python程序设计案例一</title>
+<meta name="description" content="《Python程序设计》AI融合应用教学案例一：杜邦分解与同业对标">
+<style>
+:root{
+  --navy:#12305a; --navy2:#1b4577; --gold:#b08a2e; --gold-soft:#f6efdf;
+  --ink:#1b2430; --muted:#5d6d80; --line:#e4e9f0; --bg:#f4f6f9; --card:#fff;
+  --green:#1f8a5b; --amber:#c9821b; --red:#b93a3a; --blue:#2f6fb3; --purple:#7a5cbf;
+  --shadow:0 1px 2px rgba(16,32,56,.04),0 10px 28px rgba(16,32,56,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-size:15px;line-height:1.72;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;line-height:1.35;margin:0}
+p{margin:.55em 0}
+a{color:var(--navy2)}
+code{background:#f1f4f8;padding:1px 5px;border-radius:4px;font-size:12.5px;font-family:Consolas,"Courier New",monospace}
+pre{background:#0f1e33;color:#e8eef7;padding:14px 16px;border-radius:10px;overflow:auto;font-size:12.5px;line-height:1.65}
+pre code{background:none;color:inherit;padding:0}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1460px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:36px;height:36px;border-radius:9px;background:linear-gradient(140deg,var(--navy),#2f6fb3);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;letter-spacing:.5px}
+.brand-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.brand-txt b{font-size:14px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt span{font-size:11.5px;color:var(--muted)}
+.nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.nav button{border:0;background:transparent;padding:8px 13px;border-radius:8px;cursor:pointer;font-family:inherit;
+  font-size:13.5px;color:var(--muted);transition:.15s}
+.nav button:hover{background:#eef2f7;color:var(--navy)}
+.nav button.on{background:var(--navy);color:#fff}
+
+/* ---------- 布局 ---------- */
+.wrap{max-width:1460px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start}
+main{min-width:0}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-head{margin:4px 0 16px}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+.page-head h1{font-size:26px;color:var(--navy);margin:6px 0 6px}
+.page-head .lead{color:var(--muted);font-size:14px;max-width:860px}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card>h3{font-size:17.5px;color:var(--navy);margin-bottom:6px}
+.card>h3 .num{color:var(--gold);font-size:13px;margin-right:6px;font-family:Consolas,monospace}
+.card .sub{color:var(--muted);font-size:13px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mini{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.mini h4{font-size:14px;color:var(--navy);margin-bottom:4px}
+.mini p{font-size:13px;color:#3c4a5c;margin:0}
+
+/* ---------- KPI ---------- */
+.kpi{background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:700;color:var(--navy);font-family:"DIN Alternate",Consolas,monospace;line-height:1.25}
+.kpi .d{font-size:11.5px;color:var(--muted)}
+.kpi.gold .v{color:var(--gold)} .kpi.red .v{color:var(--red)} .kpi.green .v{color:var(--green)}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f7f9fc;color:#37475b;font-weight:600;font-size:12.5px;white-space:nowrap}
+td.num,th.num{text-align:right;font-family:"DIN Alternate",Consolas,monospace}
+tbody tr:hover{background:#fafcfe}
+.tbl-wrap{overflow:auto;max-width:100%}
+
+/* ---------- 徽标 ---------- */
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-red{background:#f7dede;color:#8f2a2a} .b-amber{background:#fbeacd;color:#8a5a12}
+.b-green{background:#dcefe4;color:#15653f} .b-grey{background:#eef1f5;color:#5a6a7d}
+.b-blue{background:#e0ebf7;color:#1e4f86}
+.pill{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--gold-soft);color:#7b5c15;font-size:11px;font-weight:600}
+
+/* ---------- 控件 ---------- */
+.ctrl{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.ctrl label{font-size:12.5px;color:var(--muted)}
+select,input[type=text]{font-family:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=range]{accent-color:var(--navy);height:4px}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;padding:7px 15px;border-radius:8px;cursor:pointer;
+  font-family:inherit;font-size:13px;transition:.15s}
+.btn:hover{background:var(--navy2)}
+.btn.ghost{background:#fff;color:var(--navy)}
+.btn.ghost:hover{background:#eef2f7}
+.btn.sm{padding:4px 11px;font-size:12.5px}
+.btn.gold{background:var(--gold);border-color:var(--gold)} .btn.gold:hover{filter:brightness(1.06)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---------- 图表 ---------- */
+.chart{width:100%;position:relative}
+.chart canvas{width:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- 伴学助手 ---------- */
+.assistant{position:sticky;top:78px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;height:calc(100vh - 100px);min-height:560px;overflow:hidden}
+.as-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#fbfcfe,#f5f8fb)}
+.as-avatar{width:32px;height:32px;border-radius:9px;background:linear-gradient(140deg,var(--navy),#2f6fb3);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.as-head .t{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.as-head .t b{font-size:13.5px;color:var(--navy)}
+.as-head .t span{font-size:11px;color:var(--muted)}
+.as-head .tools{margin-left:auto}
+.as-head .tools button{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;
+  padding:3px 8px;border-radius:7px;cursor:pointer;font-family:inherit}
+.as-body{flex:1;overflow-y:auto;padding:14px;background:#fbfcfe}
+.msg{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
+.msg .av{width:24px;height:24px;border-radius:7px;flex:none;font-size:10.5px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;background:var(--navy)}
+.msg.user{flex-direction:row-reverse}
+.msg.user .av{background:var(--gold)}
+.msg .bubble{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.2px;line-height:1.68;
+  max-width:100%;overflow-wrap:anywhere}
+.msg.user .bubble{background:var(--navy);color:#fff;border-color:var(--navy)}
+.msg .bubble b{color:var(--navy)}
+.msg.user .bubble b{color:#fff}
+.msg .src{display:block;margin-top:8px;font-size:11px;color:#93a2b4;border-top:1px dashed var(--line);padding-top:6px}
+.typing i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#9fb0c4;margin-right:3px;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.followups{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.followups button{border:1px solid #d8e2ee;background:#f4f8fc;color:var(--navy2);font-size:11.5px;padding:3px 9px;
+  border-radius:999px;cursor:pointer;font-family:inherit}
+.followups button:hover{background:#e6eef8}
+.as-prompts{border-top:1px solid var(--line);background:#fff;max-height:36%;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:#c3d0de transparent;overscroll-behavior:contain}
+.as-prompts::-webkit-scrollbar{width:8px}
+.as-prompts::-webkit-scrollbar-thumb{background:#cfdae6;border-radius:99px;border:2px solid #fff}
+.as-prompts::-webkit-scrollbar-track{background:transparent}
+.as-prompts .ph{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:var(--muted);position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
+.as-prompts .ph b{color:var(--navy);font-size:12.5px;white-space:nowrap}
+.as-prompts .ph span{font-size:11px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-prompts .ph button{margin-left:auto;border:0;background:none;color:var(--blue);font-size:11.5px;cursor:pointer;font-family:inherit}
+.pitem{display:flex;gap:8px;padding:8px 12px;border-bottom:1px dashed var(--line);align-items:flex-start}
+.pitem:hover{background:#f8fbfe}
+.pitem .idx{font-family:Consolas,monospace;font-size:11px;color:#a8b6c6;padding-top:2px;flex:none}
+.pitem .txt{font-size:12.4px;line-height:1.55;color:#314154;flex:1;min-width:0}
+.pitem .act{display:flex;gap:4px;flex:none;padding-top:2px}
+.pitem .act button{border:1px solid var(--line);background:#fff;font-size:11px;padding:2px 7px;border-radius:6px;cursor:pointer;font-family:inherit;color:var(--navy)}
+.pitem .act .go{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pitem .act .opt{color:var(--gold);border-color:#eadfc6;background:#fffdf7}
+.as-input{border-top:1px solid var(--line);padding:10px 12px 12px;background:#fff}
+.as-input textarea{width:100%;height:62px;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  font-family:inherit;font-size:13px;line-height:1.6;outline:none;color:var(--ink)}
+.as-input textarea:focus{border-color:#b9cde4;box-shadow:0 0 0 3px rgba(47,111,179,.08)}
+.as-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.as-row .hint{margin-left:auto;font-size:10.5px;color:#a3b1c1;text-align:right;line-height:1.35}
+.optpanel{display:none;background:#fffdf7;border:1px solid #eadfc6;border-radius:10px;padding:10px;margin-bottom:8px}
+.optpanel.show{display:block}
+.optpanel .oh{font-size:11.5px;color:#8a6a17;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.optpanel .oh .x{margin-left:auto;cursor:pointer;color:#a08a5a}
+.optpanel .tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.optpanel .tags span{background:#f3e8cd;color:#7b5c15;font-size:10.5px;padding:1px 7px;border-radius:999px}
+.optpanel .ot{font-size:12px;color:#3d4b5e;white-space:pre-wrap;max-height:130px;overflow:auto;line-height:1.6;
+  background:#fff;border:1px dashed #e8dcc2;border-radius:8px;padding:8px}
+.settings{display:none;position:absolute;inset:0;background:rgba(12,24,42,.45);z-index:60;padding:24px;align-items:center;justify-content:center}
+.settings.show{display:flex}
+.settings .box{background:#fff;border-radius:14px;padding:18px;width:min(440px,100%)}
+.settings h4{margin-bottom:6px;color:var(--navy)}
+.settings p{font-size:12.5px;color:var(--muted)}
+.settings label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+.settings input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:12.5px}
+
+/* ---------- 移动端 ---------- */
+.fab{display:none;position:fixed;right:16px;bottom:18px;z-index:55;border:0;border-radius:999px;padding:11px 18px;
+  background:var(--navy);color:#fff;font-family:inherit;font-size:13.5px;box-shadow:0 8px 24px rgba(16,32,56,.25);cursor:pointer}
+.as-mask{display:none;position:fixed;inset:0;background:rgba(12,24,42,.35);z-index:45}
+.as-mask.show{display:block}
+@media (max-width:1180px){
+  .wrap{grid-template-columns:1fr;padding:14px}
+  .assistant{position:fixed;right:0;top:0;bottom:0;height:100vh;width:min(420px,92vw);border-radius:0;z-index:50;
+    transform:translateX(105%);transition:transform .25s ease}
+  .assistant.open{transform:none}
+  .fab{display:block}
+  .grid4{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+}
+footer{max-width:1460px;margin:0 auto;padding:8px 20px 30px;color:#9aa8b8;font-size:11.5px;display:flex;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body data-view="brief">
+<div class="topbar"><div class="topbar-in">
+  <div class="brand"><div class="brand-mark">PY</div>
+    <div class="brand-txt"><b>财报透视 · 案例一</b><span>《Python程序设计》· AI 融合应用教学案例</span></div></div>
+  <div class="nav" id="nav">
+<button class="on" data-v="brief">案例背景</button>
+<button data-v="data">数据与口径</button>
+<button data-v="lab">交互实验</button>
+<button data-v="code">代码实验</button>
+<button data-v="task">任务与评价</button>
+</div>
+</div></div>
+
+<div class="wrap">
+<main id="main">
+<section class="view on" id="view-brief">
+  <div class="page-head">
+    <div class="eyebrow">案例一 · 描述与诊断</div>
+    <h1>财报透视：8 家 A 股公司五年面板的杜邦分解与同业对标</h1>
+    <p class="lead">一家公司“看起来不错”，可能只是杠杆高；一个 7.9% 的 ROE，可能已经是 7 倍杠杆撑起来的极限。
+      本案例用 8 家真实上市公司 2021—2025 年的年报数据，让学生先把口径弄对，再把“好或不好”拆成可以逐条质疑的结构。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">01</span>业务问题是哪一句话</h3>
+    <p>风控经理把一份年报推到你面前，只问一句：“这家公司怎么样？”要回答这句话，分析师必须完成四步：
+      <b>确认口径 → 拆解驱动 → 寻找异常 → 给出带条件的结论</b>。四步里最容易跳过的是第一步和第四步：
+      单位混用、时点与期间混用、合并报表与母公司报表混用，任何一种都会让后面的计算全部作废；
+      而结论如果不写适用条件，就会从“分析”变成“表态”。</p>
+    <p>本案例以一个真实切口开场：<b>中国建筑（601668）2025 年 ROE 只有 7.95%</b>，看起来“赚得少”；
+      但把它拆开会发现，它的总资产周转率 0.585 次其实高于 8 家公司中位数 0.570 次，净利率只有 1.88%，
+      权益乘数却高达 7.24 倍。也就是说：<b>它不是不周转，而是“薄利 + 高杠杆”走到了尽头</b>。
+      同一张表里，贵州茅台的 ROE 是 33.6%、净利率 48.8%、权益乘数只有 1.24 倍——两个 7 倍与 1.2 倍的杠杆，
+      过的是完全不同的人生。</p>
+    <div class="grid3">
+      <div class="mini"><h4>问题一：口径</h4><p>归母还是全部？期末还是平均？年报“营业收入”与“营业总收入”差在哪？</p></div>
+      <div class="mini"><h4>问题二：归因</h4><p>ROE 的差距，落在净利率、周转率还是权益乘数？三者能不能互相替代？</p></div>
+      <div class="mini"><h4>问题三：证据</h4><p>“应收账款涨了 31% 而收入降了 4.8%”是风险还是行业惯例？需要哪些科目交叉验证？</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">02</span>为什么要用真实年报，而不是模拟数据</h3>
+    <p>模拟数据可以造得很“干净”，但真实年报里有三样东西是造不出来的：<b>行业差异、口径陷阱、难看的数据</b>。
+      本案例的 8 家公司横跨消费电子、家电、新能源装备、生物医药、建筑工程、食品饮料、半导体、商贸零售，
+      2025 年的 ROE 从 −137%（永辉超市，权益几乎亏光）一路排到 33.6%（贵州茅台）。
+      学生必须自己面对“负权益”“少数股东权益为负”“毛利率 9.9% 与 91.8% 能不能比”这些真实问题。</p>
+    <p>数据来自公开年报（新浪财经财务报表接口，脚本 <code>数据/00_数据下载.py</code> 可一键重抓），
+      金额统一折算为亿元，共 8 家 × 5 年 = 40 条记录、26 个字段。<b>所有数字都可以回到原始报表逐项核对</b>，
+      原始三表也一并保存在 <code>数据/原始三表/</code> 目录中。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">03</span>学习目标与课程模块映射</h3>
+    <div class="grid2">
+      <div class="mini"><h4>学完能做到（可检验）</h4>
+        <p>① 用 pandas 读入面板数据并校验会计恒等式；<br>
+           ② 手算并用代码复现杜邦三因子，误差小于 1e-9；<br>
+           ③ 用同业分位而不是绝对值判断“高低”；<br>
+           ④ 写出“结论—证据—待核实”三段式的一页纸。</p></div>
+      <div class="mini"><h4>对应模块（64 学时中的 4 学时）</h4>
+        <p>M1 数据获取与合规治理（读 CSV、字段字典、缺失与异常）；<br>
+           M2 指标口径与可视化（杜邦分解、同业对标、图表选择）；<br>
+           M4 智能体协同与交付（用伴学助手改写结论、标注 AI 使用声明）。</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">04</span>边界：这不是投资建议</h3>
+    <p>案例使用公开年报数据，公司名称真实，但所有结论只用于教学演示，<b>不构成投资建议，也不构成授信结论</b>。
+      学生在报告里不得出现“建议买入/卖出”“目标价”等表述，应改写为“在……口径下，该公司……指标低于同业中位数，
+      需进一步核实……”。异常不等于造假：应收账款激增可能是行业结算惯例，也可能是收入确认提前，
+      必须回到报表附注与同业分位，才能下判断。</p>
+  </div>
+</section>
+
+<section class="view" id="view-data">
+  <div class="page-head">
+    <div class="eyebrow">数据与口径</div>
+    <h1>先把口径钉死，再开始算</h1>
+    <p class="lead">同一个 ROE，用期末权益和平均权益能差出几个百分点；同一个“净利润”，用归母和全部能差出一倍。
+      这一页把字段、单位、公式和陷阱一次说清。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">01</span>面板长什么样</h3>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>公司（代码）</th><th>行业</th><th class="num">2025 营业收入（亿元）</th><th class="num">2025 归母净利润（亿元）</th><th class="num">2025 ROE</th><th>看点</th></tr>
+      <tr><td>立讯精密（002475）</td><td>消费电子</td><td class="num">3,323.4</td><td class="num">166.0</td><td class="num">19.5%</td><td>周转率 1.08，薄利多销型</td></tr>
+      <tr><td>美的集团（000333）</td><td>家用电器</td><td class="num">4,564.5</td><td class="num">439.5</td><td class="num">19.7%</td><td>净利率 9.6%，杠杆 2.73</td></tr>
+      <tr><td>宁德时代（300750）</td><td>新能源装备</td><td class="num">4,237.0</td><td class="num">722.0</td><td class="num">21.4%</td><td>净利率 17.0%，重资产扩张</td></tr>
+      <tr><td>恒瑞医药（600276）</td><td>生物医药</td><td class="num">316.3</td><td class="num">77.1</td><td class="num">12.6%</td><td>毛利率 86%，几乎无杠杆</td></tr>
+      <tr><td><b>中国建筑（601668）</b></td><td>建筑工程</td><td class="num">20,821.4</td><td class="num">390.7</td><td class="num">7.9%</td><td><b>本案例主角：薄利 + 7.24 倍杠杆</b></td></tr>
+      <tr><td>贵州茅台（600519）</td><td>食品饮料</td><td class="num">1,688.4</td><td class="num">823.2</td><td class="num">33.6%</td><td>净利率 48.8%，杠杆 1.24</td></tr>
+      <tr><td>中芯国际（688981）</td><td>半导体</td><td class="num">673.2</td><td class="num">50.4</td><td class="num">3.3%</td><td>周转率 0.18，重资产低周转</td></tr>
+      <tr><td>永辉超市（601933）</td><td>商贸零售</td><td class="num">535.1</td><td class="num">−25.5</td><td class="num">−137.3%</td><td>连续五年亏损，权益几近耗尽</td></tr>
+    </table>
+    </div>
+    <p class="sub">单位：亿元；ROE 用归母净利润 ÷ 期末归母权益。完整 40 条记录见 <code>数据/上市公司财务数据_2021_2025.csv</code>。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">02</span>字段字典（26 个字段）</h3>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>字段</th><th>口径</th><th>在案例中的用途</th></tr>
+      <tr><td>营业收入 / 营业成本</td><td>合并报表，年度累计，亿元</td><td>净利率、毛利率、周转率</td></tr>
+      <tr><td>净利润 / 归母净利润</td><td>年度累计，亿元（含/不含少数股东）</td><td>ROE、现金含量的分子</td></tr>
+      <tr><td>资产总计 / 负债合计</td><td>年末时点，亿元</td><td>资产负债率、权益乘数、周转率</td></tr>
+      <tr><td>所有者权益合计 / 归母权益</td><td>年末时点，亿元</td><td>ROE 分母、权益乘数分母</td></tr>
+      <tr><td>流动资产 / 流动负债 / 存货</td><td>年末时点，亿元</td><td>流动比率、速动比率、存货周转天数</td></tr>
+      <tr><td>应收账款</td><td>年末净额，亿元</td><td>应收占营收、应收与营收背离</td></tr>
+      <tr><td>经营活动现金流量净额</td><td>年度累计，亿元</td><td>现金含量、利润的现金支撑</td></tr>
+      <tr><td>销售 / 管理 / 财务费用、研发费用</td><td>年度累计，亿元</td><td>费用率、研发强度</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">03</span>三条硬约束（写进报告的“口径声明”）</h3>
+    <div class="grid3">
+      <div class="mini"><h4>约束一：不混时点</h4><p>存量（资产、权益）取期末，流量（收入、利润）取年度累计。想用平均值，就三个因子一起换，不能只换一个。</p></div>
+      <div class="mini"><h4>约束二：恒等式必须成立</h4>
+        <p><code>ROE = 净利率 × 总资产周转率 × 权益乘数</code>，代码里要 <code>assert</code>，误差只允许来自浮点。</p></div>
+      <div class="mini"><h4>约束三：负利润不算比率</h4><p>净利润为负时现金含量不适用，应写“不适用”并说明原因，而不是算出一个 −0.3 的比率。</p></div>
+    </div>
+    <p style="margin-top:10px">本案例的默认口径：<b>ROE = 归母净利润 ÷ 期末归母权益；净利率 = 归母净利润 ÷ 营业收入；
+      总资产周转率 = 营业收入 ÷ 期末资产总计；权益乘数 = 期末资产总计 ÷ 期末归母权益</b>。
+      四者严格满足恒等式。若改用平均权益，ROE 与乘数会同时变化，网页上的“期末/平均”开关可以直接对比。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">04</span>四个真实的口径陷阱</h3>
+    <div class="grid2">
+      <div class="mini"><h4>陷阱一：永辉超市的少数股东权益为负</h4>
+        <p>2023—2025 年其少数股东权益为负（子公司亏损超过少数股东投入），导致<b>归母权益大于所有者权益合计</b>。
+          此时用“全部净利润 ÷ 全部权益”和“归母净利润 ÷ 归母权益”会得到不同的 ROE，必须在报告里说明选了哪个。</p></div>
+      <div class="mini"><h4>陷阱二：中国建筑的“净利润”含少数股东</h4>
+        <p>2025 年净利润 535.6 亿元，归母净利润只有 390.7 亿元，差 145 亿元。用全部净利润算 ROE 会虚高 2 个百分点以上。</p></div>
+      <div class="mini"><h4>陷阱三：毛利率跨行业不可比</h4>
+        <p>中国建筑 9.9%、贵州茅台 91.8%。直接比毛利率是拿“施工总承包”和“高端白酒”比加价率，毫无意义；
+          跨行业只能比趋势和自身历史分位。</p></div>
+      <div class="mini"><h4>陷阱四：存货周转天数要用营业成本</h4>
+        <p>常见错误是拿“存货 ÷ 营业收入 × 360”。正确口径是 <code>360 × 平均存货 ÷ 营业成本</code>；
+          用收入做分母会系统性低估周转天数（因为收入含毛利）。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-lab">
+  <div class="page-head">
+    <div class="eyebrow">交互实验</div>
+    <h1>换一家公司、换一年，结论会怎么变</h1>
+    <p class="lead">下面所有数字都由页面内的真实面板实时计算，不是写死的截图。先猜，再看，最后解释你为什么改了自己的判断。</p>
+  </div>
+
+  <div class="card">
+    <div class="ctrl">
+      <label>公司</label><select id="selCo"></select>
+      <label>年度</label><select id="selYear"></select>
+      <label>ROE 口径</label>
+      <select id="selEq"><option value="end">期末权益（默认）</option><option value="avg">平均权益</option></select>
+      <span class="pill" id="tagInd">—</span>
+    </div>
+    <div class="grid4" id="kpis"></div>
+    <p class="sub" id="kpiNote" style="margin-top:10px"></p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">01</span>杜邦分解：差距到底落在哪一项</h3>
+    <p class="sub">灰柱是同业中位数（同年 8 家公司），深色柱是所选公司。三项相乘等于 ROE，误差只来自四舍五入。</p>
+    <div class="grid3">
+      <div><div class="chart" id="c-npm"></div><div class="legend"><span><i style="background:#12305a"></i>公司</span><span><i style="background:#b9c6d6"></i>同业中位</span></div></div>
+      <div><div class="chart" id="c-turn"></div></div>
+      <div><div class="chart" id="c-mult"></div></div>
+    </div>
+    <div id="dupontText" class="mini" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">02</span>五年 ROE：变化比水平更值得看</h3>
+    <div class="chart" id="c-trend"></div>
+    <div class="legend"><span><i style="background:#12305a"></i>所选公司 ROE</span><span><i style="background:#b08a2e"></i>同业中位 ROE</span></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">03</span>同业分布：同样的 ROE，来路并不相同</h3>
+    <div class="chart" id="c-peer"></div>
+    <p class="sub">横轴净利率、纵轴 ROE、气泡大小=营业收入；虚线为同年中位数。越靠右上，越“又赚钱又会周转”。永辉超市 ROE −137% 超出坐标范围，未入图（否则会把其余 7 家压成一条线）。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">04</span>七条质量信号：红灯要有证据</h3>
+    <div id="signalList"></div>
+    <p class="sub" id="sigSummary"></p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">05</span>同业对标表</h3>
+    <div class="tbl-wrap"><table id="benchTable"></table></div>
+    <p class="sub">分位＝在同一年 8 家公司中的位置（0—100，越大越好）；权益乘数、应收占营收、资产负债率为“越小越好”，已反向计分。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">06</span>同年 8 家公司的信号矩阵</h3>
+    <div class="chart" id="c-heat"></div>
+    <p class="sub">一眼看出“谁在亮红灯”。红黄绿只是提示，不是结论：每一条都要回到原始科目找证据。</p>
+  </div>
+</section>
+
+<section class="view" id="view-code">
+  <div class="page-head">
+    <div class="eyebrow">代码实验</div>
+    <h1>四段代码，把口径变成可复现的脚本</h1>
+    <p class="lead">脚本已随案例包提供（<code>代码/01—05</code>），课堂上建议先关掉答案自己写，再对照。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">01</span>读入与校验：先证明数据是干净的</h3>
+<pre><code>import pandas as pd
+
+df = pd.read_csv("数据/上市公司财务数据_2021_2025.csv", encoding="utf-8-sig", dtype={"代码": str})
+
+# 1) 会计恒等式：资产 = 负债 + 所有者权益
+gap = (df["资产总计"] - df["负债合计"] - df["所有者权益(或股东权益)合计"]).abs()
+print("最大相对偏差", (gap / df["资产总计"]).max())      # 应小于 1e-3
+
+# 2) 单位自检：营业收入 / 资产总计 不应超过 5 倍
+print((df["营业收入"] / df["资产总计"]).max())
+
+# 3) 缺失与异常：先看有没有，再决定怎么处理
+print(df.isna().sum()[df.isna().sum() &gt; 0])</code></pre>
+    <p class="sub">常见错误：<code>read_csv</code> 不加 <code>encoding="utf-8-sig"</code>，第一列列名会带上 <code>\ufeff</code>，后面所有 <code>df["代码"]</code> 全部 KeyError。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">02</span>指标函数：把口径封进一个函数</h3>
+<pre><code>def compute_metrics(df, code, year, eq_mode="end"):
+    g = df[df["代码"] == code].sort_values("年度")
+    r = g[g["年度"] == year].iloc[0]
+    prev = g[g["年度"] == year - 1]
+    eq = r["归属于母公司股东权益合计"]
+    if eq_mode == "avg" and len(prev):
+        eq = (eq + prev.iloc[0]["归属于母公司股东权益合计"]) / 2
+    m = {
+        "ROE": r["归属于母公司所有者的净利润"] / eq,
+        "净利率": r["归属于母公司所有者的净利润"] / r["营业收入"],
+        "总资产周转率": r["营业收入"] / r["资产总计"],
+        "权益乘数": r["资产总计"] / eq,
+    }
+    assert abs(m["ROE"] - m["净利率"] * m["总资产周转率"] * m["权益乘数"]) &lt; 1e-9
+    return m</code></pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">03</span>七条规则：阈值只写一处</h3>
+<pre><code>T = {"cash_red": 0.5, "cash_amber": 0.8, "recv_gap_red": 15, "lev_red": 80, "cr_red": 0.8}
+
+def signal_cash(v):
+    if v != v:            # NaN
+        return "na", "净利润为负，不适用"
+    if v &lt; T["cash_red"]:
+        return "red", f"现金含量仅 {v:.0%}"
+    if v &lt; T["cash_amber"]:
+        return "amber", f"现金含量 {v:.0%}，低于经验下限"
+    return "green", f"现金含量 {v:.0%}"</code></pre>
+    <p class="sub">把阈值放在字典里，改一处就能重跑全部公司；写成魔法数字，改一次要改七处，且一定会漏。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">04</span>图表：不要用截断的纵轴骗自己</h3>
+<pre><code>import matplotlib.pyplot as plt
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]
+plt.rcParams["axes.unicode_minus"] = False
+
+fig, ax = plt.subplots()
+ax.bar(years, roe, color="#12305a")
+ax.set_ylim(0, max(roe) * 1.15)      # 柱状图从 0 起，避免夸大差异
+fig.savefig("输出/图1_杜邦五年.png", bbox_inches="tight", dpi=200)</code></pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">05</span>常见报错对照</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>报错</th><th>原因</th><th>处理</th></tr>
+      <tr><td><code>KeyError: '所有者权益'</code></td><td>CSV 带 BOM，列名变成 <code>\ufeff所有者权益…</code></td><td>读取时加 <code>encoding="utf-8-sig"</code></td></tr>
+      <tr><td><code>ZeroDivisionError</code></td><td>贵州茅台 2021 年应收账款为 0，做应收增速时分母为 0</td><td>先判 <code>prev &gt; 0</code> 再算，返回 NaN</td></tr>
+      <tr><td>杜邦恒等式断言失败</td><td>三个因子混用了期末与平均口径</td><td>三个因子统一口径后重算</td></tr>
+      <tr><td>图中中文变方框</td><td>matplotlib 缺中文字体</td><td><code>rcParams["font.sans-serif"]=["Microsoft YaHei"]</code></td></tr>
+      <tr><td><code>SettingWithCopyWarning</code></td><td>在切片上直接赋值</td><td>用 <code>.loc[:, "ROE"] = …</code> 或先 <code>.copy()</code></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="view" id="view-task">
+  <div class="page-head">
+    <div class="eyebrow">任务与评价</div>
+    <h1>交付一页纸：结论、证据、待核实</h1>
+    <p class="lead">课内 2 学时 + 课后 2 学时。评分不看图表数量，看口径是否正确、证据是否可核验、结论是否与证据匹配。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">01</span>四个任务（课后完成，下次课 3 分钟答辩）</h3>
+    <div class="grid2">
+      <div class="mini"><h4>任务 1：口径复核（20 分）</h4><p>用脚本校验 40 条记录的会计恒等式，报告最大偏差；说明你选择归母口径还是全部口径，以及理由。</p></div>
+      <div class="mini"><h4>任务 2：杜邦归因（30 分）</h4><p>选一家公司、一年，写出三因子与同业中位数，指出 ROE 差距主要来自哪一项，并给出一个可验证的追问。</p></div>
+      <div class="mini"><h4>任务 3：信号诊断（30 分）</h4><p>跑七条规则，对每一条红灯给出“报表原文证据 + 一个反例可能”，不允许只写“存在风险”。</p></div>
+      <div class="mini"><h4>任务 4：一页纸（20 分）</h4><p>把前三个任务压成一页：结论一句话、证据三条、待核实两条、局限一句；附 AI 使用声明。</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">02</span>评分量表</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>维度</th><th class="num">权重</th><th>合格</th><th>优秀</th></tr>
+      <tr><td>口径与数据处理</td><td class="num">25</td><td>恒等式通过、单位统一、缺失有交代</td><td>能指出归母/全部、期末/平均的差异，并说明选择理由</td></tr>
+      <tr><td>方法与实现</td><td class="num">30</td><td>脚本可运行、指标可复现</td><td>封装成函数、阈值集中管理、做了敏感性对比</td></tr>
+      <tr><td>结论与证据</td><td class="num">25</td><td>结论有数字支撑</td><td>结论与证据严格对应，能区分相关与因果</td></tr>
+      <tr><td>表达与合规</td><td class="num">20</td><td>一页纸结构完整、无违规表述</td><td>非财务读者能读懂，边界写得清楚，AI 使用有声明</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">03</span>思考题</h3>
+    <div class="grid2">
+      <div class="mini"><h4>1. 杠杆的极限</h4><p>中国建筑的权益乘数从 6.94 升到 7.24，ROE 却从 14.95% 降到 7.95%。杠杆继续加下去能救 ROE 吗？约束在哪里？</p></div>
+      <div class="mini"><h4>2. 现金与利润</h4><p>中国建筑五年现金含量 0.08—0.53，净利润始终为正。这可能是哪三类真实业务情形？各需要什么科目交叉验证？</p></div>
+      <div class="mini"><h4>3. 应收的两种解释</h4><p>“应收增速比营收高 35.9 个百分点”，在建筑行业可能是结算惯例，也可能是收入确认提前。如何用账龄与坏账准备区分？</p></div>
+      <div class="mini"><h4>4. AI 的边界</h4><p>伴学助手给出的判断里，哪一句最可能出错？你会用什么数据去证伪它？</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">04</span>提交清单</h3>
+    <p>① 一页纸 PDF（结论—证据—待核实—局限）；② 可运行的 <code>.py</code> 或 <code>.ipynb</code>；③ 数据来源与口径声明；
+      ④ AI 使用声明（用了哪个工具、用它做了什么、哪部分是自己核验的）。缺一项按未完成计。</p>
+  </div>
+</section>
+</main>
+
+<aside class="assistant" id="assistant">
+  <div class="as-head">
+    <div class="as-avatar">AI</div>
+    <div class="t"><b>实验伴学助手</b><span>只给线索 · 不给完整代码 · 每条回答标依据</span></div>
+    <div class="tools"><button id="asSettings" title="接入大模型（可选）">接口</button></div>
+  </div>
+  <div class="as-body" id="asBody"></div>
+  <div class="as-prompts">
+    <div class="ph"><b>本案例 10 条提示语</b><span>发送＝直接问 · 优化＝先改写</span>
+      <button id="togglePrompts">收起</button></div>
+    <div id="promptWrap"><div id="promptList"></div></div>
+  </div>
+  <div class="as-input">
+    <div class="optpanel" id="optPanel">
+      <div class="oh">✨ 已按“角色＋任务＋上下文＋要求＋输出”改写 <span class="x" id="optClose">收起</span></div>
+      <div class="tags" id="optTags"></div>
+      <div class="ot" id="optText"></div>
+      <div class="btnrow" style="margin-top:6px"><button class="btn sm primary" id="optAdopt">采用并继续编辑</button></div>
+    </div>
+    <textarea id="asText" placeholder="描述你的问题：哪个指标、哪段代码、哪一步现象……（Ctrl+Enter 发送）"></textarea>
+    <div class="as-row">
+      <button class="btn sm ghost" id="btnOptimize">✨ 优化提示语</button>
+      <button class="btn sm" id="btnSend">发送</button>
+      <span class="hint">离线知识库可用<br>可接大模型</span>
+    </div>
+  </div>
+  <div class="settings" id="settings"><div class="box">
+    <h4>接入大模型（可选）</h4>
+    <p>不填则用内置离线知识库；填写后对话请求直接发往你指定的 OpenAI 兼容接口，密钥只存在本机浏览器。</p>
+    <label>接口地址（Base URL）</label><input id="apiBase" type="text" placeholder="https://api.example.com/v1">
+    <label>API Key</label><input id="apiKey" type="password" placeholder="sk-...">
+    <label>模型名称</label><input id="apiModel" type="text" placeholder="gpt-4o-mini / qwen-plus / deepseek-chat">
+    <div class="btnrow" style="margin-top:14px">
+      <button class="btn" id="apiSave">保存</button>
+      <button class="btn ghost" id="apiClose">关闭</button>
+    </div>
+  </div></div>
+</aside>
+</div>
+<footer><span>财报透视 · 案例一</span><span>数据、样式、脚本全部内联，断网可用</span><span>结论仅用于教学，不构成投资或授信建议</span></footer>
+
+<script id="DATA" type="application/json">{"meta":{"case":"案例一 财报透视","focal":"601668","benchYear":2025,"years":[2021,2022,2023,2024,2025],"source":"新浪财经·上市公司年度报告（2021—2025），金额单位：亿元","updated":"2026-12-12"},"rows":[{"code":"002475","name":"立讯精密","ind":"消费电子","y":2021,"rev":1539.461,"cogs":1350.4834,"np":78.2061,"npAttr":70.7052,"eqAttr":352.8855,"assets":1205.721,"liab":747.8945,"ca":723.0904,"cl":648.307,"inv":209.0076,"recv":316.2319,"ocf":72.8477,"sell":7.8991,"adm":37.4191,"fin":5.5467,"rd":66.423,"stloan":119.1964,"ltloan":50.251,"cash":142.0462},{"code":"002475","name":"立讯精密","ind":"消费电子","y":2022,"rev":2140.2839,"cogs":1879.2888,"np":104.9068,"npAttr":91.631,"eqAttr":453.429,"assets":1483.8432,"liab":896.0045,"ca":882.9183,"cl":746.3121,"inv":373.6333,"recv":260.4335,"ocf":127.2761,"sell":8.314,"adm":50.7567,"fin":8.8272,"rd":84.4704,"stloan":149.119,"ltloan":92.0531,"cash":193.6721},{"code":"002475","name":"立讯精密","ind":"消费电子","y":2023,"rev":2319.0546,"cogs":2050.413,"np":122.4321,"npAttr":109.5266,"eqAttr":563.1018,"assets":1619.921,"liab":917.0723,"ca":942.2813,"cl":748.3511,"inv":297.5793,"recv":235.0448,"ocf":276.0506,"sell":8.8902,"adm":55.4286,"fin":4.8287,"rd":81.8877,"stloan":205.1418,"ltloan":120.3877,"cash":336.1954},{"code":"002475","name":"立讯精密","ind":"消费电子","y":2024,"rev":2687.9474,"cogs":2408.0942,"np":145.7904,"npAttr":133.6565,"eqAttr":693.2701,"assets":2238.2758,"liab":1391.4046,"ca":1385.4525,"cl":1138.7452,"inv":317.0268,"recv":325.611,"ocf":271.1691,"sell":10.5968,"adm":63.5228,"fin":-5.0318,"rd":85.5596,"stloan":353.1313,"ltloan":196.1974,"cash":483.5966},{"code":"002475","name":"立讯精密","ind":"消费电子","y":2025,"rev":3323.4444,"cogs":2927.5591,"np":181.7024,"npAttr":165.9977,"eqAttr":849.211,"assets":3065.3768,"liab":2025.1744,"ca":1960.1698,"cl":1764.8814,"inv":423.3278,"recv":484.388,"ocf":173.2533,"sell":23.34,"adm":101.9549,"fin":10.8794,"rd":114.2804,"stloan":601.3774,"ltloan":164.4198,"cash":611.5918},{"code":"000333","name":"美的集团","ind":"家用电器","y":2021,"rev":3412.3321,"cogs":2645.26,"np":290.1538,"npAttr":285.7365,"eqAttr":1248.6812,"assets":3879.461,"liab":2531.2103,"ca":2488.6451,"cl":2228.5148,"inv":459.2444,"recv":246.3644,"ocf":350.917,"sell":286.4734,"adm":102.6628,"fin":-43.8611,"rd":120.1491,"stloan":53.8162,"ltloan":197.3402,"cash":718.7556},{"code":"000333","name":"美的集团","ind":"家用电器","y":2022,"rev":3439.1753,"cogs":2605.387,"np":298.1023,"npAttr":295.5351,"eqAttr":1429.3524,"assets":4225.5527,"liab":2706.3146,"ca":2610.9927,"cl":2063.4174,"inv":460.449,"recv":282.3797,"ocf":346.5783,"sell":287.1612,"adm":115.8266,"fin":-33.8749,"rd":126.1851,"stloan":51.6948,"ltloan":506.8595,"cash":552.701},{"code":"000333","name":"美的集团","ind":"家用电器","y":2023,"rev":3720.3728,"cogs":2734.8137,"np":337.4535,"npAttr":337.1993,"eqAttr":1628.7883,"assets":4860.3818,"liab":3117.3854,"ca":2813.2098,"cl":2512.4572,"inv":473.3926,"recv":328.8474,"ocf":579.0261,"sell":348.8087,"adm":134.7691,"fin":-32.6166,"rd":145.8331,"stloan":88.1918,"ltloan":461.3874,"cash":816.7385},{"code":"000333","name":"美的集团","ind":"家用电器","y":2024,"rev":4071.496,"cogs":2995.8493,"np":387.5721,"npAttr":385.3724,"eqAttr":2167.5006,"assets":6043.5185,"liab":3766.8446,"ca":3890.6379,"cl":3518.1981,"inv":633.3919,"recv":357.9897,"ocf":605.1157,"sell":387.5365,"adm":145.0586,"fin":-33.2925,"rd":162.3277,"stloan":310.0855,"ltloan":104.9176,"cash":1404.1031},{"code":"000333","name":"美的集团","ind":"家用电器","y":2025,"rev":4564.5173,"cogs":3359.8953,"np":445.202,"npAttr":439.4541,"eqAttr":2232.213,"assets":6087.9177,"liab":3723.6754,"ca":4166.6234,"cl":3433.837,"inv":646.2883,"recv":404.501,"ocf":533.4593,"sell":428.9149,"adm":160.9231,"fin":-59.0355,"rd":177.8762,"stloan":439.0455,"ltloan":126.5884,"cash":852.4715},{"code":"300750","name":"宁德时代","ind":"新能源装备","y":2021,"rev":1303.558,"cogs":960.9372,"np":178.6073,"npAttr":159.3132,"eqAttr":845.1327,"assets":3076.6686,"liab":2150.4469,"ca":1777.3494,"cl":1493.4483,"inv":401.9969,"recv":237.5355,"ocf":429.0801,"sell":43.6787,"adm":33.6894,"fin":-6.412,"rd":76.9143,"stloan":121.2306,"ltloan":221.1908,"cash":890.7189},{"code":"300750","name":"宁德时代","ind":"新能源装备","y":2022,"rev":3285.9399,"cogs":2620.4961,"np":334.5714,"npAttr":307.2916,"eqAttr":1644.8125,"assets":6009.5235,"liab":4240.4319,"ca":3877.3486,"cl":2957.6142,"inv":766.689,"recv":579.6652,"ocf":612.0884,"sell":110.994,"adm":69.7867,"fin":-27.9999,"rd":155.1045,"stloan":144.154,"ltloan":590.9936,"cash":1910.4341},{"code":"300750","name":"宁德时代","ind":"新能源装备","y":2023,"rev":4009.1704,"cogs":3090.7043,"np":467.6103,"npAttr":441.2125,"eqAttr":1977.0805,"assets":7171.6804,"liab":4972.8489,"ca":4497.88,"cl":2870.0107,"inv":454.3389,"recv":640.2053,"ocf":928.2612,"sell":179.5444,"adm":84.6182,"fin":-49.277,"rd":183.5611,"stloan":151.8101,"ltloan":834.4898,"cash":2643.0651},{"code":"300750","name":"宁德时代","ind":"新能源装备","y":2024,"rev":3620.1255,"cogs":2735.1896,"np":540.0679,"npAttr":507.4468,"eqAttr":2469.3003,"assets":7866.5812,"liab":5132.0195,"ca":5101.4209,"cl":3171.7153,"inv":598.3553,"recv":641.3551,"ocf":969.9035,"sell":35.628,"adm":96.8984,"fin":-41.3192,"rd":186.0676,"stloan":196.9628,"ltloan":812.3846,"cash":3035.1199},{"code":"300750","name":"宁德时代","ind":"新能源装备","y":2025,"rev":4237.0183,"cogs":3123.833,"np":767.8631,"npAttr":722.0128,"eqAttr":3371.0775,"assets":9748.2754,"liab":6038.0122,"ca":6384.8154,"cl":3996.2599,"inv":945.2624,"recv":764.0326,"ocf":1332.1998,"sell":37.3512,"adm":116.6674,"fin":-79.3986,"rd":221.4658,"stloan":129.355,"ltloan":782.3493,"cash":3335.1293},{"code":"600276","name":"恒瑞医药","ind":"生物医药","y":2021,"rev":259.0553,"cogs":37.418,"np":44.8403,"npAttr":45.3022,"eqAttr":350.0296,"assets":392.6622,"liab":36.9441,"ca":301.8775,"cl":34.0153,"inv":24.0267,"recv":46.3252,"ocf":42.1882,"sell":93.8371,"adm":28.6031,"fin":-3.3796,"rd":59.4331,"stloan":0.0,"ltloan":0.0,"cash":136.3082},{"code":"600276","name":"恒瑞医药","ind":"生物医药","y":2022,"rev":212.7527,"cogs":34.8664,"np":38.1507,"npAttr":39.063,"eqAttr":378.2381,"assets":423.5501,"liab":39.4185,"ca":309.3405,"cl":36.3922,"inv":24.5057,"recv":58.914,"ocf":12.6526,"sell":73.4789,"adm":23.0648,"fin":-4.7087,"rd":48.8655,"stloan":12.6094,"ltloan":0.0,"cash":151.1068},{"code":"600276","name":"恒瑞医药","ind":"生物医药","y":2023,"rev":228.1978,"cogs":35.2525,"np":42.7782,"npAttr":43.0244,"eqAttr":404.658,"assets":437.8451,"liab":27.5142,"ca":312.8747,"cl":25.5366,"inv":23.1403,"recv":51.9449,"ocf":76.4367,"sell":75.7718,"adm":24.1697,"fin":-4.7839,"rd":49.5389,"stloan":0.0,"ltloan":0.0,"cash":207.461},{"code":"600276","name":"恒瑞医药","ind":"生物医药","y":2024,"rev":279.8461,"cogs":38.4818,"np":63.3699,"npAttr":63.3653,"eqAttr":455.1986,"assets":501.3565,"liab":40.4539,"ca":353.1493,"cl":36.336,"inv":24.1712,"recv":49.1487,"ocf":74.2275,"sell":83.3607,"adm":25.5569,"fin":-5.7273,"rd":65.8292,"stloan":0.0,"ltloan":0.0,"cash":248.1591},{"code":"600276","name":"恒瑞医药","ind":"生物医药","y":2025,"rev":316.2942,"cogs":43.6266,"np":77.17,"npAttr":77.1105,"eqAttr":612.7207,"assets":698.6732,"liab":80.7049,"ca":514.9037,"cl":63.6924,"inv":28.7841,"recv":51.4656,"ocf":112.3538,"sell":91.0643,"adm":28.0621,"fin":-4.0694,"rd":69.6116,"stloan":0.0,"ltloan":0.0,"cash":409.5548},{"code":"601668","name":"中国建筑","ind":"建筑工程","y":2021,"rev":18913.3897,"cogs":16771.3651,"np":777.3249,"npAttr":514.0766,"eqAttr":3439.0009,"assets":23882.4913,"liab":17485.4682,"ca":17140.5525,"cl":12746.1804,"inv":7034.4615,"recv":1806.9959,"ocf":143.6132,"sell":61.7669,"adm":345.337,"fin":111.2414,"rd":399.2738,"stloan":599.4583,"ltloan":3347.359,"cash":3274.6053},{"code":"601668","name":"中国建筑","ind":"建筑工程","y":2022,"rev":20550.5207,"cogs":18401.8238,"np":692.1176,"npAttr":509.503,"eqAttr":3843.2214,"assets":26529.0331,"liab":19725.164,"ca":18747.8806,"cl":14293.0256,"inv":7715.486,"recv":2104.3162,"ocf":38.2893,"sell":65.4363,"adm":339.9678,"fin":196.7376,"rd":497.5324,"stloan":781.5416,"ltloan":3989.7089,"cash":3352.541},{"code":"601668","name":"中国建筑","ind":"建筑工程","y":2023,"rev":22655.2924,"cogs":20427.2383,"np":735.3971,"npAttr":542.6417,"eqAttr":4276.0989,"assets":29033.2252,"liab":21722.5241,"ca":20489.6274,"cl":15904.3287,"inv":7963.429,"recv":2576.9866,"ocf":110.3012,"sell":76.2818,"adm":344.0217,"fin":185.7707,"rd":460.7357,"stloan":1243.5213,"ltloan":4581.1246,"cash":3587.909},{"code":"601668","name":"中国建筑","ind":"建筑工程","y":2024,"rev":21871.4784,"cogs":19715.8091,"np":627.3736,"npAttr":461.871,"eqAttr":4621.8466,"assets":31892.6206,"liab":24178.0159,"ca":22788.9995,"cl":17615.4397,"inv":7721.4699,"recv":3170.9448,"ocf":157.7354,"sell":87.2438,"adm":346.1476,"fin":194.6209,"rd":454.5934,"stloan":1156.6573,"ltloan":5242.7167,"cash":4243.9607},{"code":"601668","name":"中国建筑","ind":"建筑工程","y":2025,"rev":20821.4181,"cogs":18760.5877,"np":535.5764,"npAttr":390.69,"eqAttr":4915.5561,"assets":35606.7982,"liab":27381.7166,"ca":26065.1672,"cl":20658.7665,"inv":8158.6613,"recv":4155.5876,"ocf":205.3713,"sell":90.3861,"adm":338.7382,"fin":176.4177,"rd":440.0942,"stloan":1702.4643,"ltloan":5264.7199,"cash":4116.7021},{"code":"600519","name":"贵州茅台","ind":"食品饮料","y":2021,"rev":1061.9015,"cogs":89.8338,"np":557.2053,"npAttr":524.6014,"eqAttr":1895.3937,"assets":2551.682,"liab":582.1069,"ca":2207.6569,"cl":579.1422,"inv":333.9437,"recv":0.0,"ocf":640.2868,"sell":27.3737,"adm":84.5027,"fin":-9.3452,"rd":0.6192,"stloan":0.0,"ltloan":0.0,"cash":518.1024},{"code":"600519","name":"贵州茅台","ind":"食品饮料","y":2022,"rev":1240.9984,"cogs":100.9347,"np":653.7514,"npAttr":627.1644,"eqAttr":1975.0667,"assets":2543.648,"liab":494.0012,"ca":2166.1144,"cl":490.6567,"inv":388.2437,"recv":0.2094,"ocf":366.986,"sell":32.9772,"adm":90.1219,"fin":-13.9181,"rd":1.3519,"stloan":0.0,"ltloan":0.0,"cash":582.7432},{"code":"600519","name":"贵州茅台","ind":"食品饮料","y":2023,"rev":1476.936,"cogs":118.6727,"np":775.2148,"npAttr":747.3407,"eqAttr":2156.6857,"assets":2726.9966,"liab":490.4319,"ca":2251.7252,"cl":486.9761,"inv":464.3519,"recv":0.6037,"ocf":665.9325,"sell":46.4861,"adm":97.2939,"fin":-17.895,"rd":1.5737,"stloan":0.0,"ltloan":0.0,"cash":690.7014},{"code":"600519","name":"贵州茅台","ind":"食品饮料","y":2024,"rev":1708.9915,"cogs":137.8948,"np":893.3473,"npAttr":862.2815,"eqAttr":2331.0598,"assets":2989.4458,"liab":569.3326,"ca":2517.2667,"cl":565.1599,"inv":543.4329,"recv":0.1897,"ocf":924.6369,"sell":56.393,"adm":93.1565,"fin":-14.7022,"rd":2.1838,"stloan":0.0,"ltloan":0.0,"cash":592.9582},{"code":"600519","name":"贵州茅台","ind":"食品饮料","y":2025,"rev":1688.381,"cogs":148.9228,"np":853.1032,"npAttr":823.2007,"eqAttr":2446.3781,"assets":3038.3484,"liab":498.7559,"ca":2525.1866,"cl":496.1048,"inv":614.2742,"recv":0.0261,"ocf":615.222,"sell":72.535,"adm":83.2006,"fin":-8.1524,"rd":1.9011,"stloan":0.0,"ltloan":0.0,"cash":516.9061},{"code":"688981","name":"中芯国际","ind":"半导体","y":2021,"rev":356.3063,"cogs":251.8907,"np":112.025,"npAttr":107.331,"eqAttr":1091.9877,"assets":2299.3281,"liab":679.5797,"ca":968.9823,"cl":270.6306,"inv":76.0147,"recv":43.9709,"ocf":208.4499,"sell":1.7622,"adm":16.4367,"fin":-7.211,"rd":41.2059,"stloan":10.8246,"ltloan":314.4013,"cash":798.751},{"code":"688981","name":"中芯国际","ind":"半导体","y":2022,"rev":495.1608,"cogs":305.5267,"np":146.5353,"npAttr":121.3308,"eqAttr":1333.7192,"assets":3051.0369,"liab":1033.9898,"ca":1155.7198,"cl":478.5458,"inv":133.1275,"recv":48.0712,"ocf":365.9121,"sell":2.2568,"adm":30.4158,"fin":-15.5209,"rd":49.5303,"stloan":45.1938,"ltloan":467.903,"cash":749.22},{"code":"688981","name":"中芯国际","ind":"半导体","y":2023,"rev":452.5043,"cogs":353.463,"np":63.9615,"npAttr":48.2281,"eqAttr":1424.7583,"assets":3384.632,"liab":1199.9295,"ca":965.7377,"cl":526.1373,"inv":193.7771,"recv":35.0129,"ocf":230.4776,"sell":2.5406,"adm":31.5289,"fin":-37.741,"rd":49.9155,"stloan":33.9758,"ltloan":590.3181,"cash":512.3537},{"code":"688981","name":"中芯国际","ind":"半导体","y":2024,"rev":577.9557,"cogs":470.5127,"np":53.7312,"npAttr":36.9866,"eqAttr":1481.9061,"assets":3534.153,"liab":1243.0751,"ca":1062.7865,"cl":615.4447,"inv":212.6728,"recv":29.2267,"ocf":226.5863,"sell":2.8155,"adm":38.3537,"fin":-18.3265,"rd":54.4712,"stloan":10.7044,"ltloan":577.8544,"cash":480.2933},{"code":"688981","name":"中芯国际","ind":"半导体","y":2025,"rev":673.2319,"cogs":527.6512,"np":72.0891,"npAttr":50.4073,"eqAttr":1508.2379,"assets":3677.182,"liab":1213.5583,"ca":1099.1896,"cl":466.276,"inv":255.3493,"recv":61.6784,"ocf":200.8098,"sell":3.048,"adm":34.3499,"fin":-3.7087,"rd":55.186,"stloan":34.5205,"ltloan":703.1123,"cash":436.4496},{"code":"601933","name":"永辉超市","ind":"商贸零售","y":2021,"rev":910.6189,"cogs":740.2721,"np":-44.9458,"npAttr":-39.4387,"eqAttr":106.588,"assets":713.1164,"liab":602.3424,"ca":287.1448,"cl":340.9171,"inv":107.9149,"recv":18.8846,"ocf":58.2692,"sell":166.2951,"adm":21.5546,"fin":15.5169,"rd":4.2811,"stloan":109.4756,"ltloan":10.2107,"cash":91.6313},{"code":"601933","name":"永辉超市","ind":"商贸零售","y":2022,"rev":900.9082,"cogs":723.6059,"np":-29.9967,"npAttr":-27.6317,"eqAttr":74.6557,"assets":621.4322,"liab":544.8632,"ca":245.3746,"cl":290.6733,"inv":104.6659,"recv":11.6974,"ocf":58.6408,"sell":158.4974,"adm":20.4642,"fin":15.382,"rd":4.819,"stloan":65.2848,"ltloan":20.7009,"cash":76.1594},{"code":"601933","name":"永辉超市","ind":"商贸零售","y":2023,"rev":786.4217,"cogs":619.3982,"np":-14.6473,"npAttr":-13.2905,"eqAttr":59.3907,"assets":520.5204,"liab":461.173,"ca":190.3574,"cl":247.2707,"inv":82.6898,"recv":4.9043,"ocf":45.6888,"sell":146.8013,"adm":18.8715,"fin":13.2305,"rd":3.1827,"stloan":51.3022,"ltloan":3.4989,"cash":58.3907},{"code":"601933","name":"永辉超市","ind":"商贸零售","y":2024,"rev":675.7382,"cogs":537.5059,"np":-16.3866,"npAttr":-14.6546,"eqAttr":44.3952,"assets":427.4916,"liab":384.1965,"ca":172.7127,"cl":227.267,"inv":70.5838,"recv":2.6267,"ocf":21.9143,"sell":130.5892,"adm":17.9178,"fin":11.3753,"rd":1.83,"stloan":49.3812,"ltloan":0.0,"cash":39.9619},{"code":"601933","name":"永辉超市","ind":"商贸零售","y":2025,"rev":535.0757,"cogs":428.9941,"np":-26.6067,"npAttr":-25.5234,"eqAttr":18.5922,"assets":304.6199,"liab":288.2118,"ca":103.1833,"cl":186.5886,"inv":33.5443,"recv":1.8428,"ocf":6.4568,"sell":110.8444,"adm":18.644,"fin":8.1418,"rd":0.4549,"stloan":39.269,"ltloan":8.189,"cash":33.0198}],"metrics":[{"code":"000333","y":2021,"roe":0.228831,"npm":0.083736,"turn":0.879589,"mult":3.106847,"roa":0.074792,"lev":0.652464,"cr":1.116728,"qr":0.910652,"cashq":1.228114,"recvShare":0.072198,"invDays":62.49971,"gm":0.224794,"expRatio":0.101184,"rdInt":0.03521,"revG":null,"npG":null,"recvG":null,"gmPP":null,"invChg":null,"recvGap":null},{"code":"000333","y":2022,"roe":0.206762,"npm":0.085932,"turn":0.8139,"mult":2.956271,"roa":0.070548,"lev":0.640464,"cr":1.265373,"qr":1.042224,"cashq":1.172715,"recvShare":0.082107,"invDays":63.539433,"gm":0.242438,"expRatio":0.107326,"rdInt":0.036691,"revG":0.007867,"npG":0.034292,"recvG":0.146187,"gmPP":1.763844,"invChg":0.016636,"recvGap":13.832059},{"code":"000333","y":2023,"roe":0.207025,"npm":0.090636,"turn":0.765449,"mult":2.984048,"roa":0.069429,"lev":0.641387,"cr":1.119705,"qr":0.931286,"cashq":1.717163,"recvShare":0.088391,"invDays":61.463597,"gm":0.264909,"expRatio":0.121214,"rdInt":0.039199,"revG":0.081763,"npG":0.140979,"recvG":0.164558,"gmPP":2.250869,"invChg":-0.03267,"recvGap":8.279445},{"code":"000333","y":2024,"roe":0.177796,"npm":0.094651,"turn":0.673696,"mult":2.788243,"roa":0.06413,"lev":0.623287,"cr":1.105861,"qr":0.925828,"cashq":1.57021,"recvShare":0.087926,"invDays":66.499076,"gm":0.26419,"expRatio":0.122634,"rdInt":0.039869,"revG":0.094378,"npG":0.142862,"recvG":0.08862,"gmPP":-0.071045,"invChg":0.081926,"recvGap":-0.575898},{"code":"000333","y":2025,"roe":0.196869,"npm":0.096276,"turn":0.749767,"mult":2.727301,"roa":0.073129,"lev":0.61165,"cr":1.213402,"qr":1.02519,"cashq":1.213914,"recvShare":0.088619,"invDays":68.556433,"gm":0.26391,"expRatio":0.116289,"rdInt":0.038969,"revG":0.121091,"npG":0.140336,"recvG":0.129924,"gmPP":-0.028995,"invChg":0.030938,"recvGap":0.883262},{"code":"002475","y":2021,"roe":0.200363,"npm":0.045929,"turn":1.276797,"mult":3.416748,"roa":0.064863,"lev":0.620288,"cr":1.115352,"qr":0.792962,"cashq":1.030302,"recvShare":0.205417,"invDays":55.71541,"gm":0.122756,"expRatio":0.033041,"rdInt":0.043147,"revG":null,"npG":null,"recvG":null,"gmPP":null,"invChg":null,"recvGap":null},{"code":"002475","y":2022,"roe":0.202085,"npm":0.042813,"turn":1.442392,"mult":3.272493,"roa":0.070699,"lev":0.60384,"cr":1.183042,"qr":0.682402,"cashq":1.389007,"recvShare":0.121682,"invDays":55.805878,"gm":0.121944,"expRatio":0.031724,"rdInt":0.039467,"revG":0.390281,"npG":0.295958,"recvG":-0.176448,"gmPP":-0.085585,"invChg":0.001624,"recvGap":-56.672907},{"code":"002475","y":2023,"roe":0.194506,"npm":0.047229,"turn":1.431585,"mult":2.876782,"roa":0.075579,"lev":0.566122,"cr":1.259143,"qr":0.861497,"cashq":2.520398,"recvShare":0.101354,"invDays":58.923869,"gm":0.115841,"expRatio":0.029817,"rdInt":0.035311,"revG":0.083527,"npG":0.195301,"recvG":-0.097486,"gmPP":-0.6059,"invChg":0.055872,"recvGap":-18.101294},{"code":"002475","y":2024,"roe":0.192791,"npm":0.049724,"turn":1.200901,"mult":3.228577,"roa":0.065135,"lev":0.621641,"cr":1.216648,"qr":0.938248,"cashq":2.028851,"recvShare":0.121137,"invDays":45.940519,"gm":0.104114,"expRatio":0.025703,"rdInt":0.031831,"revG":0.15907,"npG":0.220311,"recvG":0.385315,"gmPP":-1.168591,"invChg":-0.220341,"recvGap":22.624429},{"code":"002475","y":2025,"roe":0.195473,"npm":0.049947,"turn":1.084188,"mult":3.609676,"roa":0.059276,"lev":0.660661,"cr":1.110652,"qr":0.870791,"cashq":1.043709,"recvShare":0.145749,"invDays":45.520457,"gm":0.119119,"expRatio":0.040974,"rdInt":0.034386,"revG":0.236425,"npG":0.241973,"recvG":0.487628,"gmPP":1.501898,"invChg":-0.009144,"recvGap":25.120323},{"code":"300750","y":2021,"roe":0.188507,"npm":0.122214,"turn":0.423691,"mult":3.640456,"roa":0.058052,"lev":0.698953,"cr":1.190098,"qr":0.920924,"cashq":2.693312,"recvShare":0.182221,"invDays":150.601812,"gm":0.262835,"expRatio":0.054433,"rdInt":0.059003,"revG":null,"npG":null,"recvG":null,"gmPP":null,"invChg":null,"recvGap":null},{"code":"300750","y":2022,"roe":0.186825,"npm":0.093517,"turn":0.546789,"mult":3.653622,"roa":0.055674,"lev":0.705619,"cr":1.310972,"qr":1.051746,"cashq":1.991881,"recvShare":0.176408,"invDays":80.276197,"gm":0.202512,"expRatio":0.046495,"rdInt":0.047202,"revG":1.520747,"npG":0.928852,"recvG":1.440331,"gmPP":-6.028753,"invChg":-0.466964,"recvGap":-8.041617},{"code":"300750","y":2023,"roe":0.223164,"npm":0.110051,"turn":0.559028,"mult":3.627409,"roa":0.065202,"lev":0.693401,"cr":1.5672,"qr":1.408894,"cashq":2.103887,"recvShare":0.159685,"invDays":71.11163,"gm":0.229091,"expRatio":0.053599,"rdInt":0.045785,"revG":0.220099,"npG":0.43581,"recvG":0.10444,"gmPP":2.659131,"invChg":-0.114163,"recvGap":-11.565875},{"code":"300750","y":2024,"roe":0.205502,"npm":0.140174,"turn":0.46019,"mult":3.185753,"roa":0.068653,"lev":0.652382,"cr":1.608411,"qr":1.419757,"cashq":1.91134,"recvShare":0.177164,"invDays":69.276717,"gm":0.244449,"expRatio":0.025194,"rdInt":0.051398,"revG":-0.097039,"npG":0.150119,"recvG":0.001796,"gmPP":1.534896,"invChg":-0.025803,"recvGap":9.883474},{"code":"300750","y":2025,"roe":0.214179,"npm":0.170406,"turn":0.434643,"mult":2.891739,"roa":0.078769,"lev":0.619393,"cr":1.597698,"qr":1.361161,"cashq":1.845119,"recvShare":0.180323,"invDays":88.945595,"gm":0.262728,"expRatio":0.017611,"rdInt":0.052269,"revG":0.170406,"npG":0.422834,"recvG":0.191279,"gmPP":1.832846,"invChg":0.283918,"recvGap":2.087212},{"code":"600276","y":2021,"roe":0.129424,"npm":0.174875,"turn":0.659741,"mult":1.121797,"roa":0.114196,"lev":0.094086,"cr":8.874756,"qr":8.168407,"cashq":0.931262,"recvShare":0.178824,"invDays":231.161794,"gm":0.85556,"expRatio":0.459595,"rdInt":0.229422,"revG":null,"npG":null,"recvG":null,"gmPP":null,"invChg":null,"recvGap":null},{"code":"600276","y":2022,"roe":0.103276,"npm":0.183608,"turn":0.502308,"mult":1.119798,"roa":0.090074,"lev":0.093067,"cr":8.500187,"qr":7.826809,"cashq":0.323902,"recvShare":0.276913,"invDays":250.551591,"gm":0.836118,"expRatio":0.431651,"rdInt":0.229682,"revG":-0.178736,"npG":-0.137724,"recvG":0.271748,"gmPP":-1.948229,"invChg":0.08388,"recvGap":45.048478},{"code":"600276","y":2023,"roe":0.106323,"npm":0.18854,"turn":0.521184,"mult":1.082013,"roa":0.097702,"lev":0.06284,"cr":12.252011,"qr":11.345849,"cashq":1.77659,"recvShare":0.227631,"invDays":243.281469,"gm":0.845518,"expRatio":0.416996,"rdInt":0.217088,"revG":0.072596,"npG":0.101411,"recvG":-0.118293,"gmPP":0.941779,"invChg":-0.029016,"recvGap":-19.088926},{"code":"600276","y":2024,"roe":0.139204,"npm":0.226429,"turn":0.558178,"mult":1.101402,"roa":0.126397,"lev":0.080689,"cr":9.718992,"qr":9.053779,"cashq":1.171422,"recvShare":0.175628,"invDays":221.301239,"gm":0.862489,"expRatio":0.368739,"rdInt":0.235234,"revG":0.226331,"npG":0.472776,"recvG":-0.05383,"gmPP":1.698942,"invChg":-0.090349,"recvGap":-28.01614},{"code":"600276","y":2025,"roe":0.125849,"npm":0.243794,"turn":0.452707,"mult":1.14028,"roa":0.110452,"lev":0.115512,"cr":8.084225,"qr":7.632301,"cashq":1.457049,"recvShare":0.162714,"invDays":218.4895,"gm":0.86207,"expRatio":0.363766,"rdInt":0.220085,"revG":0.130243,"npG":0.21692,"recvG":0.047141,"gmPP":-0.043045,"invChg":-0.012705,"recvGap":-8.310276},{"code":"600519","y":2021,"roe":0.276777,"npm":0.494021,"turn":0.416157,"mult":1.346254,"roa":0.218368,"lev":0.228127,"cr":3.811943,"qr":3.235325,"cashq":1.220521,"recvShare":0.0,"invDays":1338.246094,"gm":0.915403,"expRatio":0.096554,"rdInt":0.000583,"revG":null,"npG":null,"recvG":null,"gmPP":null,"invChg":null,"recvGap":null},{"code":"600519","y":2022,"roe":0.317541,"npm":0.505371,"turn":0.487881,"mult":1.28788,"roa":0.257013,"lev":0.19421,"cr":4.414725,"qr":3.623451,"cashq":0.585151,"recvShare":0.000169,"invDays":1287.899325,"gm":0.918667,"expRatio":0.087978,"rdInt":0.001089,"revG":0.168657,"npG":0.195507,"recvG":null,"gmPP":0.326653,"invChg":-0.037621,"recvGap":null},{"code":"600519","y":2023,"roe":0.346523,"npm":0.506008,"turn":0.541598,"mult":1.264439,"roa":0.284274,"lev":0.179843,"cr":4.623893,"qr":3.670351,"cashq":0.891069,"recvShare":0.000409,"invDays":1293.197239,"gm":0.919649,"expRatio":0.085234,"rdInt":0.001066,"revG":0.190119,"npG":0.191618,"recvG":1.882999,"gmPP":0.09494,"invChg":0.004114,"recvGap":169.287986},{"code":"600519","y":2024,"roe":0.36991,"npm":0.504556,"turn":0.571675,"mult":1.282441,"roa":0.298834,"lev":0.190448,"cr":4.454079,"qr":3.492523,"cashq":1.072314,"recvShare":0.000111,"invDays":1315.504747,"gm":0.919312,"expRatio":0.078905,"rdInt":0.001278,"revG":0.15712,"npG":0.1538,"recvG":-0.685771,"gmPP":-0.028782,"invChg":0.01725,"recvGap":-84.289062},{"code":"600519","y":2025,"roe":0.336498,"npm":0.487568,"turn":0.55569,"mult":1.241978,"roa":0.280779,"lev":0.164154,"cr":5.090027,"qr":3.851832,"cashq":0.747354,"recvShare":1.5e-05,"invDays":1399.297341,"gm":0.911796,"expRatio":0.087411,"rdInt":0.001126,"revG":-0.01206,"npG":-0.045323,"recvG":-0.862414,"gmPP":-0.75045,"invChg":0.063696,"recvGap":-85.03543},{"code":"601668","y":2021,"roe":0.149484,"npm":0.027181,"turn":0.791935,"mult":6.944602,"roa":0.032548,"lev":0.732146,"cr":1.34476,"qr":0.792872,"cashq":0.279361,"recvShare":0.095541,"invDays":150.995827,"gm":0.113254,"expRatio":0.027406,"rdInt":0.021111,"revG":null,"npG":null,"recvG":null,"gmPP":null,"invChg":null,"recvGap":null},{"code":"601668","y":2022,"roe":0.132572,"npm":0.024793,"turn":0.774643,"mult":6.902812,"roa":0.026089,"lev":0.743531,"cr":1.31168,"qr":0.771873,"cashq":0.07515,"recvShare":0.102397,"invDays":144.278664,"gm":0.104557,"expRatio":0.029301,"rdInt":0.02421,"revG":0.086559,"npG":-0.008897,"recvG":0.164538,"gmPP":-0.874319,"invChg":-0.044486,"recvGap":7.797908},{"code":"601668","y":2023,"roe":0.126901,"npm":0.023952,"turn":0.780323,"mult":6.789652,"roa":0.02533,"lev":0.748195,"cr":1.288305,"qr":0.787597,"cashq":0.203267,"recvShare":0.113748,"invDays":138.158896,"gm":0.098346,"expRatio":0.026752,"rdInt":0.020337,"revG":0.102419,"npG":0.065041,"recvG":0.224619,"gmPP":-0.625415,"invChg":-0.042416,"recvGap":12.220009},{"code":"601668","y":2024,"roe":0.099932,"npm":0.021118,"turn":0.685785,"mult":6.900407,"roa":0.019671,"lev":0.758107,"cr":1.293695,"qr":0.855359,"cashq":0.341514,"recvShare":0.144981,"invDays":143.198881,"gm":0.098561,"expRatio":0.028714,"rdInt":0.020785,"revG":-0.034597,"npG":-0.148847,"recvG":0.230486,"gmPP":0.026075,"invChg":0.03648,"recvGap":26.508295},{"code":"601668","y":2025,"roe":0.07948,"npm":0.018764,"turn":0.58476,"mult":7.243697,"roa":0.015041,"lev":0.769002,"cr":1.2617,"qr":0.866775,"cashq":0.525663,"recvShare":0.199582,"invDays":152.363223,"gm":0.098976,"expRatio":0.029083,"rdInt":0.021137,"revG":-0.04801,"npG":-0.154114,"recvG":0.31052,"gmPP":0.037647,"invChg":0.063997,"recvGap":35.853081},{"code":"601933","y":2021,"roe":-0.370011,"npm":-0.04331,"turn":1.276957,"mult":6.6904,"roa":-0.063027,"lev":0.844662,"cr":0.842272,"qr":0.525729,"cashq":null,"recvShare":0.020738,"invDays":52.479844,"gm":0.187067,"expRatio":0.223328,"rdInt":0.004701,"revG":null,"npG":null,"recvG":null,"gmPP":null,"invChg":null,"recvGap":null},{"code":"601933","y":2022,"roe":-0.370122,"npm":-0.030671,"turn":1.449729,"mult":8.323975,"roa":-0.04827,"lev":0.876786,"cr":0.844159,"qr":0.484079,"cashq":null,"recvShare":0.012984,"invDays":52.880365,"gm":0.196804,"expRatio":0.21572,"rdInt":0.005349,"revG":-0.010664,"npG":null,"recvG":-0.380585,"gmPP":0.970396,"invChg":0.007632,"recvGap":-36.992139},{"code":"601933","y":2023,"roe":-0.223781,"npm":-0.0169,"turn":1.510837,"mult":8.764342,"roa":-0.02814,"lev":0.885984,"cr":0.769834,"qr":0.435424,"cashq":null,"recvShare":0.006236,"invDays":54.446438,"gm":0.212384,"expRatio":0.22749,"rdInt":0.004047,"revG":-0.127079,"npG":null,"recvG":-0.580736,"gmPP":1.558414,"invChg":0.029615,"recvGap":-45.36569},{"code":"601933","y":2024,"roe":-0.330094,"npm":-0.021687,"turn":1.580705,"mult":9.62923,"roa":-0.038332,"lev":0.898723,"cr":0.759955,"qr":0.449378,"cashq":null,"recvShare":0.003887,"invDays":51.32827,"gm":0.204565,"expRatio":0.236604,"rdInt":0.002708,"revG":-0.140743,"npG":null,"recvG":-0.464409,"gmPP":-0.783513,"invChg":-0.05727,"recvGap":-32.366559},{"code":"601933","y":2025,"roe":-1.372801,"npm":-0.047701,"turn":1.756536,"mult":16.384285,"roa":-0.087344,"lev":0.946136,"cr":0.552999,"qr":0.373222,"cashq":null,"recvShare":0.003444,"invDays":43.690713,"gm":0.198255,"expRatio":0.257216,"rdInt":0.00085,"revG":-0.208161,"npG":null,"recvG":-0.298435,"gmPP":-0.634469,"invChg":-0.148798,"recvGap":-9.027406},{"code":"688981","y":2021,"roe":0.09829,"npm":0.301232,"turn":0.154961,"mult":2.105636,"roa":0.048721,"lev":0.295556,"cr":3.580461,"qr":3.299581,"cashq":1.942122,"recvShare":0.123408,"invDays":108.639549,"gm":0.29305,"expRatio":0.030838,"rdInt":0.115647,"revG":null,"npG":null,"recvG":null,"gmPP":null,"invChg":null,"recvGap":null},{"code":"688981","y":2022,"roe":0.090972,"npm":0.245033,"turn":0.162293,"mult":2.287616,"roa":0.048028,"lev":0.338898,"cr":2.415066,"qr":2.136874,"cashq":3.015822,"recvShare":0.097082,"invDays":123.215405,"gm":0.382975,"expRatio":0.034639,"rdInt":0.100029,"revG":0.389705,"npG":0.130436,"recvG":0.09325,"gmPP":8.987478,"invChg":0.134167,"recvGap":-29.645512},{"code":"688981","y":2023,"roe":0.03385,"npm":0.10658,"turn":0.133694,"mult":2.375583,"roa":0.018898,"lev":0.354523,"cr":1.835524,"qr":1.467223,"cashq":4.778907,"recvShare":0.077376,"invDays":166.475212,"gm":0.218874,"expRatio":-0.008114,"rdInt":0.110309,"revG":-0.086147,"npG":-0.602507,"recvG":-0.271645,"gmPP":-16.412628,"invChg":0.351091,"recvGap":-18.549821},{"code":"688981","y":2024,"roe":0.024959,"npm":0.063996,"turn":0.163534,"mult":2.38487,"roa":0.015203,"lev":0.351732,"cr":1.726859,"qr":1.3813,"cashq":6.126173,"recvShare":0.050569,"invDays":155.492045,"gm":0.185902,"expRatio":0.039523,"rdInt":0.094248,"revG":0.277238,"npG":-0.23309,"recvG":-0.165259,"gmPP":-3.299821,"invChg":-0.065975,"recvGap":-44.249712},{"code":"688981","y":2025,"roe":0.033421,"npm":0.074874,"turn":0.183084,"mult":2.438065,"roa":0.019604,"lev":0.330024,"cr":2.35738,"qr":1.809744,"cashq":3.983744,"recvShare":0.091615,"invDays":159.65846,"gm":0.216242,"expRatio":0.050041,"rdInt":0.081972,"revG":0.16485,"npG":0.362853,"recvG":1.110344,"gmPP":3.034154,"invChg":0.026795,"recvGap":94.549396}],"signals":[{"c":"000333","y":2021,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.23","why":"现金含量 123%，利润有现金支撑"},{"c":"000333","y":2021,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"000333","y":2021,"s":"S3 资产负债率","lv":"green","v":"65.2%","why":"资产负债率 65.2%，杠杆可控"},{"c":"000333","y":2021,"s":"S4 流动比率","lv":"green","v":"1.12","why":"流动比率 1.12，短期偿付能力正常"},{"c":"000333","y":2021,"s":"S5 毛利率变动","lv":"na","v":null,"why":"缺少上年毛利率"},{"c":"000333","y":2021,"s":"S6 存货周转变慢","lv":"na","v":null,"why":"缺少上年存货数据"},{"c":"000333","y":2021,"s":"S7 增长转弱","lv":"na","v":"首年无同比","why":"缺少上年数据，无法计算同比"},{"c":"000333","y":2022,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.17","why":"现金含量 117%，利润有现金支撑"},{"c":"000333","y":2022,"s":"S2 应收与营收背离","lv":"amber","v":"差距 +13.8pp","why":"应收增速快于营收 13.8 个百分点，需核对账龄结构"},{"c":"000333","y":2022,"s":"S3 资产负债率","lv":"green","v":"64.0%","why":"资产负债率 64.0%，杠杆可控"},{"c":"000333","y":2022,"s":"S4 流动比率","lv":"green","v":"1.27","why":"流动比率 1.27，短期偿付能力正常"},{"c":"000333","y":2022,"s":"S5 毛利率变动","lv":"green","v":"+1.76pp","why":"毛利率同比变化 +1.8 个百分点，基本稳定"},{"c":"000333","y":2022,"s":"S6 存货周转变慢","lv":"green","v":"+2%","why":"存货周转天数同比变化 +2%"},{"c":"000333","y":2022,"s":"S7 增长转弱","lv":"green","v":"营收+0.8% / 净利+3.4%","why":"营收同比 +0.8%、净利同比 +3.4%，仍在增长"},{"c":"000333","y":2023,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.72","why":"现金含量 172%，利润有现金支撑"},{"c":"000333","y":2023,"s":"S2 应收与营收背离","lv":"amber","v":"差距 +8.3pp","why":"应收增速快于营收 8.3 个百分点，需核对账龄结构"},{"c":"000333","y":2023,"s":"S3 资产负债率","lv":"green","v":"64.1%","why":"资产负债率 64.1%，杠杆可控"},{"c":"000333","y":2023,"s":"S4 流动比率","lv":"green","v":"1.12","why":"流动比率 1.12，短期偿付能力正常"},{"c":"000333","y":2023,"s":"S5 毛利率变动","lv":"green","v":"+2.25pp","why":"毛利率同比变化 +2.3 个百分点，基本稳定"},{"c":"000333","y":2023,"s":"S6 存货周转变慢","lv":"green","v":"-3%","why":"存货周转天数同比变化 -3%"},{"c":"000333","y":2023,"s":"S7 增长转弱","lv":"green","v":"营收+8.2% / 净利+14.1%","why":"营收同比 +8.2%、净利同比 +14.1%，仍在增长"},{"c":"000333","y":2024,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.57","why":"现金含量 157%，利润有现金支撑"},{"c":"000333","y":2024,"s":"S2 应收与营收背离","lv":"green","v":"差距 -0.6pp","why":"应收增速与营收增速基本同步（差 -0.6 个百分点）"},{"c":"000333","y":2024,"s":"S3 资产负债率","lv":"green","v":"62.3%","why":"资产负债率 62.3%，杠杆可控"},{"c":"000333","y":2024,"s":"S4 流动比率","lv":"green","v":"1.11","why":"流动比率 1.11，短期偿付能力正常"},{"c":"000333","y":2024,"s":"S5 毛利率变动","lv":"green","v":"-0.07pp","why":"毛利率同比变化 -0.1 个百分点，基本稳定"},{"c":"000333","y":2024,"s":"S6 存货周转变慢","lv":"green","v":"+8%","why":"存货周转天数同比变化 +8%"},{"c":"000333","y":2024,"s":"S7 增长转弱","lv":"green","v":"营收+9.4% / 净利+14.3%","why":"营收同比 +9.4%、净利同比 +14.3%，仍在增长"},{"c":"000333","y":2025,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.21","why":"现金含量 121%，利润有现金支撑"},{"c":"000333","y":2025,"s":"S2 应收与营收背离","lv":"green","v":"差距 +0.9pp","why":"应收增速与营收增速基本同步（差 0.9 个百分点）"},{"c":"000333","y":2025,"s":"S3 资产负债率","lv":"green","v":"61.2%","why":"资产负债率 61.2%，杠杆可控"},{"c":"000333","y":2025,"s":"S4 流动比率","lv":"green","v":"1.21","why":"流动比率 1.21，短期偿付能力正常"},{"c":"000333","y":2025,"s":"S5 毛利率变动","lv":"green","v":"-0.03pp","why":"毛利率同比变化 -0.0 个百分点，基本稳定"},{"c":"000333","y":2025,"s":"S6 存货周转变慢","lv":"green","v":"+3%","why":"存货周转天数同比变化 +3%"},{"c":"000333","y":2025,"s":"S7 增长转弱","lv":"green","v":"营收+12.1% / 净利+14.0%","why":"营收同比 +12.1%、净利同比 +14.0%，仍在增长"},{"c":"002475","y":2021,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.03","why":"现金含量 103%，利润有现金支撑"},{"c":"002475","y":2021,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"002475","y":2021,"s":"S3 资产负债率","lv":"green","v":"62.0%","why":"资产负债率 62.0%，杠杆可控"},{"c":"002475","y":2021,"s":"S4 流动比率","lv":"green","v":"1.12","why":"流动比率 1.12，短期偿付能力正常"},{"c":"002475","y":2021,"s":"S5 毛利率变动","lv":"na","v":null,"why":"缺少上年毛利率"},{"c":"002475","y":2021,"s":"S6 存货周转变慢","lv":"na","v":null,"why":"缺少上年存货数据"},{"c":"002475","y":2021,"s":"S7 增长转弱","lv":"na","v":"首年无同比","why":"缺少上年数据，无法计算同比"},{"c":"002475","y":2022,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.39","why":"现金含量 139%，利润有现金支撑"},{"c":"002475","y":2022,"s":"S2 应收与营收背离","lv":"green","v":"差距 -56.7pp","why":"应收增速与营收增速基本同步（差 -56.7 个百分点）"},{"c":"002475","y":2022,"s":"S3 资产负债率","lv":"green","v":"60.4%","why":"资产负债率 60.4%，杠杆可控"},{"c":"002475","y":2022,"s":"S4 流动比率","lv":"green","v":"1.18","why":"流动比率 1.18，短期偿付能力正常"},{"c":"002475","y":2022,"s":"S5 毛利率变动","lv":"green","v":"-0.09pp","why":"毛利率同比变化 -0.1 个百分点，基本稳定"},{"c":"002475","y":2022,"s":"S6 存货周转变慢","lv":"green","v":"+0%","why":"存货周转天数同比变化 +0%"},{"c":"002475","y":2022,"s":"S7 增长转弱","lv":"green","v":"营收+39.0% / 净利+29.6%","why":"营收同比 +39.0%、净利同比 +29.6%，仍在增长"},{"c":"002475","y":2023,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 2.52","why":"现金含量 252%，利润有现金支撑"},{"c":"002475","y":2023,"s":"S2 应收与营收背离","lv":"green","v":"差距 -18.1pp","why":"应收增速与营收增速基本同步（差 -18.1 个百分点）"},{"c":"002475","y":2023,"s":"S3 资产负债率","lv":"green","v":"56.6%","why":"资产负债率 56.6%，杠杆可控"},{"c":"002475","y":2023,"s":"S4 流动比率","lv":"green","v":"1.26","why":"流动比率 1.26，短期偿付能力正常"},{"c":"002475","y":2023,"s":"S5 毛利率变动","lv":"green","v":"-0.61pp","why":"毛利率同比变化 -0.6 个百分点，基本稳定"},{"c":"002475","y":2023,"s":"S6 存货周转变慢","lv":"green","v":"+6%","why":"存货周转天数同比变化 +6%"},{"c":"002475","y":2023,"s":"S7 增长转弱","lv":"green","v":"营收+8.4% / 净利+19.5%","why":"营收同比 +8.4%、净利同比 +19.5%，仍在增长"},{"c":"002475","y":2024,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 2.03","why":"现金含量 203%，利润有现金支撑"},{"c":"002475","y":2024,"s":"S2 应收与营收背离","lv":"red","v":"差距 +22.6pp","why":"应收增速比营收增速高 22.6 个百分点，收入可能靠放宽信用换来"},{"c":"002475","y":2024,"s":"S3 资产负债率","lv":"green","v":"62.2%","why":"资产负债率 62.2%，杠杆可控"},{"c":"002475","y":2024,"s":"S4 流动比率","lv":"green","v":"1.22","why":"流动比率 1.22，短期偿付能力正常"},{"c":"002475","y":2024,"s":"S5 毛利率变动","lv":"green","v":"-1.17pp","why":"毛利率同比变化 -1.2 个百分点，基本稳定"},{"c":"002475","y":2024,"s":"S6 存货周转变慢","lv":"green","v":"-22%","why":"存货周转天数同比变化 -22%"},{"c":"002475","y":2024,"s":"S7 增长转弱","lv":"green","v":"营收+15.9% / 净利+22.0%","why":"营收同比 +15.9%、净利同比 +22.0%，仍在增长"},{"c":"002475","y":2025,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.04","why":"现金含量 104%，利润有现金支撑"},{"c":"002475","y":2025,"s":"S2 应收与营收背离","lv":"red","v":"差距 +25.1pp","why":"应收增速比营收增速高 25.1 个百分点，收入可能靠放宽信用换来"},{"c":"002475","y":2025,"s":"S3 资产负债率","lv":"green","v":"66.1%","why":"资产负债率 66.1%，杠杆可控"},{"c":"002475","y":2025,"s":"S4 流动比率","lv":"green","v":"1.11","why":"流动比率 1.11，短期偿付能力正常"},{"c":"002475","y":2025,"s":"S5 毛利率变动","lv":"green","v":"+1.50pp","why":"毛利率同比变化 +1.5 个百分点，基本稳定"},{"c":"002475","y":2025,"s":"S6 存货周转变慢","lv":"green","v":"-1%","why":"存货周转天数同比变化 -1%"},{"c":"002475","y":2025,"s":"S7 增长转弱","lv":"green","v":"营收+23.6% / 净利+24.2%","why":"营收同比 +23.6%、净利同比 +24.2%，仍在增长"},{"c":"300750","y":2021,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 2.69","why":"现金含量 269%，利润有现金支撑"},{"c":"300750","y":2021,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"300750","y":2021,"s":"S3 资产负债率","lv":"green","v":"69.9%","why":"资产负债率 69.9%，杠杆可控"},{"c":"300750","y":2021,"s":"S4 流动比率","lv":"green","v":"1.19","why":"流动比率 1.19，短期偿付能力正常"},{"c":"300750","y":2021,"s":"S5 毛利率变动","lv":"na","v":null,"why":"缺少上年毛利率"},{"c":"300750","y":2021,"s":"S6 存货周转变慢","lv":"na","v":null,"why":"缺少上年存货数据"},{"c":"300750","y":2021,"s":"S7 增长转弱","lv":"na","v":"首年无同比","why":"缺少上年数据，无法计算同比"},{"c":"300750","y":2022,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.99","why":"现金含量 199%，利润有现金支撑"},{"c":"300750","y":2022,"s":"S2 应收与营收背离","lv":"green","v":"差距 -8.0pp","why":"应收增速与营收增速基本同步（差 -8.0 个百分点）"},{"c":"300750","y":2022,"s":"S3 资产负债率","lv":"amber","v":"70.6%","why":"资产负债率 70.6%，处于 70%—80% 的关注区"},{"c":"300750","y":2022,"s":"S4 流动比率","lv":"green","v":"1.31","why":"流动比率 1.31，短期偿付能力正常"},{"c":"300750","y":2022,"s":"S5 毛利率变动","lv":"red","v":"-6.03pp","why":"毛利率同比降 6.0 个百分点，价格或成本端有压力"},{"c":"300750","y":2022,"s":"S6 存货周转变慢","lv":"green","v":"-47%","why":"存货周转天数同比变化 -47%"},{"c":"300750","y":2022,"s":"S7 增长转弱","lv":"green","v":"营收+152.1% / 净利+92.9%","why":"营收同比 +152.1%、净利同比 +92.9%，仍在增长"},{"c":"300750","y":2023,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 2.10","why":"现金含量 210%，利润有现金支撑"},{"c":"300750","y":2023,"s":"S2 应收与营收背离","lv":"green","v":"差距 -11.6pp","why":"应收增速与营收增速基本同步（差 -11.6 个百分点）"},{"c":"300750","y":2023,"s":"S3 资产负债率","lv":"green","v":"69.3%","why":"资产负债率 69.3%，杠杆可控"},{"c":"300750","y":2023,"s":"S4 流动比率","lv":"green","v":"1.57","why":"流动比率 1.57，短期偿付能力正常"},{"c":"300750","y":2023,"s":"S5 毛利率变动","lv":"green","v":"+2.66pp","why":"毛利率同比变化 +2.7 个百分点，基本稳定"},{"c":"300750","y":2023,"s":"S6 存货周转变慢","lv":"green","v":"-11%","why":"存货周转天数同比变化 -11%"},{"c":"300750","y":2023,"s":"S7 增长转弱","lv":"green","v":"营收+22.0% / 净利+43.6%","why":"营收同比 +22.0%、净利同比 +43.6%，仍在增长"},{"c":"300750","y":2024,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.91","why":"现金含量 191%，利润有现金支撑"},{"c":"300750","y":2024,"s":"S2 应收与营收背离","lv":"amber","v":"差距 +9.9pp","why":"应收增速快于营收 9.9 个百分点，需核对账龄结构"},{"c":"300750","y":2024,"s":"S3 资产负债率","lv":"green","v":"65.2%","why":"资产负债率 65.2%，杠杆可控"},{"c":"300750","y":2024,"s":"S4 流动比率","lv":"green","v":"1.61","why":"流动比率 1.61，短期偿付能力正常"},{"c":"300750","y":2024,"s":"S5 毛利率变动","lv":"green","v":"+1.53pp","why":"毛利率同比变化 +1.5 个百分点，基本稳定"},{"c":"300750","y":2024,"s":"S6 存货周转变慢","lv":"green","v":"-3%","why":"存货周转天数同比变化 -3%"},{"c":"300750","y":2024,"s":"S7 增长转弱","lv":"amber","v":"营收-9.7% / 净利+15.0%","why":"营收同比 -9.7%、净利同比 +15.0%，增长转弱"},{"c":"300750","y":2025,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.85","why":"现金含量 185%，利润有现金支撑"},{"c":"300750","y":2025,"s":"S2 应收与营收背离","lv":"green","v":"差距 +2.1pp","why":"应收增速与营收增速基本同步（差 2.1 个百分点）"},{"c":"300750","y":2025,"s":"S3 资产负债率","lv":"green","v":"61.9%","why":"资产负债率 61.9%，杠杆可控"},{"c":"300750","y":2025,"s":"S4 流动比率","lv":"green","v":"1.60","why":"流动比率 1.60，短期偿付能力正常"},{"c":"300750","y":2025,"s":"S5 毛利率变动","lv":"green","v":"+1.83pp","why":"毛利率同比变化 +1.8 个百分点，基本稳定"},{"c":"300750","y":2025,"s":"S6 存货周转变慢","lv":"amber","v":"+28%","why":"存货周转天数同比升 28%"},{"c":"300750","y":2025,"s":"S7 增长转弱","lv":"green","v":"营收+17.0% / 净利+42.3%","why":"营收同比 +17.0%、净利同比 +42.3%，仍在增长"},{"c":"600276","y":2021,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 0.93","why":"现金含量 93%，利润有现金支撑"},{"c":"600276","y":2021,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"600276","y":2021,"s":"S3 资产负债率","lv":"green","v":"9.4%","why":"资产负债率 9.4%，杠杆可控"},{"c":"600276","y":2021,"s":"S4 流动比率","lv":"green","v":"8.87","why":"流动比率 8.87，短期偿付能力正常"},{"c":"600276","y":2021,"s":"S5 毛利率变动","lv":"na","v":null,"why":"缺少上年毛利率"},{"c":"600276","y":2021,"s":"S6 存货周转变慢","lv":"na","v":null,"why":"缺少上年存货数据"},{"c":"600276","y":2021,"s":"S7 增长转弱","lv":"na","v":"首年无同比","why":"缺少上年数据，无法计算同比"},{"c":"600276","y":2022,"s":"S1 现金含量","lv":"red","v":"OCF/归母净利润 = 0.32","why":"经营现金流仅覆盖净利润的 32%，利润缺少现金支撑"},{"c":"600276","y":2022,"s":"S2 应收与营收背离","lv":"red","v":"差距 +45.0pp","why":"应收增速比营收增速高 45.0 个百分点，收入可能靠放宽信用换来"},{"c":"600276","y":2022,"s":"S3 资产负债率","lv":"green","v":"9.3%","why":"资产负债率 9.3%，杠杆可控"},{"c":"600276","y":2022,"s":"S4 流动比率","lv":"green","v":"8.50","why":"流动比率 8.50，短期偿付能力正常"},{"c":"600276","y":2022,"s":"S5 毛利率变动","lv":"amber","v":"-1.95pp","why":"毛利率同比降 1.9 个百分点"},{"c":"600276","y":2022,"s":"S6 存货周转变慢","lv":"green","v":"+8%","why":"存货周转天数同比变化 +8%"},{"c":"600276","y":2022,"s":"S7 增长转弱","lv":"red","v":"营收-17.9% / 净利-13.8%","why":"营收同比 -17.9%、净利同比 -13.8%，进入收缩区"},{"c":"600276","y":2023,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.78","why":"现金含量 178%，利润有现金支撑"},{"c":"600276","y":2023,"s":"S2 应收与营收背离","lv":"green","v":"差距 -19.1pp","why":"应收增速与营收增速基本同步（差 -19.1 个百分点）"},{"c":"600276","y":2023,"s":"S3 资产负债率","lv":"green","v":"6.3%","why":"资产负债率 6.3%，杠杆可控"},{"c":"600276","y":2023,"s":"S4 流动比率","lv":"green","v":"12.25","why":"流动比率 12.25，短期偿付能力正常"},{"c":"600276","y":2023,"s":"S5 毛利率变动","lv":"green","v":"+0.94pp","why":"毛利率同比变化 +0.9 个百分点，基本稳定"},{"c":"600276","y":2023,"s":"S6 存货周转变慢","lv":"green","v":"-3%","why":"存货周转天数同比变化 -3%"},{"c":"600276","y":2023,"s":"S7 增长转弱","lv":"green","v":"营收+7.3% / 净利+10.1%","why":"营收同比 +7.3%、净利同比 +10.1%，仍在增长"},{"c":"600276","y":2024,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.17","why":"现金含量 117%，利润有现金支撑"},{"c":"600276","y":2024,"s":"S2 应收与营收背离","lv":"green","v":"差距 -28.0pp","why":"应收增速与营收增速基本同步（差 -28.0 个百分点）"},{"c":"600276","y":2024,"s":"S3 资产负债率","lv":"green","v":"8.1%","why":"资产负债率 8.1%，杠杆可控"},{"c":"600276","y":2024,"s":"S4 流动比率","lv":"green","v":"9.72","why":"流动比率 9.72，短期偿付能力正常"},{"c":"600276","y":2024,"s":"S5 毛利率变动","lv":"green","v":"+1.70pp","why":"毛利率同比变化 +1.7 个百分点，基本稳定"},{"c":"600276","y":2024,"s":"S6 存货周转变慢","lv":"green","v":"-9%","why":"存货周转天数同比变化 -9%"},{"c":"600276","y":2024,"s":"S7 增长转弱","lv":"green","v":"营收+22.6% / 净利+47.3%","why":"营收同比 +22.6%、净利同比 +47.3%，仍在增长"},{"c":"600276","y":2025,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.46","why":"现金含量 146%，利润有现金支撑"},{"c":"600276","y":2025,"s":"S2 应收与营收背离","lv":"green","v":"差距 -8.3pp","why":"应收增速与营收增速基本同步（差 -8.3 个百分点）"},{"c":"600276","y":2025,"s":"S3 资产负债率","lv":"green","v":"11.6%","why":"资产负债率 11.6%，杠杆可控"},{"c":"600276","y":2025,"s":"S4 流动比率","lv":"green","v":"8.08","why":"流动比率 8.08，短期偿付能力正常"},{"c":"600276","y":2025,"s":"S5 毛利率变动","lv":"green","v":"-0.04pp","why":"毛利率同比变化 -0.0 个百分点，基本稳定"},{"c":"600276","y":2025,"s":"S6 存货周转变慢","lv":"green","v":"-1%","why":"存货周转天数同比变化 -1%"},{"c":"600276","y":2025,"s":"S7 增长转弱","lv":"green","v":"营收+13.0% / 净利+21.7%","why":"营收同比 +13.0%、净利同比 +21.7%，仍在增长"},{"c":"600519","y":2021,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.22","why":"现金含量 122%，利润有现金支撑"},{"c":"600519","y":2021,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"600519","y":2021,"s":"S3 资产负债率","lv":"green","v":"22.8%","why":"资产负债率 22.8%，杠杆可控"},{"c":"600519","y":2021,"s":"S4 流动比率","lv":"green","v":"3.81","why":"流动比率 3.81，短期偿付能力正常"},{"c":"600519","y":2021,"s":"S5 毛利率变动","lv":"na","v":null,"why":"缺少上年毛利率"},{"c":"600519","y":2021,"s":"S6 存货周转变慢","lv":"na","v":null,"why":"缺少上年存货数据"},{"c":"600519","y":2021,"s":"S7 增长转弱","lv":"na","v":"首年无同比","why":"缺少上年数据，无法计算同比"},{"c":"600519","y":2022,"s":"S1 现金含量","lv":"amber","v":"OCF/归母净利润 = 0.59","why":"现金含量 59%，低于 80% 的经验下限"},{"c":"600519","y":2022,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"600519","y":2022,"s":"S3 资产负债率","lv":"green","v":"19.4%","why":"资产负债率 19.4%，杠杆可控"},{"c":"600519","y":2022,"s":"S4 流动比率","lv":"green","v":"4.41","why":"流动比率 4.41，短期偿付能力正常"},{"c":"600519","y":2022,"s":"S5 毛利率变动","lv":"green","v":"+0.33pp","why":"毛利率同比变化 +0.3 个百分点，基本稳定"},{"c":"600519","y":2022,"s":"S6 存货周转变慢","lv":"green","v":"-4%","why":"存货周转天数同比变化 -4%"},{"c":"600519","y":2022,"s":"S7 增长转弱","lv":"green","v":"营收+16.9% / 净利+19.6%","why":"营收同比 +16.9%、净利同比 +19.6%，仍在增长"},{"c":"600519","y":2023,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 0.89","why":"现金含量 89%，利润有现金支撑"},{"c":"600519","y":2023,"s":"S2 应收与营收背离","lv":"red","v":"差距 +169.3pp","why":"应收增速比营收增速高 169.3 个百分点，收入可能靠放宽信用换来"},{"c":"600519","y":2023,"s":"S3 资产负债率","lv":"green","v":"18.0%","why":"资产负债率 18.0%，杠杆可控"},{"c":"600519","y":2023,"s":"S4 流动比率","lv":"green","v":"4.62","why":"流动比率 4.62，短期偿付能力正常"},{"c":"600519","y":2023,"s":"S5 毛利率变动","lv":"green","v":"+0.09pp","why":"毛利率同比变化 +0.1 个百分点，基本稳定"},{"c":"600519","y":2023,"s":"S6 存货周转变慢","lv":"green","v":"+0%","why":"存货周转天数同比变化 +0%"},{"c":"600519","y":2023,"s":"S7 增长转弱","lv":"green","v":"营收+19.0% / 净利+19.2%","why":"营收同比 +19.0%、净利同比 +19.2%，仍在增长"},{"c":"600519","y":2024,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.07","why":"现金含量 107%，利润有现金支撑"},{"c":"600519","y":2024,"s":"S2 应收与营收背离","lv":"green","v":"差距 -84.3pp","why":"应收增速与营收增速基本同步（差 -84.3 个百分点）"},{"c":"600519","y":2024,"s":"S3 资产负债率","lv":"green","v":"19.0%","why":"资产负债率 19.0%，杠杆可控"},{"c":"600519","y":2024,"s":"S4 流动比率","lv":"green","v":"4.45","why":"流动比率 4.45，短期偿付能力正常"},{"c":"600519","y":2024,"s":"S5 毛利率变动","lv":"green","v":"-0.03pp","why":"毛利率同比变化 -0.0 个百分点，基本稳定"},{"c":"600519","y":2024,"s":"S6 存货周转变慢","lv":"green","v":"+2%","why":"存货周转天数同比变化 +2%"},{"c":"600519","y":2024,"s":"S7 增长转弱","lv":"green","v":"营收+15.7% / 净利+15.4%","why":"营收同比 +15.7%、净利同比 +15.4%，仍在增长"},{"c":"600519","y":2025,"s":"S1 现金含量","lv":"amber","v":"OCF/归母净利润 = 0.75","why":"现金含量 75%，低于 80% 的经验下限"},{"c":"600519","y":2025,"s":"S2 应收与营收背离","lv":"green","v":"差距 -85.0pp","why":"应收增速与营收增速基本同步（差 -85.0 个百分点）"},{"c":"600519","y":2025,"s":"S3 资产负债率","lv":"green","v":"16.4%","why":"资产负债率 16.4%，杠杆可控"},{"c":"600519","y":2025,"s":"S4 流动比率","lv":"green","v":"5.09","why":"流动比率 5.09，短期偿付能力正常"},{"c":"600519","y":2025,"s":"S5 毛利率变动","lv":"green","v":"-0.75pp","why":"毛利率同比变化 -0.8 个百分点，基本稳定"},{"c":"600519","y":2025,"s":"S6 存货周转变慢","lv":"green","v":"+6%","why":"存货周转天数同比变化 +6%"},{"c":"600519","y":2025,"s":"S7 增长转弱","lv":"amber","v":"营收-1.2% / 净利-4.5%","why":"营收同比 -1.2%、净利同比 -4.5%，增长转弱"},{"c":"601668","y":2021,"s":"S1 现金含量","lv":"red","v":"OCF/归母净利润 = 0.28","why":"经营现金流仅覆盖净利润的 28%，利润缺少现金支撑"},{"c":"601668","y":2021,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"601668","y":2021,"s":"S3 资产负债率","lv":"amber","v":"73.2%","why":"资产负债率 73.2%，处于 70%—80% 的关注区"},{"c":"601668","y":2021,"s":"S4 流动比率","lv":"green","v":"1.34","why":"流动比率 1.34，短期偿付能力正常"},{"c":"601668","y":2021,"s":"S5 毛利率变动","lv":"na","v":null,"why":"缺少上年毛利率"},{"c":"601668","y":2021,"s":"S6 存货周转变慢","lv":"na","v":null,"why":"缺少上年存货数据"},{"c":"601668","y":2021,"s":"S7 增长转弱","lv":"na","v":"首年无同比","why":"缺少上年数据，无法计算同比"},{"c":"601668","y":2022,"s":"S1 现金含量","lv":"red","v":"OCF/归母净利润 = 0.08","why":"经营现金流仅覆盖净利润的 8%，利润缺少现金支撑"},{"c":"601668","y":2022,"s":"S2 应收与营收背离","lv":"green","v":"差距 +7.8pp","why":"应收增速与营收增速基本同步（差 7.8 个百分点）"},{"c":"601668","y":2022,"s":"S3 资产负债率","lv":"amber","v":"74.4%","why":"资产负债率 74.4%，处于 70%—80% 的关注区"},{"c":"601668","y":2022,"s":"S4 流动比率","lv":"green","v":"1.31","why":"流动比率 1.31，短期偿付能力正常"},{"c":"601668","y":2022,"s":"S5 毛利率变动","lv":"green","v":"-0.87pp","why":"毛利率同比变化 -0.9 个百分点，基本稳定"},{"c":"601668","y":2022,"s":"S6 存货周转变慢","lv":"green","v":"-4%","why":"存货周转天数同比变化 -4%"},{"c":"601668","y":2022,"s":"S7 增长转弱","lv":"amber","v":"营收+8.7% / 净利-0.9%","why":"营收同比 +8.7%、净利同比 -0.9%，增长转弱"},{"c":"601668","y":2023,"s":"S1 现金含量","lv":"red","v":"OCF/归母净利润 = 0.20","why":"经营现金流仅覆盖净利润的 20%，利润缺少现金支撑"},{"c":"601668","y":2023,"s":"S2 应收与营收背离","lv":"amber","v":"差距 +12.2pp","why":"应收增速快于营收 12.2 个百分点，需核对账龄结构"},{"c":"601668","y":2023,"s":"S3 资产负债率","lv":"amber","v":"74.8%","why":"资产负债率 74.8%，处于 70%—80% 的关注区"},{"c":"601668","y":2023,"s":"S4 流动比率","lv":"green","v":"1.29","why":"流动比率 1.29，短期偿付能力正常"},{"c":"601668","y":2023,"s":"S5 毛利率变动","lv":"green","v":"-0.63pp","why":"毛利率同比变化 -0.6 个百分点，基本稳定"},{"c":"601668","y":2023,"s":"S6 存货周转变慢","lv":"green","v":"-4%","why":"存货周转天数同比变化 -4%"},{"c":"601668","y":2023,"s":"S7 增长转弱","lv":"green","v":"营收+10.2% / 净利+6.5%","why":"营收同比 +10.2%、净利同比 +6.5%，仍在增长"},{"c":"601668","y":2024,"s":"S1 现金含量","lv":"red","v":"OCF/归母净利润 = 0.34","why":"经营现金流仅覆盖净利润的 34%，利润缺少现金支撑"},{"c":"601668","y":2024,"s":"S2 应收与营收背离","lv":"red","v":"差距 +26.5pp","why":"应收增速比营收增速高 26.5 个百分点，收入可能靠放宽信用换来"},{"c":"601668","y":2024,"s":"S3 资产负债率","lv":"amber","v":"75.8%","why":"资产负债率 75.8%，处于 70%—80% 的关注区"},{"c":"601668","y":2024,"s":"S4 流动比率","lv":"green","v":"1.29","why":"流动比率 1.29，短期偿付能力正常"},{"c":"601668","y":2024,"s":"S5 毛利率变动","lv":"green","v":"+0.03pp","why":"毛利率同比变化 +0.0 个百分点，基本稳定"},{"c":"601668","y":2024,"s":"S6 存货周转变慢","lv":"green","v":"+4%","why":"存货周转天数同比变化 +4%"},{"c":"601668","y":2024,"s":"S7 增长转弱","lv":"amber","v":"营收-3.5% / 净利-14.9%","why":"营收同比 -3.5%、净利同比 -14.9%，增长转弱"},{"c":"601668","y":2025,"s":"S1 现金含量","lv":"amber","v":"OCF/归母净利润 = 0.53","why":"现金含量 53%，低于 80% 的经验下限"},{"c":"601668","y":2025,"s":"S2 应收与营收背离","lv":"red","v":"差距 +35.9pp","why":"应收增速比营收增速高 35.9 个百分点，收入可能靠放宽信用换来"},{"c":"601668","y":2025,"s":"S3 资产负债率","lv":"amber","v":"76.9%","why":"资产负债率 76.9%，处于 70%—80% 的关注区"},{"c":"601668","y":2025,"s":"S4 流动比率","lv":"green","v":"1.26","why":"流动比率 1.26，短期偿付能力正常"},{"c":"601668","y":2025,"s":"S5 毛利率变动","lv":"green","v":"+0.04pp","why":"毛利率同比变化 +0.0 个百分点，基本稳定"},{"c":"601668","y":2025,"s":"S6 存货周转变慢","lv":"green","v":"+6%","why":"存货周转天数同比变化 +6%"},{"c":"601668","y":2025,"s":"S7 增长转弱","lv":"amber","v":"营收-4.8% / 净利-15.4%","why":"营收同比 -4.8%、净利同比 -15.4%，增长转弱"},{"c":"601933","y":2021,"s":"S1 现金含量","lv":"na","v":"净利润为负，不适用","why":"净利润为负，现金含量不适用，应直接说明而不计算比率"},{"c":"601933","y":2021,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"601933","y":2021,"s":"S3 资产负债率","lv":"red","v":"84.5%","why":"资产负债率 84.5%，超过 80% 的高杠杆警戒线"},{"c":"601933","y":2021,"s":"S4 流动比率","lv":"amber","v":"0.84","why":"流动比率 0.84，低于 1 的经验线"},{"c":"601933","y":2021,"s":"S5 毛利率变动","lv":"na","v":null,"why":"缺少上年毛利率"},{"c":"601933","y":2021,"s":"S6 存货周转变慢","lv":"na","v":null,"why":"缺少上年存货数据"},{"c":"601933","y":2021,"s":"S7 增长转弱","lv":"na","v":"首年无同比","why":"缺少上年数据，无法计算同比"},{"c":"601933","y":2022,"s":"S1 现金含量","lv":"na","v":"净利润为负，不适用","why":"净利润为负，现金含量不适用，应直接说明而不计算比率"},{"c":"601933","y":2022,"s":"S2 应收与营收背离","lv":"green","v":"差距 -37.0pp","why":"应收增速与营收增速基本同步（差 -37.0 个百分点）"},{"c":"601933","y":2022,"s":"S3 资产负债率","lv":"red","v":"87.7%","why":"资产负债率 87.7%，超过 80% 的高杠杆警戒线"},{"c":"601933","y":2022,"s":"S4 流动比率","lv":"amber","v":"0.84","why":"流动比率 0.84，低于 1 的经验线"},{"c":"601933","y":2022,"s":"S5 毛利率变动","lv":"green","v":"+0.97pp","why":"毛利率同比变化 +1.0 个百分点，基本稳定"},{"c":"601933","y":2022,"s":"S6 存货周转变慢","lv":"green","v":"+1%","why":"存货周转天数同比变化 +1%"},{"c":"601933","y":2022,"s":"S7 增长转弱","lv":"amber","v":"首年无同比","why":"营收同比 -1.1%、净利同比 n/a，增长转弱"},{"c":"601933","y":2023,"s":"S1 现金含量","lv":"na","v":"净利润为负，不适用","why":"净利润为负，现金含量不适用，应直接说明而不计算比率"},{"c":"601933","y":2023,"s":"S2 应收与营收背离","lv":"green","v":"差距 -45.4pp","why":"应收增速与营收增速基本同步（差 -45.4 个百分点）"},{"c":"601933","y":2023,"s":"S3 资产负债率","lv":"red","v":"88.6%","why":"资产负债率 88.6%，超过 80% 的高杠杆警戒线"},{"c":"601933","y":2023,"s":"S4 流动比率","lv":"red","v":"0.77","why":"流动比率 0.77，短期偿债缺口明显"},{"c":"601933","y":2023,"s":"S5 毛利率变动","lv":"green","v":"+1.56pp","why":"毛利率同比变化 +1.6 个百分点，基本稳定"},{"c":"601933","y":2023,"s":"S6 存货周转变慢","lv":"green","v":"+3%","why":"存货周转天数同比变化 +3%"},{"c":"601933","y":2023,"s":"S7 增长转弱","lv":"red","v":"首年无同比","why":"营收同比 -12.7%、净利同比 n/a，进入收缩区"},{"c":"601933","y":2024,"s":"S1 现金含量","lv":"na","v":"净利润为负，不适用","why":"净利润为负，现金含量不适用，应直接说明而不计算比率"},{"c":"601933","y":2024,"s":"S2 应收与营收背离","lv":"green","v":"差距 -32.4pp","why":"应收增速与营收增速基本同步（差 -32.4 个百分点）"},{"c":"601933","y":2024,"s":"S3 资产负债率","lv":"red","v":"89.9%","why":"资产负债率 89.9%，超过 80% 的高杠杆警戒线"},{"c":"601933","y":2024,"s":"S4 流动比率","lv":"red","v":"0.76","why":"流动比率 0.76，短期偿债缺口明显"},{"c":"601933","y":2024,"s":"S5 毛利率变动","lv":"green","v":"-0.78pp","why":"毛利率同比变化 -0.8 个百分点，基本稳定"},{"c":"601933","y":2024,"s":"S6 存货周转变慢","lv":"green","v":"-6%","why":"存货周转天数同比变化 -6%"},{"c":"601933","y":2024,"s":"S7 增长转弱","lv":"red","v":"首年无同比","why":"营收同比 -14.1%、净利同比 n/a，进入收缩区"},{"c":"601933","y":2025,"s":"S1 现金含量","lv":"na","v":"净利润为负，不适用","why":"净利润为负，现金含量不适用，应直接说明而不计算比率"},{"c":"601933","y":2025,"s":"S2 应收与营收背离","lv":"green","v":"差距 -9.0pp","why":"应收增速与营收增速基本同步（差 -9.0 个百分点）"},{"c":"601933","y":2025,"s":"S3 资产负债率","lv":"red","v":"94.6%","why":"资产负债率 94.6%，超过 80% 的高杠杆警戒线"},{"c":"601933","y":2025,"s":"S4 流动比率","lv":"red","v":"0.55","why":"流动比率 0.55，短期偿债缺口明显"},{"c":"601933","y":2025,"s":"S5 毛利率变动","lv":"green","v":"-0.63pp","why":"毛利率同比变化 -0.6 个百分点，基本稳定"},{"c":"601933","y":2025,"s":"S6 存货周转变慢","lv":"green","v":"-15%","why":"存货周转天数同比变化 -15%"},{"c":"601933","y":2025,"s":"S7 增长转弱","lv":"red","v":"首年无同比","why":"营收同比 -20.8%、净利同比 n/a，进入收缩区"},{"c":"688981","y":2021,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 1.94","why":"现金含量 194%，利润有现金支撑"},{"c":"688981","y":2021,"s":"S2 应收与营收背离","lv":"na","v":"差距 +nanpp","why":"缺少上年应收数据"},{"c":"688981","y":2021,"s":"S3 资产负债率","lv":"green","v":"29.6%","why":"资产负债率 29.6%，杠杆可控"},{"c":"688981","y":2021,"s":"S4 流动比率","lv":"green","v":"3.58","why":"流动比率 3.58，短期偿付能力正常"},{"c":"688981","y":2021,"s":"S5 毛利率变动","lv":"na","v":null,"why":"缺少上年毛利率"},{"c":"688981","y":2021,"s":"S6 存货周转变慢","lv":"na","v":null,"why":"缺少上年存货数据"},{"c":"688981","y":2021,"s":"S7 增长转弱","lv":"na","v":"首年无同比","why":"缺少上年数据，无法计算同比"},{"c":"688981","y":2022,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 3.02","why":"现金含量 302%，利润有现金支撑"},{"c":"688981","y":2022,"s":"S2 应收与营收背离","lv":"green","v":"差距 -29.6pp","why":"应收增速与营收增速基本同步（差 -29.6 个百分点）"},{"c":"688981","y":2022,"s":"S3 资产负债率","lv":"green","v":"33.9%","why":"资产负债率 33.9%，杠杆可控"},{"c":"688981","y":2022,"s":"S4 流动比率","lv":"green","v":"2.42","why":"流动比率 2.42，短期偿付能力正常"},{"c":"688981","y":2022,"s":"S5 毛利率变动","lv":"green","v":"+8.99pp","why":"毛利率同比变化 +9.0 个百分点，基本稳定"},{"c":"688981","y":2022,"s":"S6 存货周转变慢","lv":"green","v":"+13%","why":"存货周转天数同比变化 +13%"},{"c":"688981","y":2022,"s":"S7 增长转弱","lv":"green","v":"营收+39.0% / 净利+13.0%","why":"营收同比 +39.0%、净利同比 +13.0%，仍在增长"},{"c":"688981","y":2023,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 4.78","why":"现金含量 478%，利润有现金支撑"},{"c":"688981","y":2023,"s":"S2 应收与营收背离","lv":"green","v":"差距 -18.5pp","why":"应收增速与营收增速基本同步（差 -18.5 个百分点）"},{"c":"688981","y":2023,"s":"S3 资产负债率","lv":"green","v":"35.5%","why":"资产负债率 35.5%，杠杆可控"},{"c":"688981","y":2023,"s":"S4 流动比率","lv":"green","v":"1.84","why":"流动比率 1.84，短期偿付能力正常"},{"c":"688981","y":2023,"s":"S5 毛利率变动","lv":"red","v":"-16.41pp","why":"毛利率同比降 16.4 个百分点，价格或成本端有压力"},{"c":"688981","y":2023,"s":"S6 存货周转变慢","lv":"red","v":"+35%","why":"存货周转天数同比升 35%，库存周转明显变慢"},{"c":"688981","y":2023,"s":"S7 增长转弱","lv":"red","v":"营收-8.6% / 净利-60.3%","why":"营收同比 -8.6%、净利同比 -60.3%，进入收缩区"},{"c":"688981","y":2024,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 6.13","why":"现金含量 613%，利润有现金支撑"},{"c":"688981","y":2024,"s":"S2 应收与营收背离","lv":"green","v":"差距 -44.2pp","why":"应收增速与营收增速基本同步（差 -44.2 个百分点）"},{"c":"688981","y":2024,"s":"S3 资产负债率","lv":"green","v":"35.2%","why":"资产负债率 35.2%，杠杆可控"},{"c":"688981","y":2024,"s":"S4 流动比率","lv":"green","v":"1.73","why":"流动比率 1.73，短期偿付能力正常"},{"c":"688981","y":2024,"s":"S5 毛利率变动","lv":"red","v":"-3.30pp","why":"毛利率同比降 3.3 个百分点，价格或成本端有压力"},{"c":"688981","y":2024,"s":"S6 存货周转变慢","lv":"green","v":"-7%","why":"存货周转天数同比变化 -7%"},{"c":"688981","y":2024,"s":"S7 增长转弱","lv":"red","v":"营收+27.7% / 净利-23.3%","why":"营收同比 +27.7%、净利同比 -23.3%，进入收缩区"},{"c":"688981","y":2025,"s":"S1 现金含量","lv":"green","v":"OCF/归母净利润 = 3.98","why":"现金含量 398%，利润有现金支撑"},{"c":"688981","y":2025,"s":"S2 应收与营收背离","lv":"red","v":"差距 +94.5pp","why":"应收增速比营收增速高 94.5 个百分点，收入可能靠放宽信用换来"},{"c":"688981","y":2025,"s":"S3 资产负债率","lv":"green","v":"33.0%","why":"资产负债率 33.0%，杠杆可控"},{"c":"688981","y":2025,"s":"S4 流动比率","lv":"green","v":"2.36","why":"流动比率 2.36，短期偿付能力正常"},{"c":"688981","y":2025,"s":"S5 毛利率变动","lv":"green","v":"+3.03pp","why":"毛利率同比变化 +3.0 个百分点，基本稳定"},{"c":"688981","y":2025,"s":"S6 存货周转变慢","lv":"green","v":"+3%","why":"存货周转天数同比变化 +3%"},{"c":"688981","y":2025,"s":"S7 增长转弱","lv":"green","v":"营收+16.5% / 净利+36.3%","why":"营收同比 +16.5%、净利同比 +36.3%，仍在增长"}],"bench":[{"k":"ROE","now":0.07948,"med":0.160661,"pct":38,"then":0.149484,"medThen":0.168996},{"k":"净利率","now":0.018764,"med":0.085575,"pct":25,"then":0.027181,"medThen":0.102975},{"k":"总资产周转率","now":0.58476,"med":0.570225,"pct":62,"then":0.791935,"medThen":0.725838},{"k":"权益乘数","now":7.243697,"med":2.80952,"pct":25,"then":6.944602,"medThen":3.261798},{"k":"现金含量","now":0.525663,"med":1.213914,"pct":14,"then":0.279361,"medThen":1.220521},{"k":"应收占营收","now":0.199582,"med":0.118682,"pct":12,"then":0.095541,"medThen":0.109475},{"k":"资产负债率","now":0.769002,"med":0.615522,"pct":25,"then":0.732146,"medThen":0.636376},{"k":"流动比率","now":1.2617,"med":1.429699,"pct":50,"then":1.34476,"medThen":1.267429},{"k":"毛利率","now":0.098976,"med":0.239485,"pct":12,"then":0.113254,"medThen":0.243814}],"quant":[{"c":"000333","y":2021,"roe":88.0,"npm":50.0,"turn":75.0,"mult":62.0,"cashq":71.0},{"c":"000333","y":2022,"roe":88.0,"npm":50.0,"turn":75.0,"mult":62.0,"cashq":57.0},{"c":"000333","y":2023,"roe":75.0,"npm":50.0,"turn":62.0,"mult":50.0,"cashq":43.0},{"c":"000333","y":2024,"roe":62.0,"npm":62.0,"turn":62.0,"mult":62.0,"cashq":57.0},{"c":"000333","y":2025,"roe":75.0,"npm":62.0,"turn":75.0,"mult":62.0,"cashq":57.0},{"c":"002475","y":2021,"roe":75.0,"npm":38.0,"turn":88.0,"mult":50.0,"cashq":43.0},{"c":"002475","y":2022,"roe":75.0,"npm":38.0,"turn":88.0,"mult":50.0,"cashq":71.0},{"c":"002475","y":2023,"roe":62.0,"npm":38.0,"turn":88.0,"mult":62.0,"cashq":86.0},{"c":"002475","y":2024,"roe":75.0,"npm":38.0,"turn":88.0,"mult":38.0,"cashq":86.0},{"c":"002475","y":2025,"roe":62.0,"npm":38.0,"turn":88.0,"mult":38.0,"cashq":43.0},{"c":"300750","y":2021,"roe":62.0,"npm":62.0,"turn":38.0,"mult":38.0,"cashq":100.0},{"c":"300750","y":2022,"roe":62.0,"npm":62.0,"turn":50.0,"mult":38.0,"cashq":86.0},{"c":"300750","y":2023,"roe":88.0,"npm":75.0,"turn":50.0,"mult":38.0,"cashq":71.0},{"c":"300750","y":2024,"roe":88.0,"npm":75.0,"turn":25.0,"mult":50.0,"cashq":71.0},{"c":"300750","y":2025,"roe":88.0,"npm":75.0,"turn":25.0,"mult":50.0,"cashq":86.0},{"c":"600276","y":2021,"roe":38.0,"npm":75.0,"turn":50.0,"mult":100.0,"cashq":29.0},{"c":"600276","y":2022,"roe":38.0,"npm":75.0,"turn":38.0,"mult":100.0,"cashq":29.0},{"c":"600276","y":2023,"roe":38.0,"npm":88.0,"turn":25.0,"mult":100.0,"cashq":57.0},{"c":"600276","y":2024,"roe":50.0,"npm":88.0,"turn":38.0,"mult":100.0,"cashq":43.0},{"c":"600276","y":2025,"roe":50.0,"npm":88.0,"turn":38.0,"mult":100.0,"cashq":71.0},{"c":"600519","y":2021,"roe":100.0,"npm":100.0,"turn":25.0,"mult":88.0,"cashq":57.0},{"c":"600519","y":2022,"roe":100.0,"npm":100.0,"turn":25.0,"mult":88.0,"cashq":43.0},{"c":"600519","y":2023,"roe":100.0,"npm":100.0,"turn":38.0,"mult":88.0,"cashq":29.0},{"c":"600519","y":2024,"roe":100.0,"npm":100.0,"turn":50.0,"mult":88.0,"cashq":29.0},{"c":"600519","y":2025,"roe":100.0,"npm":100.0,"turn":50.0,"mult":88.0,"cashq":29.0},{"c":"601668","y":2021,"roe":50.0,"npm":25.0,"turn":62.0,"mult":12.0,"cashq":14.0},{"c":"601668","y":2022,"roe":50.0,"npm":25.0,"turn":62.0,"mult":25.0,"cashq":14.0},{"c":"601668","y":2023,"roe":50.0,"npm":25.0,"turn":75.0,"mult":25.0,"cashq":14.0},{"c":"601668","y":2024,"roe":38.0,"npm":25.0,"turn":75.0,"mult":25.0,"cashq":14.0},{"c":"601668","y":2025,"roe":38.0,"npm":25.0,"turn":62.0,"mult":25.0,"cashq":14.0},{"c":"601933","y":2021,"roe":12.0,"npm":12.0,"turn":100.0,"mult":25.0,"cashq":null},{"c":"601933","y":2022,"roe":12.0,"npm":12.0,"turn":100.0,"mult":12.0,"cashq":null},{"c":"601933","y":2023,"roe":12.0,"npm":12.0,"turn":100.0,"mult":12.0,"cashq":null},{"c":"601933","y":2024,"roe":12.0,"npm":12.0,"turn":100.0,"mult":12.0,"cashq":null},{"c":"601933","y":2025,"roe":12.0,"npm":12.0,"turn":100.0,"mult":12.0,"cashq":null},{"c":"688981","y":2021,"roe":25.0,"npm":88.0,"turn":12.0,"mult":75.0,"cashq":86.0},{"c":"688981","y":2022,"roe":25.0,"npm":88.0,"turn":12.0,"mult":75.0,"cashq":100.0},{"c":"688981","y":2023,"roe":25.0,"npm":62.0,"turn":12.0,"mult":75.0,"cashq":100.0},{"c":"688981","y":2024,"roe":25.0,"npm":50.0,"turn":12.0,"mult":75.0,"cashq":100.0},{"c":"688981","y":2025,"roe":25.0,"npm":50.0,"turn":12.0,"mult":75.0,"cashq":100.0}]}</script>
+<script id="KB" type="application/json">[{"id": "dupont", "tags": ["杜邦", "ROE", "权益乘数", "周转率", "拆解", "恒等式"], "q": ["杜邦分解", "ROE为什么", "怎么拆"], "title": "杜邦分解：把 ROE 拆成三件可以分别质疑的事", "brief": "ROE = 净利率 × 总资产周转率 × 权益乘数。三者必须同口径（同为期末或同为平均），否则恒等式不成立。判断主因时不要看绝对差，要看相对偏离 (因子−中位)/|中位|。", "detail": "拆开之后要回答“这个因子能不能持续”：净利率看毛利率与费用率，周转率看应收与存货，权益乘数看有息负债与利息保障倍数。同一个 ROE，靠杠杆撑起来和靠周转撑起来，风险完全不同。", "example": "中国建筑 2025：1.88% × 0.585 × 7.244 = 7.95%，与直接计算的 ROE 一致；差距主要来自净利率（1.88% vs 中位 8.56%），而它的周转率 0.585 其实高于中位 0.570。", "why": "因为 ROE 是三个比率的乘积，直接把差额归给某一项会重复计算。用相对偏离做归一化，才能比较“净利率差 6.7 个百分点”和“乘数差 4.4 倍”哪个更关键。", "risk": "三种常见错法：① 分子用归母、分母用全部权益；② 周转率用期末资产、乘数用平均资产；③ 拿负利润算出来的 ROE 去和中位数比大小。", "steps": ["确认三个因子的分母都是“归母权益”或都是“全部权益”", "确认资产是用期末还是平均，并三个因子统一", "计算相对偏离，找出绝对值最大的一项", "回到报表科目，为这一项找两条证据"], "code": "roe = np_attr / eq_attr\nnpm = np_attr / rev\nturn = rev / assets\nmult = assets / eq_attr\nassert abs(roe - npm*turn*mult) < 1e-9", "codeNote": "四行代码就是杜邦恒等式；assert 是给自己看的，不是给老师看的。", "followups": ["为什么中国建筑的周转率不低 ROE 却低", "权益乘数 7.24 意味着什么", "再举个例子"]}, {"id": "guimu", "tags": ["归母", "少数股东", "口径", "净利润"], "q": ["归母和全部", "用哪个净利润"], "title": "归母口径 vs 全部口径：差的是少数股东", "brief": "归母净利润只属于母公司股东，全部净利润还包含少数股东损益。ROE 的标准写法是“归母净利润 ÷ 归母权益”，分子分母必须对应。", "detail": "中国建筑 2025 年净利润 535.6 亿元、归母净利润 390.7 亿元，差 145 亿元（少数股东损益）。用 535.6 亿除以归母权益 4915.6 亿，会得到 10.9% 的假 ROE，比真实值高 3 个百分点。", "example": "永辉超市更极端：2023—2025 年少数股东权益为负，导致归母权益大于所有者权益合计，两种口径的 ROE 差别很明显。", "why": "因为少数股东权益不是母公司股东的钱，把它算进分母、却只把归母利润放分子，或者反过来，都会让比率失去经济含义。", "risk": "写报告时如果只用一种口径，要在口径声明里写清楚；如果要对比同业，8 家公司必须用同一种口径。", "followups": ["永辉超市的负权益怎么处理", "报表在哪里看少数股东权益"]}, {"id": "cashq", "tags": ["现金含量", "经营现金流", "OCF", "利润质量"], "q": ["现金含量", "现金流为负"], "title": "现金含量：利润是不是“纸面富贵”", "brief": "现金含量 = 经营活动现金流净额 ÷ 归母净利润。低于 0.5 要警惕，低于 0.8 要解释；净利润为负时不适用。", "detail": "现金含量低有三种常见原因：① 收入靠赊销，钱在应收账款里；② 存货积压，钱在仓库里；③ 有大量非付现收益（如投资收益、公允价值变动）撑起净利润。三种原因对应三种不同的核实路径。", "example": "中国建筑 2025 年现金含量 0.53（205.4 亿 ÷ 390.7 亿），五年区间 0.08—0.53，说明利润长期缺少现金支撑；这与它的应收账款从 1807 亿涨到 4156 亿是同一件事的两面。", "why": "因为利润表按权责发生制确认收入，现金流按收付实现制，二者的差额就是营运资本的变化。现金含量是把这张“差额”摆到台面上。", "risk": "不要用“经营现金流为负”直接推断造假：快速扩张期的公司、预付款多的工程公司都可能是负的。要结合应收、存货、预收/合同负债一起看。", "followups": ["现金含量低有哪些真实原因", "怎么用应收和存货交叉验证"]}, {"id": "recv", "tags": ["应收账款", "应收", "增速", "收入质量", "账龄"], "q": ["应收增速", "应收比收入快"], "title": "应收增速快于营收：先别下结论", "brief": "规则是“应收增速 − 营收增速 > 15 个百分点”判红。但这是提示，不是判决：建筑、工程、政企客户占比高的行业，结算周期天然长。", "detail": "要区分三种情形：① 行业惯例（工程结算滞后）；② 客户结构变化（大客户账期长）；③ 收入确认提前（提前开票、压货给经销商）。区分方法：看账龄结构、坏账准备计提比例、应收账款周转天数是否同步恶化，以及合同资产/应收票据的变化。", "example": "中国建筑 2025 年应收 4155.6 亿元，同比 +31.1%，营业收入反而 −4.8%，差距 35.9 个百分点；同期存货周转天数只上升 6%，说明问题主要集中在“应收”，不在“存货”。", "why": "因为应收是“已经确认收入但还没收到钱”的部分，它比收入跑得快，意味着收入的现金转化率在下降。", "risk": "只看应收余额会漏掉“应收票据”和“合同资产”；只看增速会漏掉基数效应（小基数高增长）。至少要看三年趋势和账龄。", "followups": ["账龄结构怎么看", "合同资产和应收有什么区别"]}, {"id": "lev", "tags": ["权益乘数", "杠杆", "资产负债率", "利息保障"], "q": ["杠杆", "权益乘数", "资产负债率"], "title": "权益乘数 7.24 倍：杠杆的两面", "brief": "权益乘数 = 总资产 ÷ 归母权益，等于 1/(1−资产负债率) 的近似（归母口径下略有差异）。乘数越高，ROE 对资产收益率越敏感，也越脆弱。", "detail": "杠杆本身不是错：建筑、地产、银行天然高杠杆。关键是看①有息负债占比（中国建筑的负债里大量是应付账款，属于“经营性负债”，不付利息）；②利息保障倍数（EBIT/利息费用）；③现金短债比。", "example": "中国建筑 2025 年资产负债率 76.9%，权益乘数 7.24；但它短期借款 1702 亿、长期借款 5265 亿，货币资金 4117 亿，利息费用 176 亿、营业利润 440 亿，利息保障倍数约 3.5 倍——不宽裕，但还没到危险区。", "why": "因为 ROE 的杠杆效应是双向的：资产收益率高于借款利率时放大收益，低于时放大亏损。杠杆越高，安全边际越薄。", "risk": "把“资产负债率”当成“有息负债率”是最常见的误读。应付账款、合同负债是占用上下游的钱，和银行贷款的风险完全不同。", "followups": ["利息保障倍数怎么算", "经营性负债和金融负债怎么区分"]}, {"id": "inv", "tags": ["存货", "周转天数", "营业成本"], "q": ["存货周转", "周转天数"], "title": "存货周转天数：分母必须是营业成本", "brief": "存货周转天数 = 360 × 平均存货 ÷ 营业成本。用营业收入做分母会系统性低估天数，因为收入里含毛利。", "detail": "平均存货一般用（期初+期末）/2；只有一年数据时只能用期末，并在报告里说明。周转天数上升，可能是备货、也可能是滞销，要看存货跌价准备和毛利率是否同时下降。", "example": "中国建筑 2025 年存货周转天数约 152 天，同比 +6%；同期毛利率 9.90%，基本持平——更像是正常备货，而不是滞销。", "why": "因为存货是按成本入账的，用成本做分母才和分子同口径。", "risk": "房地产、白酒等行业的存货（开发成本、基酒）周转极慢，属于正常；跨行业比周转天数没有意义。", "followups": ["平均存货怎么取", "周转天数上升怎么判断是滞销"]}, {"id": "bench", "tags": ["同业", "中位数", "均值", "分位", "对标"], "q": ["中位数还是均值", "同业对标"], "title": "同业对标：为什么用中位数而不是均值", "brief": "8 家公司里只要有一家极端值（永辉 ROE −137%），均值就会被拉偏；中位数对极端值不敏感，更适合小样本对标。分位数则把“差多少”变成“排第几”。", "detail": "本案例同时给出中位数和分位：中位数回答“典型水平是多少”，分位回答“你在同行里排第几”。两者一起看，才能避免“比中位数高 0.1 个百分点就自我感觉良好”。", "example": "2025 年 ROE 中位数 16.07%，中国建筑 7.95% 排在第 38 分位；如果只看“7.95% 是正数”，会得出完全不同的结论。", "why": "因为极端值对小样本统计量的影响是非线性的：一家 −137% 就能把 8 家均值拉低 19 个百分点。", "risk": "8 家公司不是“行业”，只是“样本”。分位的含义是“在这 8 家里”，不能外推成“在全行业里”。", "followups": ["8 家公司的分位能代表行业吗", "样本太小怎么办"]}, {"id": "signal", "tags": ["信号", "阈值", "规则", "红黄绿"], "q": ["阈值怎么定", "规则引擎"], "title": "七条规则：阈值是可讨论的约定，不是真理", "brief": "现金含量 0.5/0.8、应收差距 15pp、资产负债率 80%、流动比率 0.8、毛利率 −3pp、存货天数 +30%、营收 −10%/净利 −20%。所有阈值集中写在脚本顶部。", "detail": "规则的价值不在“判得准”，而在“判得一致、可复核、可修改”。改阈值后结论怎么变，本身就是实验内容：把现金含量阈值从 0.5 调到 0.3，看看有多少家公司从红变黄。", "example": "中国建筑 2025 年七条里 1 红 3 黄 3 绿，得分 5。若把资产负债率红线从 80% 调到 75%，它会立刻由黄转红——这就是“阈值即政策”。", "why": "因为规则是显式的：任何人都能看到阈值、质疑阈值、改阈值，这比一个黑箱模型的“风险评分”更适合课堂教学。", "risk": "规则会误报：高应收增速在工程行业是常态。规则输出必须配“证据栏”和“反例栏”，否则就退化成贴标签。", "followups": ["改阈值会怎样", "规则和模型哪个更可靠"]}, {"id": "unit", "tags": ["单位", "亿元", "万元", "量纲"], "q": ["单位", "亿元还是万元"], "title": "单位：比率不怕换单位，水平值怕", "brief": "本案例金额统一为亿元，比率不受影响，但任何“亿元/万元”混用都会让水平值差 1 万倍。写报告时在表头标注单位，是最省事的防错手段。", "detail": "校验方法：用“营业收入 ÷ 资产总计”做量纲自检，正常公司应在 0.05—3 之间；如果出现 17600 这种数，基本可以断定有一列是万元。", "example": "中国建筑 2025 年营业收入 20821 亿元、资产 35607 亿元，比值 0.58，正常；若把收入误读成万元，比值会变成 5800。", "why": "因为比率是同类量相除，单位自动约掉；而水平值一旦混用，结论会离谱到无法察觉。", "risk": "从网页或 Excel 复制数据时，千分位逗号会被读成字符串；<code>read_csv<\/code> 后要 <code>dtypes<\/code> 检查一遍。", "followups": ["怎么做量纲自检", "读取时怎么处理千分位"]}, {"id": "pandas", "tags": ["pandas", "groupby", "read_csv", "函数", "代码"], "q": ["pandas怎么写", "分组算同比"], "title": "pandas 三个动作：读、分组、算同比", "brief": "读：<code>read_csv(..., dtype={'代码': str})<\/code>；分组：<code>groupby('代码')<\/code>；同比：<code>pct_change()<\/code> 或手动 shift(1)。", "detail": "三个坑：① 代码列被读成整数，前导零丢失（002475 → 2475）；② 分组键含 NaN 会整组丢失；③ 在切片上赋值触发 SettingWithCopyWarning。", "example": "<code>m['存货天数变动'] = m.groupby('代码')['存货周转天数'].pct_change()<\/code> 一行就能算出同比，比循环更不容易错。", "why": "因为 pandas 的向量化是按列对齐的，写错索引不会报错，只会静默算出错的结果——这比报错更危险。", "code": "df = pd.read_csv(path, encoding='utf-8-sig', dtype={'代码': str})\ndf = df.sort_values(['代码', '年度'])\ndf['营收增速'] = df.groupby('代码')['营业收入'].pct_change()", "codeNote": "先排序再 pct_change，否则同比会跨公司计算。", "risk": "pct_change 遇到分母为 0 会返回 inf 而不报错，之后所有平均值都会被污染。", "followups": ["为什么代码列会丢前导零", "怎么检查 inf"]}, {"id": "viz", "tags": ["可视化", "坐标轴", "图表", "误导"], "q": ["图表怎么做", "纵轴从零"], "title": "图表的第一原则：不要骗自己", "brief": "柱状图纵轴从 0 起；折线图可以不从 0 起，但要标注；散点图要标中位数参考线；热力图要配图例。任何“看起来差异巨大”的图，先检查坐标轴。", "detail": "截断纵轴会把 1.88% 与 2.72% 的差距放大成“腰斩”。如果确实需要展示小差异，用点图或差异图，并在标题里写清楚“纵轴自 1.5% 起”。", "example": "本案例的图1 三根柱子全部从 0 起，虽然视觉上差异变小，但读者不会被误导；差异由文字里的具体数字承担。", "why": "因为图表的作用是“让读者正确比较”，不是“让结论看起来更强烈”。", "risk": "双纵轴是最容易被误用的图表：两条曲线的交叉点没有任何含义。能用两个小图就别用双轴。", "followups": ["什么时候可以用双纵轴", "热力图怎么配色"]}, {"id": "ai", "tags": ["AI", "大模型", "边界", "核验", "声明"], "q": ["AI能不能给结论", "怎么用助手"], "title": "AI 的边界：可以帮写，不可以帮判", "brief": "伴学助手可以帮你组织语言、检查口径、提示代码方向；但事实必须由你提供，结论必须由你署名。它写错的数字，不会自己脸红。", "detail": "正确用法：把你算出的三个数字贴给它，要求“改写成非财务读者能懂的一段话，不许新增数字”。错误用法：问它“中国建筑好不好”，然后把它的话抄进报告。", "example": "如果你给助手的事实是错的（比如把 7.95% 写成 79.5%），它会把这个错误写得更流畅、更有说服力——这是使用 AI 最大的风险。", "why": "因为语言模型的优化目标是“像人写的”，不是“与事实一致”。核验责任永远在人这一侧。", "risk": "课程要求：使用生成式 AI 必须声明、必须核验、必须署名；AI 直接生成的结论不得作为分析结论提交。", "followups": ["怎么写AI使用声明", "怎么核验助手给的数字"]}, {"id": "yonghui", "tags": ["永辉", "负权益", "亏损", "商贸零售"], "q": ["永辉超市为什么ROE这么低", "负权益"], "title": "永辉超市：当分母变成负数", "brief": "2025 年归母净利润 −25.5 亿元，归母权益只剩 18.6 亿元，ROE = −137%。此时 ROE 已经失去“回报率”的含义，应改为看“权益还能撑多久”。", "detail": "连续五年亏损（2021—2025 累计亏损约 121 亿元）之后，权益从 106.6 亿元降到 18.6 亿元；资产负债率 94.6%，流动比率 0.55。这类公司应看现金短债比、到期债务结构、大股东支持，而不是 ROE。", "example": "2025 年它的营业收入 535 亿元（比 2021 年下降 41%），毛利率 19.8% 反而略升——说明是在“收缩保毛利”，不是“降价换规模”。", "why": "因为 ROE 的分母趋近于 0 时，比率会剧烈放大，符号也会反转。负数 ROE 不代表“回报率 −137%”，只代表“亏的钱是权益的 1.37 倍”。", "risk": "把负 ROE 放进同业均值会严重污染统计量；本案例用中位数就是为了避免这一点。", "followups": ["亏损公司该看什么指标", "权益为负会怎样"]}, {"id": "jianzhu", "tags": ["建筑", "中国建筑", "行业", "毛利率"], "q": ["建筑行业为什么毛利率低", "中国建筑"], "title": "中国建筑：9.9% 的毛利率不是“差”，是行业结构", "brief": "施工总承包是“垫资+结算”的生意：毛利率 10% 左右、周转靠占用上下游资金、杠杆高。评价它要和同类建筑央企比，而不是和白酒比。", "detail": "它的 ROE 从 2021 年 14.95% 降到 2025 年 7.95%，主要不是毛利率（11.33% → 9.90%），而是周转率从 0.79 降到 0.58：应收账款从 1807 亿涨到 4156 亿，资产变重了。", "example": "同期权益乘数从 6.94 升到 7.24，等于“用更高的杠杆，撑住了一个更低的周转”。这是最典型的“杠杆掩盖效率下滑”。", "why": "因为 ROE 的三因子会互相“代偿”：周转掉了，就加杠杆补；但杠杆有上限，补到 7 倍以后，任何资产减值都会被放大。", "risk": "建筑行业的“应收账款”与“合同资产”要一起看；地方财政压力会直接影响回款，这一点在报表上滞后 1—2 年。", "followups": ["周转率下降怎么补救", "合同资产是什么"]}]</script>
+<script id="PROMPTS" type="application/json">[{"tag": "口径", "text": "中国建筑 2025 年 ROE 是多少？用的什么口径？如果换成平均权益会差多少？"}, {"tag": "归因", "text": "中国建筑的周转率高于同业中位数，为什么 ROE 反而只有 7.95%？请按杜邦三因子排序说明。"}, {"tag": "证据", "text": "应收增速比营收增速高 35.9 个百分点，我需要看哪些报表科目才能判断这是行业惯例还是收入质量问题？"}, {"tag": "现金", "text": "现金含量 0.53 说明什么？请用经营现金流、应收、存货三者的关系解释，并给出交叉验证步骤。"}, {"tag": "杠杆", "text": "权益乘数 7.24 倍的风险在哪里？利息保障倍数怎么算，中国建筑大概是多少？"}, {"tag": "代码", "text": "用 pandas 写一个 compute_metrics(df, code, year) 的函数框架，要包含杜邦恒等式断言，不要直接给完整实现。"}, {"tag": "规则", "text": "七条质量信号的阈值是怎么定的？如果我把现金含量红线从 0.5 调到 0.3，结论会怎么变？"}, {"tag": "方法", "text": "同业对标为什么用中位数而不是均值？8 家公司的分位能代表行业水平吗？"}, {"tag": "跨界", "text": "中国建筑毛利率 9.9%、贵州茅台 91.8%，这两家公司的毛利率能直接比较吗？应该怎么比？"}, {"tag": "表达", "text": "把“ROE 7.95%、净利率 1.88%、权益乘数 7.24”改写成非财务读者能懂的一段话，不许新增数字。"}]</script>
+<script>window.CASE_META = {"name": "案例一 财报透视", "field": "财务分析与报表质量", "dataset": "8 家 A 股公司 2021—2025 年年报（40 条记录，单位亿元）"};</script>
+<script>
+window.DATA = JSON.parse(document.getElementById('DATA').textContent);
+window.KB = JSON.parse(document.getElementById('KB').textContent);
+window.PROMPTS = JSON.parse(document.getElementById('PROMPTS').textContent);
+</script>
+<script>
+/* ================= 公共 UI ================= */
+window.UI = (function(){
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const pct = (v, d) => v == null || isNaN(v) ? '—' : (v * 100).toFixed(d == null ? 2 : d) + '%';
+  const num = (v, d) => v == null || isNaN(v) ? '—' : Number(v).toFixed(d == null ? 2 : d);
+  const signed = (v, d) => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(d == null ? 2 : d);
+
+  /* ---------- 画布：高清适配 ---------- */
+  function canvas(host, h){
+    let cv = host.querySelector('canvas');
+    if (!cv){ cv = document.createElement('canvas'); host.appendChild(cv); }
+    const w = host.clientWidth || 640, dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr; cv.height = h * dpr;
+    cv.style.height = h + 'px';
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+  function axes(ctx, box, xd, yd, opt){
+    opt = opt || {};
+    const { x, y, w, h } = box;
+    ctx.save();
+    ctx.strokeStyle = '#e4e9f0'; ctx.fillStyle = '#8a97a6';
+    ctx.font = '11px "Microsoft YaHei",sans-serif'; ctx.lineWidth = 1;
+    const xn = opt.xN || 5, yn = opt.yN || 5;
+    for (let i = 0; i <= yn; i++){
+      const yy = y + h - h * i / yn, v = yd[0] + (yd[1] - yd[0]) * i / yn;
+      ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(opt.yFmt ? opt.yFmt(v) : Number(v).toFixed(opt.yD == null ? 0 : opt.yD), x - 6, yy);
+    }
+    for (let i = 0; i <= xn; i++){
+      const xx = x + w * i / xn, v = xd[0] + (xd[1] - xd[0]) * i / xn;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(opt.xFmt ? opt.xFmt(v) : Number(v).toFixed(opt.xD == null ? 0 : opt.xD), xx, y + h + 6);
+    }
+    ctx.strokeStyle = '#c9d4e0';
+    ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();
+    ctx.restore();
+  }
+  function line(host, series, opt){
+    opt = opt || {};
+    const H = opt.height || 240, pad = { l: 46, r: 14, t: 14, b: 26 };
+    const { ctx, w, h } = canvas(host, H);
+    const box = { x: pad.l, y: pad.t, w: w - pad.l - pad.r, h: h - pad.t - pad.b };
+    const allY = series.reduce((a, s) => a.concat(s.data), []);
+    let y0 = opt.y0 != null ? opt.y0 : Math.min.apply(null, allY), y1 = Math.max.apply(null, allY);
+    if (y0 === y1) { y0 -= 1; y1 += 1; }
+    const n = Math.max.apply(null, series.map(s => s.data.length));
+    const xd = opt.xLabels ? [0, n - 1] : [0, n - 1];
+    axes(ctx, box, xd, [y0, y1], { xN: Math.min(6, n - 1), yN: 4, yD: opt.yD == null ? 2 : opt.yD,
+      xFmt: opt.xLabels ? (v => opt.xLabels[Math.round(v)] || '') : (v => String(Math.round(v))),
+      yFmt: opt.yFmt });
+    series.forEach(s => {
+      ctx.beginPath(); ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2;
+      s.data.forEach((v, i) => {
+        const xx = box.x + box.w * i / (n - 1);
+        const yy = box.y + box.h * (1 - (v - y0) / (y1 - y0));
+        i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+      });
+      ctx.stroke();
+      if (s.fill){
+        ctx.lineTo(box.x + box.w, box.y + box.h); ctx.lineTo(box.x, box.y + box.h); ctx.closePath();
+        ctx.fillStyle = s.fill; ctx.fill();
+      }
+    });
+    if (opt.hline != null){
+      const yy = box.y + box.h * (1 - (opt.hline - y0) / (y1 - y0));
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#9aa8b8'; ctx.beginPath();
+      ctx.moveTo(box.x, yy); ctx.lineTo(box.x + box.w, yy); ctx.stroke(); ctx.restore();
+    }
+    return { box, y0, y1 };
+  }
+  function scatter(host, pts, opt){
+    opt = opt || {};
+    const H = opt.height || 300, pad = { l: 54, r: 16, t: 14, b: 34 };
+    const { ctx, w, h } = canvas(host, H);
+    const box = { x: pad.l, y: pad.t, w: w - pad.l - pad.r, h: h - pad.t - pad.b };
+    const xd = opt.x, yd = opt.y;
+    axes(ctx, box, xd, yd, { xN: 6, yN: 5, yD: opt.yD == null ? 0 : opt.yD, xD: opt.xD == null ? 0 : opt.xD, xFmt: opt.xFmt, yFmt: opt.yFmt });
+    const px = v => box.x + box.w * (v - xd[0]) / (xd[1] - xd[0]);
+    const py = v => box.y + box.h * (1 - (v - yd[0]) / (yd[1] - yd[0]));
+    pts.forEach(p => {
+      ctx.beginPath(); ctx.fillStyle = p.color || 'rgba(18,48,90,.45)';
+      ctx.arc(px(p.x), py(p.y), p.r || 2, 0, Math.PI * 2); ctx.fill();
+    });
+    (opt.labels || []).forEach(l => {
+      ctx.beginPath(); ctx.fillStyle = l.color || '#12305a'; ctx.arc(px(l.x), py(l.y), l.r || 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = l.color || '#12305a'; ctx.font = (l.size || 11) + 'px "Microsoft YaHei"';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(l.text, px(l.x) + (l.dx || 0), py(l.y) - (l.dy == null ? 7 : l.dy));
+    });
+    if (opt.line){
+      ctx.beginPath(); ctx.strokeStyle = opt.lineColor || '#12305a'; ctx.lineWidth = 2;
+      opt.line.forEach((p, i) => { i ? ctx.lineTo(px(p[0]), py(p[1])) : ctx.moveTo(px(p[0]), py(p[1])); });
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#5d6d80'; ctx.font = '11.5px "Microsoft YaHei"';
+    ctx.textAlign = 'center'; ctx.fillText(opt.xLabel || '', box.x + box.w / 2, h - 4);
+    ctx.save(); ctx.translate(12, box.y + box.h / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textBaseline = 'middle'; ctx.fillText(opt.yLabel || '', 0, 0); ctx.restore();
+    return { px, py, box };
+  }
+  function hbar(host, items, opt){
+    opt = opt || {};
+    const H = opt.height || 240, pad = { l: opt.labelW || 150, r: 46, t: 10, b: 22 };
+    const { ctx, w, h } = canvas(host, H);
+    const box = { x: pad.l, y: pad.t, w: w - pad.l - pad.r, h: h - pad.t - pad.b };
+    const max = opt.max || Math.max.apply(null, items.map(d => Math.abs(d.v))) * 1.15 || 1;
+    const zero = opt.neg ? box.x + box.w / 2 : box.x;
+    const scale = opt.neg ? (box.w / 2) / max : box.w / max;
+    items.forEach((d, i) => {
+      const bh = box.h / items.length * 0.62, gap = box.h / items.length;
+      const y = box.y + gap * i + (gap - bh) / 2;
+      const bw = Math.abs(d.v) * scale;
+      ctx.fillStyle = d.color || '#12305a';
+      ctx.fillRect(d.v >= 0 ? zero : zero - bw, y, bw, bh);
+      ctx.fillStyle = '#37475b'; ctx.font = '11px "Microsoft YaHei"';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(d.k, box.x - 8, y + bh / 2);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#5d6d80';
+      const vx = d.v >= 0 ? zero + bw + 6 : zero - bw - 6;
+      ctx.textAlign = d.v >= 0 ? 'left' : 'right';
+      ctx.fillText(opt.fmt ? opt.fmt(d.v) : Number(d.v).toFixed(2), vx, y + bh / 2);
+    });
+    if (opt.neg){
+      ctx.strokeStyle = '#c9d4e0'; ctx.beginPath(); ctx.moveTo(zero, box.y); ctx.lineTo(zero, box.y + box.h); ctx.stroke();
+    }
+    return box;
+  }
+  function bars(host, cats, series, opt){
+    opt = opt || {};
+    const H = opt.height || 230, pad = { l: 44, r: 12, t: 16, b: 30 };
+    const { ctx, w, h } = canvas(host, H);
+    const box = { x: pad.l, y: pad.t, w: w - pad.l - pad.r, h: h - pad.t - pad.b };
+    const all = series.reduce((a, s) => a.concat(s.data), []);
+    const y0 = opt.y0 != null ? opt.y0 : Math.min(0, Math.min.apply(null, all));
+    const y1 = Math.max.apply(null, all) * 1.12 || 1;
+    axes(ctx, box, [0, cats.length], [y0, y1], { xN: 0, yN: 4, yD: opt.yD == null ? 2 : opt.yD,
+      yFmt: opt.yFmt, xFmt: () => '' });
+    const gw = box.w / cats.length, bw = gw * 0.62 / series.length;
+    cats.forEach((c, i) => {
+      ctx.fillStyle = '#6c7b8d'; ctx.font = '11px "Microsoft YaHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(c, box.x + gw * i + gw / 2, box.y + box.h + 6);
+      series.forEach((s, k) => {
+        const v = s.data[i];
+        const yy = box.y + box.h * (1 - (v - y0) / (y1 - y0));
+        const zero = box.y + box.h * (1 - (0 - y0) / (y1 - y0));
+        const x = box.x + gw * i + gw / 2 - (bw * series.length) / 2 + bw * k;
+        ctx.fillStyle = s.color; ctx.fillRect(x, Math.min(yy, zero), bw - 2, Math.abs(zero - yy));
+        if (opt.showValue !== false){
+          ctx.fillStyle = '#5d6d80'; ctx.font = '10px Consolas'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText(opt.fmt ? opt.fmt(v) : Number(v).toFixed(2), x + bw / 2, Math.min(yy, zero) - 2);
+        }
+      });
+    });
+    return box;
+  }
+  function heat(host, rows, cols, cell, opt){    opt = opt || {};
+    const pad = { l: 150, t: 22, r: 10, b: 24 }, cellH = 34;
+    const { ctx, w, h } = canvas(host, pad.t + rows.length * cellH + pad.b);
+    const cw = (w - pad.l - pad.r) / cols.length;
+    const color = { red: '#f2cccc', amber: '#f9e3bd', green: '#d9ece2', na: '#eef0f3' };
+    const text = { red: '#8f2a2a', amber: '#8a5a12', green: '#15653f', na: '#8a97a6' };
+    cols.forEach((c, j) => {
+      ctx.fillStyle = '#5d6d80'; ctx.font = '11px "Microsoft YaHei"'; ctx.textAlign = 'center';
+      ctx.fillText(c, pad.l + cw * j + cw / 2, 14);
+    });
+    rows.forEach((r, i) => {
+      ctx.fillStyle = '#37475b'; ctx.font = '11px "Microsoft YaHei"'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(r, pad.l - 8, pad.t + cellH * i + cellH / 2);
+      cols.forEach((c, j) => {
+        const v = cell(r, c) || 'na';
+        ctx.fillStyle = color[v] || '#fff';
+        ctx.fillRect(pad.l + cw * j + 1, pad.t + cellH * i + 1, cw - 2, cellH - 2);
+        ctx.fillStyle = text[v] || '#333'; ctx.textAlign = 'center';
+        ctx.font = 'bold 12px "Microsoft YaHei"';
+        ctx.fillText({ red: '红', amber: '黄', green: '绿', na: '—' }[v] || '', pad.l + cw * j + cw / 2, pad.t + cellH * i + cellH / 2);
+      });
+    });
+  }
+  return { $, $$, esc, pct, num, signed, line, scatter, hbar, heat, bars, canvas };
+})();
+</script>
+<script>
+/* ================= 伴学助手 ================= */
+(function(){
+  const { $, esc } = window.UI;
+  const KB = window.KB || [], PROMPTS = window.PROMPTS || [], META = window.CASE_META || {};
+  const AS = { body: $('#asBody'), text: $('#asText'), lastTopic: null, busy: false, history: [] };
+  const D = window.DATA || {};
+
+  /* ---------- 导航 ---------- */
+  const nav = $('#nav'), views = Array.from(document.querySelectorAll('.view'));
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    nav.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    views.forEach(v => v.classList.toggle('on', v.id === 'view-' + b.dataset.v));
+    document.body.dataset.view = b.dataset.v;
+    if (window.CASE_RESIZE) setTimeout(window.CASE_RESIZE, 30);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- 消息 ---------- */
+  function addMsg(role, html, followups){
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + role;
+    wrap.innerHTML = '<div class="av">' + (role === 'user' ? '我' : 'AI') + '</div><div class="bubble">' + html + '</div>';
+    const b = wrap.querySelector('.bubble');
+    if (followups && followups.length){
+      const f = document.createElement('div'); f.className = 'followups';
+      followups.forEach(t => {
+        const btn = document.createElement('button'); btn.textContent = t;
+        btn.addEventListener('click', () => send(t)); f.appendChild(btn);
+      });
+      b.appendChild(f);
+    }
+    AS.body.appendChild(wrap); AS.body.scrollTop = AS.body.scrollHeight;
+  }
+  function typing(){
+    const d = document.createElement('div'); d.className = 'msg bot'; d.id = 'typingRow';
+    d.innerHTML = '<div class="av">AI</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+    AS.body.appendChild(d); AS.body.scrollTop = AS.body.scrollHeight;
+  }
+  const modeWords = {
+    detail: /详细|具体|展开|深入|多讲|再说|说清楚|为什么这样/,
+    example: /例子|举例|案例|比如|示例|演示/,
+    code: /代码|怎么写|如何实现|实现一下|函数|脚本|pandas|python/i,
+    why: /为什么|原因|原理|依据|凭什么|逻辑/,
+    step: /步骤|怎么做|怎么操作|流程|操作|顺序/,
+    risk: /风险|局限|坑|注意|问题在哪|失效|边界/
+  };
+  function detectMode(q){ for (const k in modeWords) if (modeWords[k].test(q)) return k; return null; }
+  function score(e, q){
+    let s = 0;
+    (e.tags || []).forEach(t => { if (q.indexOf(t) >= 0) s += t.length >= 4 ? 5 : t.length >= 3 ? 4 : 3; });
+    (e.q || []).forEach(t => { if (q.indexOf(t) >= 0) s += 4; });
+    if (e.id && q.indexOf(e.id) >= 0) s += 3;
+    return s;
+  }
+  function pick(q){
+    let best = null, bs = 0;
+    KB.forEach(e => { const s = score(e, q); if (s > bs){ bs = s; best = e; } });
+    return bs >= 5 ? best : null;
+  }
+  function entryAnswer(e, mode){
+    let out = '<b>' + esc(e.title) + '</b><br>' + e.brief;
+    if (mode === 'detail' && e.detail) out += '<br><br>' + e.detail;
+    if (mode === 'example' && e.example) out += '<br><br>' + e.example;
+    if (mode === 'why' && e.why) out += '<br><br>' + e.why;
+    if (mode === 'risk' && e.risk) out += '<br><br>' + e.risk;
+    if (mode === 'step' && e.steps) out += '<br><br>' + e.steps.map((s, i) => (i + 1) + '. ' + s).join('<br>');
+    if (mode === 'code' && e.code) out += '<pre><code>' + esc(e.code) + '</code></pre>' + (e.codeNote ? '<div style="font-size:11.5px;color:#5d6d80">' + e.codeNote + '</div>' : '');
+    if (!mode && e.example && e.showExample !== false) out += '<br><br>' + e.example;
+    out += '<span class="src">依据：' + esc(e.source || ((META.name || '本案例') + ' · 实验指导书')) + '</span>';
+    return out;
+  }
+  function followHTML(e){
+    const list = e.followups || ['再详细一点', '举个例子', '这段代码怎么写', '有什么风险'];
+    return '<div class="followups">' + list.map(t => '<button data-follow="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
+  }
+  AS.body.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-follow]');
+    if (t) send(t.getAttribute('data-follow'));
+  });
+
+  /* ---------- 本地回答 ---------- */
+  function localAnswer(q){
+    if (window.CASE_ANSWER){
+      const a = window.CASE_ANSWER(q);
+      if (a) return { html: a };
+    }
+    const mode = detectMode(q);
+    let e = pick(q);
+    if (!e && AS.lastTopic && (mode || /这个|它|那|还有|上面|刚才|继续|再/.test(q))){
+      e = KB.find(x => x.id === AS.lastTopic);
+    }
+    if (!e){
+      const guess = KB.slice(0, 3).map(x => x.title).join('、');
+      return { html: '这个问题我还没有把握给出可靠回答。可以换个问法，或者从这三个方向切入：<br>① ' + esc(guess) +
+        '<br><br><span class="src">提示：助手只覆盖本案例的数据口径、代码调试与业务判断；跨案例问题请先说明案例编号。</span>' };
+    }
+    AS.lastTopic = e.id;
+    return { html: entryAnswer(e, mode) + followHTML(e) };
+  }
+
+  /* ---------- 发送 ---------- */
+  function send(text){
+    const q = (text != null ? text : AS.text.value).trim();
+    if (!q || AS.busy) return;
+    AS.text.value = ''; hideOpt();
+    addMsg('user', esc(q).replace(/\n/g, '<br>'));
+    AS.history.push({ role: 'user', content: q });
+    AS.busy = true; typing();
+    const cfg = getAPI();
+    const finish = html => {
+      const tr = $('#typingRow'); if (tr) tr.remove();
+      AS.busy = false; addMsg('bot', html);
+      AS.history.push({ role: 'assistant', content: html.replace(/<[^>]+>/g, ' ') });
+    };
+    if (cfg && cfg.key){
+      callAPI(cfg, q).then(txt => finish(esc(txt).replace(/\n/g, '<br>')))
+        .catch(err => finish(localAnswer(q).html + '<span class="src">大模型接口调用失败（' + esc(err.message) + '），已切回本地知识库。</span>'));
+    } else {
+      setTimeout(() => finish(localAnswer(q).html), 280 + Math.random() * 240);
+    }
+  }
+  window.sendPrompt = send;
+  $('#btnSend').addEventListener('click', () => send());
+  AS.text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); send(); } });
+
+  /* ---------- 提示语优化器 ---------- */
+  const OPT = $('#optPanel');
+  function optimize(raw){
+    if (!raw || !raw.trim()) return null;
+    if (raw.indexOf('【角色】') >= 0) return { text: raw, tags: ['已是结构化提示语'], same: true };
+    let core = raw.trim().replace(/^(请问|请帮我|帮我|请|麻烦|我想知道|我想问|能不能|可以|你好[，,]?)/, '').replace(/[。？?！!]+$/, '');
+    const tags = [];
+    let task;
+    if (/代码|实现|写一段|脚本/.test(core)){ task = '给出实现思路与关键代码行（不直接给完整答案）：' + core; tags.push('任务=给思路+关键行'); }
+    else if (/对比|比较/.test(core)){ task = '对比分析并给出可核验的结论：' + core; tags.push('任务=对比并下结论'); }
+    else if (/判断|是否|能不能|该不该/.test(core)){ task = '做出判断，并说明证据与反例：' + core; tags.push('任务=判断+反例'); }
+    else { task = '解释清楚来龙去脉，并给一个可操作的下一步：' + core; tags.push('任务=解释+下一步'); }
+    const tabName = ({ brief: '案例背景', data: '数据与口径', lab: '交互实验', code: '代码实验', task: '任务与评价' })[document.body.dataset.view] || '交互实验';
+    const out = [
+      '【角色】你是《Python程序设计》课程的实验伴学助手，熟悉' + (META.field || '财经数据分析') + '的业务口径，回答必须可核验。',
+      '【任务】' + task,
+      '【上下文】当前案例：' + (META.name || '') + '；数据集：' + (META.dataset || '') + '；我所在页面：' + tabName + '。',
+      '【要求】1) 先给结论，再给依据；2) 涉及指标必须写出口径与公式；3) 只给线索与关键代码行，不给完整答案；4) 指出一个我容易忽略的坑。',
+      '【输出】分点作答，不超过 300 字，末尾给一个可执行的下一步。'
+    ].join('\n');
+    return { text: out, tags: tags.concat(['补角色与边界', '补数据口径', '补输出结构', '加可核验约束']) };
+  }
+  function showOpt(raw){
+    const r = optimize(raw);
+    if (!r){ AS.text.focus(); return; }
+    $('#optText').textContent = r.text;
+    $('#optTags').innerHTML = r.tags.map(t => '<span>' + esc(t) + '</span>').join('');
+    OPT.classList.add('show');
+    AS.text.value = r.text; AS.text.focus();
+    AS.text.setSelectionRange(AS.text.value.length, AS.text.value.length);
+  }
+  function hideOpt(){ OPT.classList.remove('show'); }
+  $('#btnOptimize').addEventListener('click', () => showOpt(AS.text.value));
+  $('#optClose').addEventListener('click', hideOpt);
+  $('#optAdopt').addEventListener('click', () => { hideOpt(); AS.text.focus(); });
+
+  /* ---------- 十条提示语 ---------- */
+  const plist = $('#promptList');
+  PROMPTS.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'pitem';
+    d.innerHTML = '<div class="idx">' + String(i + 1).padStart(2, '0') + '</div>' +
+      '<div class="txt"><span class="pill">' + esc(p.tag) + '</span><br>' + esc(p.text) + '</div>' +
+      '<div class="act"><button class="go">发送</button><button class="opt">优化</button></div>';
+    d.querySelector('.go').addEventListener('click', () => send(p.text));
+    d.querySelector('.opt').addEventListener('click', () => showOpt(p.text));
+    plist.appendChild(d);
+  });
+  $('#togglePrompts').addEventListener('click', () => {
+    const box = $('#promptWrap'); const open = box.style.display !== 'none';
+    box.style.display = open ? 'none' : 'block';
+    $('#togglePrompts').textContent = open ? '展开' : '收起';
+  });
+
+  /* ---------- 大模型接口（可选） ---------- */
+  function getAPI(){ try { return JSON.parse(localStorage.getItem('lab_api_cfg') || 'null'); } catch (e){ return null; } }
+  function callAPI(cfg, q){
+    const sys = '你是《Python程序设计》课程的实验伴学助手，服务对象是本科生。只给线索与关键代码行，不给完整答案；' +
+      '涉及指标必须说明口径；回答不超过300字，结尾给一个可执行的下一步。当前案例：' + (META.name || '') + '。';
+    const msgs = [{ role: 'system', content: sys }].concat(AS.history.slice(-6));
+    return fetch(cfg.base.replace(/\/$/, '') + '/chat/completions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+      body: JSON.stringify({ model: cfg.model || 'gpt-4o-mini', messages: msgs, temperature: 0.4 })
+    }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => (j.choices && j.choices[0].message.content) || '接口返回为空');
+  }
+  const st = $('#settings');
+  $('#asSettings').addEventListener('click', () => {
+    const c = getAPI() || {};
+    $('#apiBase').value = c.base || ''; $('#apiKey').value = c.key || ''; $('#apiModel').value = c.model || '';
+    st.classList.add('show');
+  });
+  $('#apiClose').addEventListener('click', () => st.classList.remove('show'));
+  $('#apiSave').addEventListener('click', () => {
+    const cfg = { base: $('#apiBase').value.trim(), key: $('#apiKey').value.trim(), model: $('#apiModel').value.trim() };
+    if (!cfg.base || !cfg.key) localStorage.removeItem('lab_api_cfg'); else localStorage.setItem('lab_api_cfg', JSON.stringify(cfg));
+    st.classList.remove('show');
+    addMsg('bot', '已更新伴学助手配置。' + (cfg.key ? '当前使用你提供的大模型接口。' : '当前使用内置离线知识库（可离线运行）。') +
+      '<span class="src">配置仅保存在本机浏览器，不会上传。</span>');
+  });
+
+  /* ---------- 移动端抽屉 ---------- */
+  const fab = document.createElement('button'); fab.className = 'fab'; fab.textContent = '伴学助手';
+  document.body.appendChild(fab);
+  const mask = document.createElement('div'); mask.className = 'as-mask'; document.body.appendChild(mask);
+  fab.addEventListener('click', () => { $('#assistant').classList.add('open'); mask.classList.add('show'); });
+  mask.addEventListener('click', () => { $('#assistant').classList.remove('open'); mask.classList.remove('show'); });
+
+  /* ---------- 重绘 ---------- */
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (window.CASE_RESIZE) window.CASE_RESIZE(); }, 160); });
+
+  /* ---------- 开场白 ---------- */
+  addMsg('bot', '<b>' + esc(META.name || '') + '</b><br>我是本案例的实验伴学助手。可以点下面的 10 条提示语，也可以自己提问；' +
+    '我会先给结论再给依据，只给线索不给完整代码。涉及具体数字时，我会直接读取页面上的数据算给你看。' +
+    '<span class="src">知识库：数据字典 + 实验指导书 + 常见报错 · 共 ' + KB.length + ' 个条目</span>',
+    ['这个案例要解决什么问题', '我该先看哪一部分', '数据口径有哪些坑']);
+})();
+</script>
+
+<script>
+/* ===== 案例一：财务分析仪表盘 ===== */
+(function(){
+  const D = window.DATA || {};
+  const { $, esc, pct, num } = window.UI;
+  const C = window.UI;
+  const ROWS = D.rows || [], SIG = D.signals || [];
+  const YEARS = (D.meta && D.meta.years) || [2021,2022,2023,2024,2025];
+  const FOCAL = (D.meta && D.meta.focal) || '601668';
+  const state = { code: FOCAL, year: 2025, eq: 'end' };
+  const COMPANIES = [];
+  ROWS.forEach(r => { if (!COMPANIES.find(c => c.code === r.code)) COMPANIES.push({ code: r.code, name: r.name, ind: r.ind }); });
+
+  const rowOf = (c, y) => ROWS.find(r => r.code === c && r.y === y);
+  const prevOf = (c, y) => ROWS.find(r => r.code === c && r.y === y - 1);
+
+  function metrics(code, year, eqMode){
+    const r = rowOf(code, year), p = prevOf(code, year);
+    if (!r) return null;
+    const eq = (eqMode === 'avg' && p) ? (r.eqAttr + p.eqAttr) / 2 : r.eqAttr;
+    const assets = (eqMode === 'avg' && p) ? (r.assets + p.assets) / 2 : r.assets;
+    const npm = r.npAttr / r.rev, turn = r.rev / assets, mult = assets / eq;
+    return {
+      roe: npm * turn * mult, npm, turn, mult,
+      lev: r.liab / r.assets, cr: r.ca / r.cl, qr: (r.ca - r.inv) / r.cl,
+      cashq: r.npAttr > 0 ? r.ocf / r.npAttr : null,
+      recvShare: r.recv / r.rev, invDays: r.cogs ? 360 * ((r.inv + (p ? p.inv : r.inv)) / 2) / r.cogs : null,
+      gm: (r.rev - r.cogs) / r.rev, revG: p ? r.rev / p.rev - 1 : null, npG: (p && p.npAttr > 0 && r.npAttr > 0) ? r.npAttr / p.npAttr - 1 : null,
+      recvG: (p && p.recv > 0) ? r.recv / p.recv - 1 : null,
+      rev: r.rev, npAttr: r.npAttr, assets: r.assets
+    };
+  }
+  function median(arr){
+    const a = arr.filter(v => v != null && !isNaN(v)).sort((x, y) => x - y);
+    if (!a.length) return null;
+    const m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function peerMed(year, key, eqMode){
+    const vals = COMPANIES.map(c => { const m = metrics(c.code, year, eqMode); return m ? m[key] : null; });
+    return median(vals);
+  }
+  function pctRank(code, year, key, eqMode, lowerBetter){
+    const arr = COMPANIES.map(c => { const m = metrics(c.code, year, eqMode); return { c: c.code, v: m ? m[key] : null }; })
+      .filter(x => x.v != null && !isNaN(x.v));
+    const mine = arr.find(x => x.c === code); if (!mine) return null;
+    let cnt = 1;
+    arr.forEach(x => { if (lowerBetter ? x.v > mine.v : x.v < mine.v) cnt++; });
+    return Math.round(cnt / arr.length * 100);
+  }
+
+  /* ---------- 选择器 ---------- */
+  const selCo = $('#selCo'), selYear = $('#selYear'), selEq = $('#selEq');
+  COMPANIES.forEach(c => { const o = document.createElement('option'); o.value = c.code; o.textContent = c.name + '（' + c.code + '）'; selCo.appendChild(o); });
+  YEARS.forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y + ' 年'; selYear.appendChild(o); });
+  selCo.value = state.code; selYear.value = state.year;
+  selCo.addEventListener('change', () => { state.code = selCo.value; render(); });
+  selYear.addEventListener('change', () => { state.year = +selYear.value; render(); });
+  selEq.addEventListener('change', () => { state.eq = selEq.value; render(); });
+
+  /* ---------- KPI ---------- */
+  function renderKPI(){
+    const m = metrics(state.code, state.year, state.eq);
+    const co = COMPANIES.find(c => c.code === state.code);
+    const med = {
+      roe: peerMed(state.year, 'roe', state.eq), npm: peerMed(state.year, 'npm', state.eq),
+      turn: peerMed(state.year, 'turn', state.eq), mult: peerMed(state.year, 'mult', state.eq),
+      cashq: peerMed(state.year, 'cashq', state.eq), lev: peerMed(state.year, 'lev', state.eq)
+    };
+    $('#tagInd').textContent = co.name + ' · ' + co.ind + ' · ' + state.year;
+    const items = [
+      ['ROE', pct(m.roe), '同业中位 ' + pct(med.roe), m.roe >= med.roe ? 'green' : 'red'],
+      ['净利率', pct(m.npm), '中位 ' + pct(med.npm), m.npm >= med.npm ? 'green' : 'red'],
+      ['总资产周转率', num(m.turn, 3), '中位 ' + num(med.turn, 3), m.turn >= med.turn ? 'green' : 'red'],
+      ['权益乘数', num(m.mult, 2) + '×', '中位 ' + num(med.mult, 2) + '×', m.mult <= med.mult ? 'green' : 'gold'],
+      ['资产负债率', pct(m.lev, 1), '中位 ' + pct(med.lev, 1), m.lev <= med.lev ? 'green' : 'red'],
+      ['现金含量', m.cashq == null ? '不适用' : num(m.cashq, 2), '中位 ' + num(med.cashq, 2), m.cashq != null && m.cashq >= 0.8 ? 'green' : 'red']
+    ];
+    $('#kpis').innerHTML = items.map(i => '<div class="kpi ' + i[3] + '"><div class="l">' + i[0] + '</div><div class="v">' + i[1] + '</div><div class="d">' + i[2] + '</div></div>').join('');
+    const dRoe = m.roe - med.roe;
+    $('#kpiNote').innerHTML = '口径：' + (state.eq === 'avg' ? '平均权益' : '期末权益') +
+      '；ROE ' + pct(m.roe) + '，比同业中位数' + (dRoe >= 0 ? '高 ' : '低 ') + pct(Math.abs(dRoe)) +
+      '；权益乘数 ' + num(m.mult, 2) + ' 倍意味着每 1 元自有资金撬动 ' + num(m.mult, 2) + ' 元资产。';
+  }
+
+  /* ---------- 杜邦三小图 ---------- */
+  function renderDupont(){
+    const m = metrics(state.code, state.year, state.eq);
+    const med = { npm: peerMed(state.year, 'npm', state.eq), turn: peerMed(state.year, 'turn', state.eq), mult: peerMed(state.year, 'mult', state.eq) };
+    C.bars($('#c-npm'), ['净利率（%）'], [{ data: [m.npm * 100], color: '#12305a' }, { data: [med.npm * 100], color: '#b9c6d6' }],
+      { height: 180, y0: 0, fmt: v => v.toFixed(1) });
+    C.bars($('#c-turn'), ['周转率（次）'], [{ data: [m.turn], color: '#12305a' }, { data: [med.turn], color: '#b9c6d6' }],
+      { height: 180, y0: 0, yD: 1, fmt: v => v.toFixed(2) });
+    C.bars($('#c-mult'), ['权益乘数（倍）'], [{ data: [m.mult], color: '#12305a' }, { data: [med.mult], color: '#b9c6d6' }],
+      { height: 180, y0: 0, yD: 1, fmt: v => v.toFixed(1) });
+
+    const dev = [
+      ['净利率', (m.npm - med.npm) * med.turn * med.mult * 100],
+      ['总资产周转率', (m.turn - med.turn) * m.npm * med.mult * 100],
+      ['权益乘数', (m.mult - med.mult) * m.npm * m.turn * 100]
+    ];
+    const drag = dev.slice().sort((a, b) => a[1] - b[1]);
+    const lift = dev.slice().sort((a, b) => b[1] - a[1]);
+    const fmtPP = v => (v > 0 ? '+' : '') + v.toFixed(1) + 'pp';
+    $('#dupontText').innerHTML = '<h4>归因一句话</h4><p>' + esc(COMPANIES.find(c => c.code === state.code).name) + ' ' + state.year +
+      ' 年 ROE ' + pct(m.roe) + '，同业中位数 ' + pct(med.npm * med.turn * med.mult) + '，相差 ' + fmtPP((m.roe - med.npm * med.turn * med.mult) * 100) +
+      '。按“逐项替换到中位数”拆贡献：<b>' + drag[0][0] + ' ' + fmtPP(drag[0][1]) + '</b>（拖累最大），' +
+      '<b>' + lift[0][0] + ' ' + fmtPP(lift[0][1]) + '</b>（贡献最大）。三项相乘：' + pct(m.npm) + ' × ' + num(m.turn, 3) + ' × ' +
+      num(m.mult, 2) + ' = ' + pct(m.roe) + '，恒等式成立。</p>' +
+      '<p class="sub">贡献分解用顺序替换法（先换净利率、再换周转率、最后换权益乘数），三项贡献相加严格等于 ROE 差额，没有残差。</p>';
+  }
+
+  /* ---------- 趋势 ---------- */
+  function renderTrend(){
+    const mine = YEARS.map(y => { const m = metrics(state.code, y, state.eq); return m ? m.roe * 100 : null; }).filter(v => v != null);
+    const med = YEARS.map(y => { const v = peerMed(y, 'roe', state.eq); return v == null ? null : v * 100; });
+    C.line($('#c-trend'), [
+      { data: mine, color: '#12305a', width: 2.4 },
+      { data: med, color: '#b08a2e', width: 2, }
+    ], { height: 230, xLabels: YEARS.map(String), yD: 1, yFmt: v => v.toFixed(0) + '%' });
+  }
+
+  /* ---------- 同业散点 ---------- */
+  function renderPeer(){
+    const pts = [], labels = [];
+    const POS = { '002475': { dy: 7, dx: -18 }, '000333': { dy: 7, dx: 20 }, '300750': { dy: 7 },
+                 '600276': { dy: 7 }, '601668': { dy: 14, dx: 8 }, '600519': { dy: 7 }, '688981': { dy: -20 } };
+    COMPANIES.forEach(c => {
+      const m = metrics(c.code, state.year, state.eq); if (!m) return;
+      if (m.roe * 100 < -40) return;   // 极端亏损（如永辉 −137%）会把其余公司压成一条线，不入图
+      const big = c.code === state.code;
+      const pos = POS[c.code] || {};
+      pts.push({ x: m.npm * 100, y: m.roe * 100, r: big ? 7 : 4 + Math.min(6, Math.log10(m.rev + 1)), color: big ? '#b08a2e' : 'rgba(18,48,90,.42)' });
+      labels.push({ x: m.npm * 100, y: m.roe * 100, text: c.name, r: 0, dy: pos.dy == null ? 7 : pos.dy, dx: pos.dx || 0,
+        color: big ? '#b08a2e' : '#5d6d80', size: big ? 12 : 10.5 });
+    });
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    const x0 = Math.min.apply(null, xs) - 3, x1 = Math.max.apply(null, xs) + 3;
+    const y0 = Math.min.apply(null, ys) - 3, y1 = Math.max.apply(null, ys) + 5;
+    C.scatter($('#c-peer'), pts, {
+      height: 300, x: [x0, x1], y: [y0, y1], xD: 0, yD: 0,
+      xFmt: v => v.toFixed(0) + '%', yFmt: v => v.toFixed(0) + '%',
+      xLabel: '净利率（%）', yLabel: 'ROE（%）', labels: labels
+    });
+  }
+
+  /* ---------- 信号 ---------- */
+  function renderSignals(){
+    const rows = SIG.filter(s => s.c === state.code && s.y === state.year);
+    const weight = { red: 2, amber: 1, green: 0, na: 0 };
+    const score = rows.reduce((a, s) => a + (weight[s.lv] || 0), 0);
+    const label = score <= 1 ? '绿：未见结构性风险' : score <= 3 ? '黄：需补充证据后再判断' : '红：存在需要优先核实的问题';
+    const cls = score <= 1 ? 'b-green' : score <= 3 ? 'b-amber' : 'b-red';
+    $('#signalList').innerHTML = '<div class="tbl-wrap"><table><tr><th>信号</th><th>级别</th><th>数值</th><th>判读</th></tr>' +
+      rows.map(s => '<tr><td>' + esc(s.s) + '</td><td><span class="badge b-' + (s.lv === 'na' ? 'grey' : s.lv) + '">' +
+        ({ red: '红', amber: '黄', green: '绿', na: '不适用' }[s.lv] || '—') + '</span></td><td>' + esc(s.v) + '</td><td>' + esc(s.why) + '</td></tr>').join('') + '</table></div>';
+    $('#sigSummary').innerHTML = '综合判断：<span class="badge ' + cls + '">' + label + '</span>　得分 ' + score + '（红=2、黄=1、绿=0）。' +
+      '得分只用于排序，不能替代人工判断：一条红灯背后可能只是一个行业惯例。';
+  }
+
+  /* ---------- 对标表 ---------- */
+  function renderBench(){
+    const key = [
+      ['ROE', 'roe', false, v => pct(v)], ['净利率', 'npm', false, v => pct(v)],
+      ['总资产周转率', 'turn', false, v => num(v, 3)], ['权益乘数', 'mult', true, v => num(v, 2) + '×'],
+      ['资产负债率', 'lev', true, v => pct(v, 1)], ['流动比率', 'cr', false, v => num(v, 2)],
+      ['现金含量', 'cashq', false, v => num(v, 2)], ['应收占营收', 'recvShare', true, v => pct(v, 1)],
+      ['毛利率', 'gm', false, v => pct(v, 1)]
+    ];
+    let html = '<tr><th>指标</th><th class="num">' + state.year + '</th><th class="num">同业中位</th><th class="num">分位</th><th class="num">2021</th><th class="num">2021 中位</th></tr>';
+    key.forEach(k => {
+      const m = metrics(state.code, state.year, state.eq), m0 = metrics(state.code, 2021, state.eq);
+      const med = peerMed(state.year, k[1], state.eq), med0 = peerMed(2021, k[1], state.eq);
+      const p = pctRank(state.code, state.year, k[1], state.eq, k[2]);
+      html += '<tr><td>' + k[0] + '</td><td class="num"><b>' + (m && m[k[1]] != null ? k[3](m[k[1]]) : '—') + '</b></td>' +
+        '<td class="num">' + (med != null ? k[3](med) : '—') + '</td><td class="num">' + (p == null ? '—' : p) + '</td>' +
+        '<td class="num">' + (m0 && m0[k[1]] != null ? k[3](m0[k[1]]) : '—') + '</td>' +
+        '<td class="num">' + (med0 != null ? k[3](med0) : '—') + '</td></tr>';
+    });
+    $('#benchTable').innerHTML = html;
+  }
+
+  /* ---------- 热力图 ---------- */
+  function renderHeat(){
+    const names = COMPANIES.map(c => c.name);
+    const sigNames = ['S1 现金含量', 'S2 应收与营收背离', 'S3 资产负债率', 'S4 流动比率', 'S5 毛利率变动', 'S6 存货周转变慢', 'S7 增长转弱'];
+    const cell = (co, s) => {
+      const c = COMPANIES.find(x => x.name === co);
+      const rec = SIG.find(x => x.c === c.code && x.y === state.year && x.s === s);
+      return rec ? rec.lv : 'na';
+    };
+    C.heat($('#c-heat'), names, sigNames, cell, { height: 300 });
+  }
+
+  function render(){ renderKPI(); renderDupont(); renderTrend(); renderPeer(); renderSignals(); renderBench(); renderHeat(); }
+  window.CASE_RESIZE = render;
+  render();
+
+  /* ---------- 数字问答 ---------- */
+  const KEY = [
+    { k: ['roe', 'ROE', '净资产收益率'], f: 'roe', fmt: v => pct(v), label: 'ROE' },
+    { k: ['净利率', '净利'], f: 'npm', fmt: v => pct(v), label: '净利率' },
+    { k: ['周转', '周转率'], f: 'turn', fmt: v => num(v, 3), label: '总资产周转率' },
+    { k: ['乘数', '杠杆', '权益乘数'], f: 'mult', fmt: v => num(v, 2) + '×', label: '权益乘数' },
+    { k: ['资产负债率', '负债率'], f: 'lev', fmt: v => pct(v, 1), label: '资产负债率' },
+    { k: ['现金含量', '现金流'], f: 'cashq', fmt: v => v == null ? '不适用' : num(v, 2), label: '现金含量' },
+    { k: ['应收'], f: 'recvShare', fmt: v => pct(v, 1), label: '应收占营收' },
+    { k: ['毛利率'], f: 'gm', fmt: v => pct(v, 1), label: '毛利率' }
+  ];
+  const ALIAS = { '601668': ['中建', '中建集团'], '600519': ['茅台'], '000333': ['美的'], '300750': ['宁德'],
+                  '002475': ['立讯'], '600276': ['恒瑞'], '688981': ['中芯'], '601933': ['永辉'] };
+  const findCo = q => {
+    const direct = COMPANIES.find(c => q.indexOf(c.name) >= 0 || q.indexOf(c.code) >= 0);
+    if (direct) return direct;
+    const key = Object.keys(ALIAS).find(k => ALIAS[k].some(a => q.indexOf(a) >= 0));
+    return key ? COMPANIES.find(c => c.code === key) : null;
+  };
+  window.CASE_ANSWER = function(q){
+    const co = findCo(q);
+    const ym = q.match(/(20\d\d)/);
+    if (!co && !ym) return null;
+    const year = ym ? +ym[1] : 2025;
+    if (!co && /最高|最大|排名|谁/.test(q)){
+      const key = KEY.find(k => k.k.some(t => q.indexOf(t) >= 0));
+      if (!key) return null;
+      const arr = COMPANIES.map(c => { const m = metrics(c.code, year, 'end'); return { n: c.name, v: m ? m[key.f] : null }; })
+        .filter(x => x.v != null).sort((a, b) => b.v - a.v);
+      return '<b>' + year + ' 年 ' + key.label + ' 排序</b><br>' + arr.map((x, i) => (i + 1) + '. ' + x.n + '：' + key.fmt(x.v)).join('<br>') +
+        '<span class="src">依据：上市公司财务数据面板（单位：亿元）</span>';
+    }
+    if (!co) return null;
+    const m = metrics(co.code, year, 'end'); if (!m) return null;
+    const key = KEY.find(k => k.k.some(t => q.indexOf(t) >= 0));
+    if (!key){
+      return '<b>' + co.name + ' ' + year + ' 年关键指标</b><br>ROE ' + pct(m.roe) + '；净利率 ' + pct(m.npm) + '；周转率 ' + num(m.turn, 3) +
+        '；权益乘数 ' + num(m.mult, 2) + '；资产负债率 ' + pct(m.lev, 1) + '；现金含量 ' + (m.cashq == null ? '不适用' : num(m.cashq, 2)) +
+        '<span class="src">依据：上市公司财务数据面板（归母口径、期末数）</span>';
+    }
+    const med = peerMed(year, key.f, 'end');
+    if (key.f === 'cashq' && m.cashq == null){
+      return '<b>' + co.name + ' ' + year + ' 年现金含量不适用</b><br>当年归母净利润为 ' + num(m.npAttr, 1) +
+        ' 亿元（为负），现金含量 = 经营现金流 ÷ 净利润 会得到负比率，没有经济含义。此时应改看：经营现金流是否为正（' +
+        num(rowOf(co.code, year).ocf, 1) + ' 亿元）、资产负债率（' + pct(m.lev, 1) + '）、流动比率（' + num(m.cr, 2) + '）。' +
+        '<span class="src">依据：上市公司财务数据面板 2021—2025（负利润不计算比率）</span>';
+    }
+    const pr = pctRank(co.code, year, key.f, 'end', ['mult', 'lev', 'recvShare'].indexOf(key.f) >= 0);
+    return '<b>' + co.name + ' ' + year + ' 年 ' + key.label + ' 为 ' + key.fmt(m[key.f]) + '</b><br>同年 8 家公司中位数 ' +
+      (med == null ? '—' : key.fmt(med)) + '，分位 ' + (pr == null ? '—' : pr) +
+      '（0—100，越大越好）。口径：归母净利润、期末权益。' +
+      '<span class="src">依据：上市公司财务数据面板 2021—2025</span>';
+  };
+})();
+</script>
+
+</body>
+</html>

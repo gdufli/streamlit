@@ -10,8 +10,12 @@ page5 = st.Page("page5.py", title="数据缓存", icon="⚡")
 page6 = st.Page("page6.py", title="会话状态", icon="🔄")
 page7 = st.Page("page7.py", title="数据库", icon="🗄️")
 page8 = st.Page("page8.py", title="机器学习模型", icon="🤖")
-page9 = st.Page("page9.py", title="时间序列", icon="📈")
 page10 = st.Page("page10.py", title="仪表盘", icon="📟")
+
+html1 = st.Page("static1.py", title="1财报透视", icon="📟")
+html2 = st.Page("static2.py", title="2收益与风险", icon="📟")
+html3 = st.Page("static3.py", title="3可信风控", icon="📟")
+
 
 page11 = st.Page("1/showfin.py", title="例1(股票指标)", icon="📈")
 page12 = st.Page("2/showdata.py", title="例2(数据上传并展示)", icon="📉")
@@ -26,10 +30,13 @@ page16 = st.Page("workagent.py", title="例6(WorkBuddy智能体)", icon="🤖")
 pages = {
     "Python/Streamlit设计": [
         page1, page2, page3, page4, page5, page6,
-        page7, page8, page9, page10,
+        page7, page8, page10,
     ],
-    # 如果希望第二个分组也显式命名，可以拆开；若不想出现第二个分组标题，
-    # 可以把示例页面也放到 "Python程序设计" 组里
+
+ "AI融合教学项目": [
+        html1, html2, html3,
+    ],
+
     "示例项目": [
         page11, page12, page13, page14, page15, page16,
     ],
