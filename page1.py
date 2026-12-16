@@ -24,9 +24,26 @@ st.write('''
 只用纯 Python 就能快速构建交互式的数据应用或 Web 仪表盘。]
 ''')
 
-st.markdown('''##### Streamlit非常适配Python展示数据。''')
-
+st.markdown('''##### Streamlit非常适合Python展示数据。''')
 #st.markdown("[本示例云网址](https://app-gaumyfk7kz7zptbvzq4p6m.streamlit.app/)")
+
+st.subheader("安装和启动")
+code='''
+安装: pip  install  streamlit 
+启动: 在命令行进入app.py程序所在目录，执行下面命令将启动一个本地web服务器，展示st页面
+streamlit run app.py
+'''
+st.code(code)
+
+
+code='''
+# app.py 程序
+import streamlit as st
+with st.echo():
+    st.write('Hello, streamlit!')
+'''
+
+st.code(code)
 
 st.subheader("1.信息输出")
 with st.echo():  
