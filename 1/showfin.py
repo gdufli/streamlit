@@ -111,6 +111,7 @@ if show_macd:
 
 # ---------- 绘图
 st.subheader(selected_name)
+st.write('左侧下边栏可勾选显示不同股票技术指标')
 
 if row==3:
     rations=[3,1,1]  # 子图比例划分
