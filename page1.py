@@ -12,17 +12,21 @@ import matplotlib.font_manager as fm
 
 font_prop=None
 if platform.system() != 'Windows':
-    font_path = "wqy-microhei.ttc"  # streamlit云平台无中文，需自行在本地配置此中文字体文件
+    font_path = "wqy-microhei.ttc"  # streamlit云平台无中文字体，需自行在本地配置此中文字体文件,用于plt图形中的中文输出
     font_prop = fm.FontProperties(fname=font_path)
     st.session_state['font_prop']=font_prop
 else:
-    st.session_state['font_prop']=None
+    st.session_state['font_prop']=None  # 如是windows平台，则无需配置
     
 
 st.write('''
 :rainbow[Streamlit 是一个专为数据科学家和 AI 工程师设计的开源 Python 框架，它允许你不写一行前端代码（无需 HTML/CSS/JS），
 只用纯 Python 就能快速构建交互式的数据应用或 Web 仪表盘。]
 ''')
+
+st.markdown('''##### Streamlit非常适配Python展示数据。''')
+
+#st.markdown("[本示例云网址](https://app-gaumyfk7kz7zptbvzq4p6m.streamlit.app/)")
 
 st.subheader("1.信息输出")
 with st.echo():  

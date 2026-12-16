@@ -12,6 +12,7 @@ page7 = st.Page("page7.py", title="数据库", icon="🗄️")
 page8 = st.Page("page8.py", title="机器学习模型", icon="🤖")
 page9 = st.Page("page9.py", title="时间序列", icon="📈")
 page10 = st.Page("page10.py", title="仪表盘", icon="📟")
+
 page11 = st.Page("1/showfin.py", title="示例1(股票指标)", icon="📈")
 page12 = st.Page("2/showdata.py", title="示例2(数据上传并展示)", icon="📉")
 page13 = st.Page("chatbot.py", title="示例3(聊天机器人)", icon="🤖")
@@ -20,12 +21,22 @@ page15 = st.Page("unsupervised.py", title="示例5(无监督学习)", icon="🔍
 page16 = st.Page("workagent.py", title="示例6(WorkBuddy智能体)", icon="🤖")
 
 # 创建导航
-pg = st.navigation([page1, page2, page3, page4, page5, page6,
-                    page7,page8,page9,page10,page11,page12,
-                    page13,  # 聊天, 需要 deepseek 的 API_KEY
-                    page14,page15,
-                    page16, # 智能体, 需要 workbuddy的API_KEY
-                    ])
+
+# 用字典分组：键名会作为左侧导航的分组标题显示
+pages = {
+    "Python/Streamlit设计": [
+        page1, page2, page3, page4, page5, page6,
+        page7, page8, page9, page10,
+    ],
+    # 如果希望第二个分组也显式命名，可以拆开；若不想出现第二个分组标题，
+    # 可以把示例页面也放到 "Python程序设计" 组里
+    "示例项目": [
+        page11, page12, page13, page14, page15, page16,
+    ],
+}
+
+# 创建导航
+pg = st.navigation(pages)
 st.set_page_config(page_title="streamlit展示", layout="wide")
 
 pg.run()
